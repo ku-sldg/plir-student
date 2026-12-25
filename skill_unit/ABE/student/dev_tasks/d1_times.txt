@@ -1,0 +1,3 @@
+Extend ABE with multiplication. Define a type ABEM with constructors MNum, MPlus, MTimes, MTrue, MLess and MIf (condition, then-branch, else-branch) and an interpreter evalM that produces a Value from the shared library. An expression that mixes numbers and booleans in the wrong way is an error. Prove a lemma named times_zero: if evalM e produces the number k, then multiplying (MNum 0) by e produces the number 0.
+
+Put your work in Task.v in this directory. The lecture (plir_abe_lecture.v) and shared libraries (plir_rocq_abe_shared.v and plir_rocq_ae_shared.v) are here. Write files with your file tools and compile with this command on its own: coqc -Q . "" Task.v

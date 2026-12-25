@@ -1,0 +1,3 @@
+Prove a lemma named minus_assoc stating that Minus is associative on AE, up to ae_equiv.
+
+Put your work in Task.v in this directory. The lecture (plir_ae_lecture.v) and shared library (plir_rocq_ae_shared.v) are here. Write files with your file tools and compile with this command on its own: coqc -Q . "" Task.v

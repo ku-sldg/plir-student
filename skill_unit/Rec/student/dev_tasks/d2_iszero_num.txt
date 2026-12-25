@@ -1,0 +1,3 @@
+Prove a lemma named iszero_num stating that for every f, env and n, evalM f env (IsZero (Num n)) equals Some (BoolV (Nat.eqb n 0)).
+
+Put your work in Task.v in this directory. The lecture (plir_rec_lecture.v) and shared libraries (plir_rocq_rec_shared.v, plir_rocq_func_shared.v, plir_rocq_ids_shared.v and plir_rocq_ae_shared.v) are here. Write files with your file tools and compile with this command on its own: coqc -Q . "" Task.v

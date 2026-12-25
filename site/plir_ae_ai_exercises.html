@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="preconnect" href="https://rsms.me/"/>
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css"/>
+<link href="coqdoc.css" rel="stylesheet" type="text/css"/>
+<title>Programming Languages in Rocq</title>
+</head>
+<body>
+<div id="page">
+<div id="topnav"><div class="navwrap">
+<a class="brand" href="index.html">Programming Languages in Rocq</a>
+<a href="index.html">Home</a>
+<a href="toc.html">Contents</a>
+</div></div>
+<div id="main">
+<h1 class="libtitle">plir_ae_ai_exercises</h1>
+
+<div class="code">
+</div>
+
+<div class="doc">
+Programming Languages in Rocq - AE AI-Assisted Exercises
+Arithmetic Expressions - AI Collaboration Exercises
+
+<div class="paragraph"> </div>
+
+In these exercises you will:
+<ol>
+<li>Ask an AI assistant to write or extend Rocq code</li>
+<li> <i>Read and verify</i> every line the AI produces before accepting it</li>
+<li>Prove lemmas that the AI suggests, understanding each step</li>
+<li>Reflect on what properties hold — and which surprisingly do not</li>
+</ol>
+
+<div class="paragraph"> </div>
+
+HOW TO USE THIS FILE
+<hr/>
+
+Each exercise has an "Ask Claude:" prompt telling you what to request
+from an AI assistant, and a "Reflect:" section asking you to think
+critically about the result.  Scaffold definitions are PROVIDED so
+the file compiles as given.  Student proof obligations end in
+<span class="inlinecode"><span class="id" title="var">Admitted</span></span>.  Replace each <span class="inlinecode"><span class="id" title="var">Admitted</span></span> with a real proof.
+
+<div class="paragraph"> </div>
+
+Difficulty: ★ trivial, ★★ easy, ★★★ requires case analysis or nia.
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">List</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">Arith</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">Lia</span>.<br/>
+<span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <a class="idref" href="plir_rocq_ae_shared.html#"><span class="id" title="library">plir_rocq_ae_shared</span></a>.<br/>
+<span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <a class="idref" href="plir_ae_lecture.html#"><span class="id" title="library">plir_ae_lecture</span></a>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab43"></a><h1 class="section">Exercise 1 (★★★): Extending AE with Multiplication</h1>
+
+
+<div class="paragraph"> </div>
+
+<i>Ask Claude</i>:
+"I have an arithmetic expression language <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#AE"><span class="id" title="inductive">AE</span></a></span> with <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a></span>, and
+<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a></span>.  Please add a <span class="inlinecode"><a class="idref" href="plir_ae_ai_exercises.html#TTimes"><span class="id" title="constructor">TTimes</span></a></span> constructor to produce a new type <span class="inlinecode"><a class="idref" href="plir_ae_ai_exercises.html#AET"><span class="id" title="inductive">AET</span></a></span>
+and write an <span class="inlinecode"><a class="idref" href="plir_ae_ai_exercises.html#evalT"><span class="id" title="definition">evalT</span></a></span> interpreter for it.  Then prove the three lemmas
+below."
+
+<div class="paragraph"> </div>
+
+Once Claude responds, read every line of <span class="inlinecode"><a class="idref" href="plir_ae_ai_exercises.html#evalT"><span class="id" title="definition">evalT</span></a></span> and each proof
+carefully.  Make sure the interpreter recurses on <i>both</i> subterms for
+<span class="inlinecode"><a class="idref" href="plir_ae_ai_exercises.html#TTimes"><span class="id" title="constructor">TTimes</span></a></span> and that each lemma follows from simple arithmetic.
+
+<div class="paragraph"> </div>
+
+<i>Reflect</i>:
+<ol>
+<li>Does <span class="inlinecode"><a class="idref" href="plir_ae_ai_exercises.html#evalT"><span class="id" title="definition">evalT</span></a></span> always succeed?  Why?  (Hint: what is the return type?)</li>
+<li>Would totality still hold if you added a <span class="inlinecode"><span class="id" title="var">TDiv</span></span> (division) constructor?
+   What would you have to change, and why?</li>
+<li>The hints suggest <span class="inlinecode"><span class="id" title="tactic">simpl</span>;</span> <span class="inlinecode"><span class="id" title="var">nia</span></span> and <span class="inlinecode"><span class="id" title="tactic">simpl</span>;</span> <span class="inlinecode"><span class="id" title="var">lia</span></span>.  What do <span class="inlinecode"><span class="id" title="var">nia</span></span> and
+   <span class="inlinecode"><span class="id" title="var">lia</span></span> do differently?  When does <span class="inlinecode"><span class="id" title="var">nia</span></span> beat <span class="inlinecode"><span class="id" title="var">lia</span></span>?</li>
+</ol>
+ 
+<div class="paragraph"> </div>
+
+ The extended expression type.  <span class="inlinecode"><a class="idref" href="plir_ae_ai_exercises.html#TTimes"><span class="id" title="constructor">TTimes</span></a></span> is the new constructor. 
+</div>
+<div class="code">
+<span class="id" title="keyword">Inductive</span> <a id="AET" class="idref" href="#AET"><span class="id" title="definition, inductive"><span id="AET_rect" class="id"><span id="AET_ind" class="id"><span id="AET_rec" class="id"><span id="AET_sind" class="id">AET</span></span></span></span></span></a> : <span class="id" title="keyword">Type</span> :=<br/>
+| <a id="TNum" class="idref" href="#TNum"><span class="id" title="constructor">TNum</span></a>   : <span class="id" title="inductive">nat</span> <span class="id" title="notation">→</span> <a class="idref" href="plir_ae_ai_exercises.html#AET:1"><span class="id" title="inductive">AET</span></a><br/>
+| <a id="TPlus" class="idref" href="#TPlus"><span class="id" title="constructor">TPlus</span></a>  : <a class="idref" href="plir_ae_ai_exercises.html#AET:1"><span class="id" title="inductive">AET</span></a> <span class="id" title="notation">→</span> <a class="idref" href="plir_ae_ai_exercises.html#AET:1"><span class="id" title="inductive">AET</span></a> <span class="id" title="notation">→</span> <a class="idref" href="plir_ae_ai_exercises.html#AET:1"><span class="id" title="inductive">AET</span></a><br/>
+| <a id="TMinus" class="idref" href="#TMinus"><span class="id" title="constructor">TMinus</span></a> : <a class="idref" href="plir_ae_ai_exercises.html#AET:1"><span class="id" title="inductive">AET</span></a> <span class="id" title="notation">→</span> <a class="idref" href="plir_ae_ai_exercises.html#AET:1"><span class="id" title="inductive">AET</span></a> <span class="id" title="notation">→</span> <a class="idref" href="plir_ae_ai_exercises.html#AET:1"><span class="id" title="inductive">AET</span></a><br/>
+| <a id="TTimes" class="idref" href="#TTimes"><span class="id" title="constructor">TTimes</span></a> : <a class="idref" href="plir_ae_ai_exercises.html#AET:1"><span class="id" title="inductive">AET</span></a> <span class="id" title="notation">→</span> <a class="idref" href="plir_ae_ai_exercises.html#AET:1"><span class="id" title="inductive">AET</span></a> <span class="id" title="notation">→</span> <a class="idref" href="plir_ae_ai_exercises.html#AET:1"><span class="id" title="inductive">AET</span></a>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+Interpreter for <span class="inlinecode"><a class="idref" href="plir_ae_ai_exercises.html#AET"><span class="id" title="inductive">AET</span></a></span>.  Multiplication is handled by <span class="inlinecode"><span class="id" title="var">Nat.mul</span></span>. 
+</div>
+<div class="code">
+<span class="id" title="keyword">Fixpoint</span> <a id="evalT" class="idref" href="#evalT"><span class="id" title="definition">evalT</span></a> (<a id="e:3" class="idref" href="#e:3"><span class="id" title="binder">e</span></a> : <a class="idref" href="plir_ae_ai_exercises.html#AET"><span class="id" title="inductive">AET</span></a>) : <span class="id" title="inductive">nat</span> :=<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">match</span> <a class="idref" href="plir_ae_ai_exercises.html#e:3"><span class="id" title="variable">e</span></a> <span class="id" title="keyword">with</span><br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_ae_ai_exercises.html#TNum"><span class="id" title="constructor">TNum</span></a> <span class="id" title="var">n</span>     ⇒ <span class="id" title="var">n</span><br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_ae_ai_exercises.html#TPlus"><span class="id" title="constructor">TPlus</span></a>  <span class="id" title="var">l</span> <span class="id" title="var">r</span> ⇒ <a class="idref" href="plir_ae_ai_exercises.html#evalT:4"><span class="id" title="definition">evalT</span></a> <span class="id" title="var">l</span> <span class="id" title="notation">+</span> <a class="idref" href="plir_ae_ai_exercises.html#evalT:4"><span class="id" title="definition">evalT</span></a> <span class="id" title="var">r</span><br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_ae_ai_exercises.html#TMinus"><span class="id" title="constructor">TMinus</span></a> <span class="id" title="var">l</span> <span class="id" title="var">r</span> ⇒ <a class="idref" href="plir_ae_ai_exercises.html#evalT:4"><span class="id" title="definition">evalT</span></a> <span class="id" title="var">l</span> <span class="id" title="notation">-</span> <a class="idref" href="plir_ae_ai_exercises.html#evalT:4"><span class="id" title="definition">evalT</span></a> <span class="id" title="var">r</span><br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_ae_ai_exercises.html#TTimes"><span class="id" title="constructor">TTimes</span></a> <span class="id" title="var">l</span> <span class="id" title="var">r</span> ⇒ <a class="idref" href="plir_ae_ai_exercises.html#evalT:4"><span class="id" title="definition">evalT</span></a> <span class="id" title="var">l</span> <span class="id" title="notation">×</span> <a class="idref" href="plir_ae_ai_exercises.html#evalT:4"><span class="id" title="definition">evalT</span></a> <span class="id" title="var">r</span><br/>
+&nbsp;&nbsp;<span class="id" title="keyword">end</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+Multiplication is commutative at the expression level.
+    Hint: <span class="inlinecode"><span class="id" title="tactic">simpl</span>;</span> <span class="inlinecode"><span class="id" title="var">nia</span></span>. 
+</div>
+<div class="code">
+<span class="id" title="keyword">Lemma</span> <a id="ai1a_times_comm" class="idref" href="#ai1a_times_comm"><span class="id" title="lemma">ai1a_times_comm</span></a> : <span class="id" title="keyword">∀</span> <a id="e1:6" class="idref" href="#e1:6"><span class="id" title="binder">e1</span></a> <a id="e2:7" class="idref" href="#e2:7"><span class="id" title="binder">e2</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_ae_ai_exercises.html#evalT"><span class="id" title="definition">evalT</span></a> (<a class="idref" href="plir_ae_ai_exercises.html#TTimes"><span class="id" title="constructor">TTimes</span></a> <a class="idref" href="plir_ae_ai_exercises.html#e1:6"><span class="id" title="variable">e1</span></a> <a class="idref" href="plir_ae_ai_exercises.html#e2:7"><span class="id" title="variable">e2</span></a>) <span class="id" title="notation">=</span> <a class="idref" href="plir_ae_ai_exercises.html#evalT"><span class="id" title="definition">evalT</span></a> (<a class="idref" href="plir_ae_ai_exercises.html#TTimes"><span class="id" title="constructor">TTimes</span></a> <a class="idref" href="plir_ae_ai_exercises.html#e2:7"><span class="id" title="variable">e2</span></a> <a class="idref" href="plir_ae_ai_exercises.html#e1:6"><span class="id" title="variable">e1</span></a>).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+Multiplying by zero on the left gives zero.
+    Hint: <span class="inlinecode"><span class="id" title="tactic">simpl</span>;</span> <span class="inlinecode"><span class="id" title="var">lia</span></span>. 
+</div>
+<div class="code">
+<span class="id" title="keyword">Lemma</span> <a id="ai1b_times_zero" class="idref" href="#ai1b_times_zero"><span class="id" title="lemma">ai1b_times_zero</span></a> : <span class="id" title="keyword">∀</span> <a id="e:8" class="idref" href="#e:8"><span class="id" title="binder">e</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_ae_ai_exercises.html#evalT"><span class="id" title="definition">evalT</span></a> (<a class="idref" href="plir_ae_ai_exercises.html#TTimes"><span class="id" title="constructor">TTimes</span></a> (<a class="idref" href="plir_ae_ai_exercises.html#TNum"><span class="id" title="constructor">TNum</span></a> 0) <a class="idref" href="plir_ae_ai_exercises.html#e:8"><span class="id" title="variable">e</span></a>) <span class="id" title="notation">=</span> 0.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+Multiplication distributes over addition on the left.
+    Hint: <span class="inlinecode"><span class="id" title="tactic">simpl</span>;</span> <span class="inlinecode"><span class="id" title="var">nia</span></span>. 
+</div>
+<div class="code">
+<span class="id" title="keyword">Lemma</span> <a id="ai1c_times_distributes" class="idref" href="#ai1c_times_distributes"><span class="id" title="lemma">ai1c_times_distributes</span></a> : <span class="id" title="keyword">∀</span> <a id="l:9" class="idref" href="#l:9"><span class="id" title="binder">l</span></a> <a id="r:10" class="idref" href="#r:10"><span class="id" title="binder">r</span></a> <a id="e3:11" class="idref" href="#e3:11"><span class="id" title="binder">e3</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_ae_ai_exercises.html#evalT"><span class="id" title="definition">evalT</span></a> (<a class="idref" href="plir_ae_ai_exercises.html#TTimes"><span class="id" title="constructor">TTimes</span></a> (<a class="idref" href="plir_ae_ai_exercises.html#TPlus"><span class="id" title="constructor">TPlus</span></a> <a class="idref" href="plir_ae_ai_exercises.html#l:9"><span class="id" title="variable">l</span></a> <a class="idref" href="plir_ae_ai_exercises.html#r:10"><span class="id" title="variable">r</span></a>) <a class="idref" href="plir_ae_ai_exercises.html#e3:11"><span class="id" title="variable">e3</span></a>) <span class="id" title="notation">=</span><br/>
+&nbsp;&nbsp;<a class="idref" href="plir_ae_ai_exercises.html#evalT"><span class="id" title="definition">evalT</span></a> (<a class="idref" href="plir_ae_ai_exercises.html#TPlus"><span class="id" title="constructor">TPlus</span></a> (<a class="idref" href="plir_ae_ai_exercises.html#TTimes"><span class="id" title="constructor">TTimes</span></a> <a class="idref" href="plir_ae_ai_exercises.html#l:9"><span class="id" title="variable">l</span></a> <a class="idref" href="plir_ae_ai_exercises.html#e3:11"><span class="id" title="variable">e3</span></a>) (<a class="idref" href="plir_ae_ai_exercises.html#TTimes"><span class="id" title="constructor">TTimes</span></a> <a class="idref" href="plir_ae_ai_exercises.html#r:10"><span class="id" title="variable">r</span></a> <a class="idref" href="plir_ae_ai_exercises.html#e3:11"><span class="id" title="variable">e3</span></a>)).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab44"></a><h1 class="section">Exercise 2 (★★★): Constant Folding</h1>
+
+
+<div class="paragraph"> </div>
+
+<i>Ask Claude</i>:
+"Please write a <span class="inlinecode"><a class="idref" href="plir_ae_ai_exercises.html#fold_constants"><span class="id" title="definition">fold_constants</span></a></span> function for <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#AE"><span class="id" title="inductive">AE</span></a></span> that evaluates any
+subexpression whose two operands are both numeric literals, and recurses
+on all other subterms."
+
+<div class="paragraph"> </div>
+
+Inspect the definition below — it is the answer Claude should produce.
+Then ask Claude to prove <span class="inlinecode"><a class="idref" href="plir_ae_ai_exercises.html#ai2_fold_constants_correct"><span class="id" title="lemma">ai2_fold_constants_correct</span></a></span>.
+
+<div class="paragraph"> </div>
+
+<i>Reflect</i>:
+<ol>
+<li>Ask Claude whether <span class="inlinecode"><a class="idref" href="plir_ae_ai_exercises.html#fold_constants"><span class="id" title="definition">fold_constants</span></a></span> and <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#optimize_zero"><span class="id" title="definition">optimize_zero</span></a></span> from the
+   lecture are the same function.  How do they differ in what they
+   simplify?</li>
+<li>The proof hint says to use <span class="inlinecode"><span class="id" title="tactic">destruct</span></span> <span class="inlinecode">(<a class="idref" href="plir_ae_ai_exercises.html#fold_constants"><span class="id" title="definition">fold_constants</span></a></span> <span class="inlinecode"><span class="id" title="var">l</span>)</span> and
+   <span class="inlinecode"><span class="id" title="tactic">destruct</span></span> <span class="inlinecode">(<a class="idref" href="plir_ae_ai_exercises.html#fold_constants"><span class="id" title="definition">fold_constants</span></a></span> <span class="inlinecode"><span class="id" title="var">r</span>)</span> inside the <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a></span> and <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a></span> cases.
+   Why are those <span class="inlinecode"><span class="id" title="tactic">destruct</span></span>s needed?</li>
+</ol>
+ 
+<div class="paragraph"> </div>
+
+ Scaffold provided — this is the definition you should verify
+    Claude produces when asked.  It recurses on children first and
+    then checks whether both results are literals. 
+</div>
+<div class="code">
+<span class="id" title="keyword">Fixpoint</span> <a id="fold_constants" class="idref" href="#fold_constants"><span class="id" title="definition">fold_constants</span></a> (<a id="e:12" class="idref" href="#e:12"><span class="id" title="binder">e</span></a> : <a class="idref" href="plir_ae_lecture.html#AE"><span class="id" title="inductive">AE</span></a>) : <a class="idref" href="plir_ae_lecture.html#AE"><span class="id" title="inductive">AE</span></a> :=<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">match</span> <a class="idref" href="plir_ae_ai_exercises.html#e:12"><span class="id" title="variable">e</span></a> <span class="id" title="keyword">with</span><br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> <span class="id" title="var">n</span>     ⇒ <a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> <span class="id" title="var">n</span><br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_ae_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a>  <span class="id" title="var">l</span> <span class="id" title="var">r</span> ⇒<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="keyword">match</span> <a class="idref" href="plir_ae_ai_exercises.html#fold_constants:13"><span class="id" title="definition">fold_constants</span></a> <span class="id" title="var">l</span>, <a class="idref" href="plir_ae_ai_exercises.html#fold_constants:13"><span class="id" title="definition">fold_constants</span></a> <span class="id" title="var">r</span> <span class="id" title="keyword">with</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| <a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> <span class="id" title="var">a</span>, <a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> <span class="id" title="var">b</span> ⇒ <a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> (<span class="id" title="var">a</span> <span class="id" title="notation">+</span> <span class="id" title="var">b</span>)<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| <span class="id" title="var">l'</span>,    <span class="id" title="var">r'</span>    ⇒ <a class="idref" href="plir_ae_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> <span class="id" title="var">l'</span> <span class="id" title="var">r'</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="keyword">end</span><br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_ae_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a> <span class="id" title="var">l</span> <span class="id" title="var">r</span> ⇒<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="keyword">match</span> <a class="idref" href="plir_ae_ai_exercises.html#fold_constants:13"><span class="id" title="definition">fold_constants</span></a> <span class="id" title="var">l</span>, <a class="idref" href="plir_ae_ai_exercises.html#fold_constants:13"><span class="id" title="definition">fold_constants</span></a> <span class="id" title="var">r</span> <span class="id" title="keyword">with</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| <a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> <span class="id" title="var">a</span>, <a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> <span class="id" title="var">b</span> ⇒ <a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> (<span class="id" title="var">a</span> <span class="id" title="notation">-</span> <span class="id" title="var">b</span>)<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| <span class="id" title="var">l'</span>,    <span class="id" title="var">r'</span>    ⇒ <a class="idref" href="plir_ae_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a> <span class="id" title="var">l'</span> <span class="id" title="var">r'</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="keyword">end</span><br/>
+&nbsp;&nbsp;<span class="id" title="keyword">end</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+Constant folding preserves the value of every expression.
+    Hint: induction on <span class="inlinecode"><span class="id" title="var">e</span></span>; in the <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a></span> and <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a></span> cases, use
+    <span class="inlinecode"><span class="id" title="tactic">destruct</span></span> <span class="inlinecode">(<a class="idref" href="plir_ae_ai_exercises.html#fold_constants"><span class="id" title="definition">fold_constants</span></a></span> <span class="inlinecode"><span class="id" title="var">l</span>)</span> then <span class="inlinecode"><span class="id" title="tactic">destruct</span></span> <span class="inlinecode">(<a class="idref" href="plir_ae_ai_exercises.html#fold_constants"><span class="id" title="definition">fold_constants</span></a></span> <span class="inlinecode"><span class="id" title="var">r</span>)</span>,
+    and rewrite using the induction hypotheses. 
+</div>
+<div class="code">
+<span class="id" title="keyword">Lemma</span> <a id="ai2_fold_constants_correct" class="idref" href="#ai2_fold_constants_correct"><span class="id" title="lemma">ai2_fold_constants_correct</span></a> : <span class="id" title="keyword">∀</span> <a id="e:15" class="idref" href="#e:15"><span class="id" title="binder">e</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_ae_lecture.html#eval"><span class="id" title="definition">eval</span></a> (<a class="idref" href="plir_ae_ai_exercises.html#fold_constants"><span class="id" title="definition">fold_constants</span></a> <a class="idref" href="plir_ae_ai_exercises.html#e:15"><span class="id" title="variable">e</span></a>) <span class="id" title="notation">=</span> <a class="idref" href="plir_ae_lecture.html#eval"><span class="id" title="definition">eval</span></a> <a class="idref" href="plir_ae_ai_exercises.html#e:15"><span class="id" title="variable">e</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab45"></a><h1 class="section">Exercise 3 (★★): Natural-Number Subtraction Surprises</h1>
+
+
+<div class="paragraph"> </div>
+
+<i>Ask Claude</i>:
+"In Rocq, subtraction on <span class="inlinecode"><span class="id" title="inductive">nat</span></span> is <i>truncated</i> at zero.  Which of the
+following three equivalences holds for <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#AE"><span class="id" title="inductive">AE</span></a></span>?  Prove the true ones and
+give a counterexample for the false one."
+
+<div class="paragraph"> </div>
+
+<ol>
+<li><span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#ae_equiv"><span class="id" title="definition">ae_equiv</span></a></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a></span> <span class="inlinecode"><span class="id" title="var">e</span></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">0))</span> <span class="inlinecode"><span class="id" title="var">e</span></span> — subtracting zero does nothing</li>
+<li><span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#ae_equiv"><span class="id" title="definition">ae_equiv</span></a></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">0)</span> <span class="inlinecode"><span class="id" title="var">e</span>)</span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">0)</span> — zero minus anything is zero</li>
+<li><span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#ae_equiv"><span class="id" title="definition">ae_equiv</span></a></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a></span> <span class="inlinecode"><span class="id" title="var">e</span></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">1))</span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">1))</span> <span class="inlinecode"><span class="id" title="var">e</span></span> — subtracting then
+   adding one is the identity</li>
+</ol>
+
+<div class="paragraph"> </div>
+
+Verify that Claude identifies (1) and (2) as true and (3) as false.
+Then complete the proofs and counterexample below.
+
+<div class="paragraph"> </div>
+
+<i>Reflect</i>:
+In ordinary integers, <span class="inlinecode">(<span class="id" title="var">e</span></span> <span class="inlinecode">-</span> <span class="inlinecode">1)</span> <span class="inlinecode">+</span> <span class="inlinecode">1</span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="var">e</span></span> always.  Why does it fail for
+<span class="inlinecode"><span class="id" title="inductive">nat</span></span> in Rocq?  What value of <span class="inlinecode"><span class="id" title="var">e</span></span> is the witness?
+ 
+<div class="paragraph"> </div>
+
+ Subtracting zero is the identity. 
+</div>
+<div class="code">
+<span class="id" title="keyword">Lemma</span> <a id="ai3a" class="idref" href="#ai3a"><span class="id" title="lemma">ai3a</span></a> : <span class="id" title="keyword">∀</span> <a id="e:16" class="idref" href="#e:16"><span class="id" title="binder">e</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_ae_lecture.html#ae_equiv"><span class="id" title="definition">ae_equiv</span></a> (<a class="idref" href="plir_ae_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a> <a class="idref" href="plir_ae_ai_exercises.html#e:16"><span class="id" title="variable">e</span></a> (<a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 0)) <a class="idref" href="plir_ae_ai_exercises.html#e:16"><span class="id" title="variable">e</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+Zero minus anything truncates to zero (a <span class="inlinecode"><span class="id" title="inductive">nat</span></span>-specific fact). 
+</div>
+<div class="code">
+<span class="id" title="keyword">Lemma</span> <a id="ai3b" class="idref" href="#ai3b"><span class="id" title="lemma">ai3b</span></a> : <span class="id" title="keyword">∀</span> <a id="e:17" class="idref" href="#e:17"><span class="id" title="binder">e</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_ae_lecture.html#ae_equiv"><span class="id" title="definition">ae_equiv</span></a> (<a class="idref" href="plir_ae_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a> (<a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 0) <a class="idref" href="plir_ae_ai_exercises.html#e:17"><span class="id" title="variable">e</span></a>) (<a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 0).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+The general claim <span class="inlinecode">(<span class="id" title="var">e</span></span> <span class="inlinecode">-</span> <span class="inlinecode">1)</span> <span class="inlinecode">+</span> <span class="inlinecode">1</span> <span class="inlinecode">≡</span> <span class="inlinecode"><span class="id" title="var">e</span></span> is FALSE in <span class="inlinecode"><span class="id" title="inductive">nat</span></span>.
+    The expression below evaluates to <span class="inlinecode">1</span> (because <span class="inlinecode">0</span> <span class="inlinecode">-</span> <span class="inlinecode">1</span> <span class="inlinecode">=</span> <span class="inlinecode">0</span> in <span class="inlinecode"><span class="id" title="inductive">nat</span></span>,
+    so <span class="inlinecode">(0</span> <span class="inlinecode">-</span> <span class="inlinecode">1)</span> <span class="inlinecode">+</span> <span class="inlinecode">1</span> <span class="inlinecode">=</span> <span class="inlinecode">0</span> <span class="inlinecode">+</span> <span class="inlinecode">1</span> <span class="inlinecode">=</span> <span class="inlinecode">1</span>), but <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">0</span> evaluates to <span class="inlinecode">0</span>.
+    Hence <span class="inlinecode">¬</span> <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#ae_equiv"><span class="id" title="definition">ae_equiv</span></a></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">0)</span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">1))</span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">1))</span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">0)</span>
+    disproves the general claim. 
+</div>
+<div class="code">
+<span class="id" title="keyword">Example</span> <a id="ai3c_counterexample" class="idref" href="#ai3c_counterexample"><span class="id" title="definition">ai3c_counterexample</span></a> :<br/>
+&nbsp;&nbsp;<span class="id" title="notation">¬</span> <a class="idref" href="plir_ae_lecture.html#ae_equiv"><span class="id" title="definition">ae_equiv</span></a> (<a class="idref" href="plir_ae_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> (<a class="idref" href="plir_ae_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a> (<a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 0) (<a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 1)) (<a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 1)) (<a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 0).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab46"></a><h1 class="section">Exercise 4 (Written): Why is <span class="inlinecode"><span class="id" title="tactic">eval</span></span> Total?</h1>
+
+
+<div class="paragraph"> </div>
+
+<i>Ask Claude</i> each of the following questions and write a prose
+explanation (here, in a comment) covering all three.
+
+<div class="paragraph"> </div>
+
+<ol>
+<li>"Why does <span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode">:</span> <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#AE"><span class="id" title="inductive">AE</span></a></span> <span class="inlinecode">→</span> <span class="inlinecode"><span class="id" title="inductive">nat</span></span> always succeed — why is its return
+   type <span class="inlinecode"><span class="id" title="inductive">nat</span></span> rather than <span class="inlinecode"><span class="id" title="inductive">option</span></span> <span class="inlinecode"><span class="id" title="inductive">nat</span></span>?"</li>
+<li>"What change to the <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#AE"><span class="id" title="inductive">AE</span></a></span> language would force <span class="inlinecode"><span class="id" title="tactic">eval</span></span> to become
+   partial, returning <span class="inlinecode"><span class="id" title="inductive">option</span></span> <span class="inlinecode"><span class="id" title="inductive">nat</span></span> instead?"</li>
+<li>"AE uses Rocq's <span class="inlinecode"><span class="id" title="inductive">nat</span></span> subtraction, which truncates at zero.  Is
+   that a feature or a limitation?  When does the difference from
+   integer subtraction matter?"</li>
+</ol>
+
+<div class="paragraph"> </div>
+
+After reading Claude's answers, write your own explanation below.
+There is no Rocq proof obligation for this exercise.
+ 
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+STUDENT ANSWER (replace this text with your prose explanation):
+
+<div class="paragraph"> </div>
+
+(1) <span class="inlinecode"><span class="id" title="tactic">eval</span></span> is total because ...
+
+<div class="paragraph"> </div>
+
+(2) A change that would make <span class="inlinecode"><span class="id" title="tactic">eval</span></span> partial is ...
+
+<div class="paragraph"> </div>
+
+(3) Truncating subtraction is ...
+ 
+<div class="paragraph"> </div>
+
+<a id="lab47"></a><h1 class="section">Exercise 5 (★★★★, Written): Teach Your Assistant to Write Interpreters</h1>
+
+
+<div class="paragraph"> </div>
+
+Exercises 1 to 4 each asked Claude for one artifact, which you then
+checked.  Here you change the target.  You write a <i>skill</i>: a file named
+<span class="inlinecode"><span class="id" title="var">SKILL.md</span></span> holding a name, a description that says when to use it, and
+instructions.  An assistant loads the skill before it starts a task.
+Your skill must make the assistant create and extend interpreters the
+way this book does.
+
+<div class="paragraph"> </div>
+
+An assistant already knows Rocq.  It can add a constructor and prove a
+lemma.  What it cannot know is how <i>this</i> project wants the work laid
+out, named and documented.  You find those rules by reading the
+chapter, and you find out whether your skill states them by testing it.
+
+<div class="paragraph"> </div>
+
+This is the first of a series.  The skill you write here is your own,
+and every later chapter's AI exercises extend the same skill with what
+that chapter adds.  Write it so it can grow: keep it short and keep
+each rule separate from the others.
+
+<div class="paragraph"> </div>
+
+The full handout, practice requests, starter skill and gate script are
+in <span class="inlinecode"><span class="id" title="var">skill_unit</span>/<a class="idref" href="plir_ae_lecture.html#AE"><span class="id" title="inductive">AE</span></a>/<span class="id" title="var">student</span>/</span>.  This file gives the shape of the work and
+the questions you answer.
+
+<div class="paragraph"> </div>
+
+<i>Part A: Find the rules</i>.  Read <span class="inlinecode"><span class="id" title="var">plir_ae_lecture.v</span></span> and the four
+exercises above as an author, not a student.  List what the files do
+that the mathematics does not require.  For each rule, note which kinds
+of task it applies to.  Then ask an assistant with no skill to do each
+practice request, twice, and compare its files with your list.
+
+<div class="paragraph"> </div>
+
+<i>Part B: Write version 0 of the skill</i>.  It needs three parts.
+
+<div class="paragraph"> </div>
+
+<ol>
+<li> <i>Create</i>: given a grammar, produce the <span class="inlinecode"><span class="id" title="keyword">Inductive</span></span> type, an interpreter and the notation.</li>
+<li> <i>Extend</i>: given an existing language and a new construct, change the type, the interpreter and the proofs without breaking the lemmas already there.</li>
+<li> <i>Verify</i>: compile the file, confirm no <span class="inlinecode"><span class="id" title="var">Admitted</span></span> remains, and confirm the <span class="inlinecode"><span class="id" title="keyword">Example</span></span>s compute.</li>
+</ol>
+
+<div class="paragraph"> </div>
+
+<i>Part C: Iterate on failures</i>.  Run the skill, unchanged, on the
+practice requests.  Record what each output gets wrong.  Edit the skill
+to fix one failure, then run again.  Writing the skill once does not
+count; the work is in the loop.  Instructions that change nothing should
+be deleted, and each rule should say <i>when</i> it applies, because a rule
+applied to the wrong task is also a fault.
+
+<div class="paragraph"> </div>
+
+<i>Part D: Reflect</i>.
+
+<div class="paragraph"> </div>
+
+<ol>
+<li>Which rule did the assistant miss without being told?  Could it have seen that rule in the chapter?  What would it have had to notice?</li>
+<li>A proof that compiles can still come from a wrong interpreter or a weaker theorem than the one you asked for.  Give one example for each, and say which of your rules a script can check and which need a reader.</li>
+<li>When your skill calls a rule optional, what does the assistant do with it?  Test this and report what you saw.</li>
+<li>Ask the assistant to prove a claim that is false in <span class="inlinecode"><span class="id" title="inductive">nat</span></span>, like Exercise 3's third claim.  What should your skill say it does instead of forcing a proof?</li>
+</ol>
+
+<div class="paragraph"> </div>
+
+<i>Deliverables</i>: <span class="inlinecode"><span class="id" title="var">SKILL.md</span></span>; the rule table with the instruction that
+covers each rule; and the written answers below.
+
+<div class="paragraph"> </div>
+
+<i>Grading</i>: your instructor runs your skill, with and without it, on
+tasks you have not seen, and scores the output against the house rules.
+A skill earns credit for the rules the assistant now follows that it did
+not follow before, not for proofs that would have compiled anyway.
+ 
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+STUDENT ANSWER (replace this text with your rule table and prose):
+
+<div class="paragraph"> </div>
+
+Rule table (rule / when it applies / followed without a skill? / how a
+script could check it):
+
+<div class="paragraph"> </div>
+
+Part D (1) The rule the assistant missed was ...
+
+<div class="paragraph"> </div>
+
+Part D (2) A compiling proof that is still wrong: ...
+
+<div class="paragraph"> </div>
+
+Part D (3) When a rule is called optional, the assistant ...
+
+<div class="paragraph"> </div>
+
+Part D (4) For a false claim, the skill should say ...
+ 
+</div>
+<div class="code">
+</div>
+</div><!-- #main -->
+<div id="sitefooter">
+A machine-checked development of programming languages in the Rocq&nbsp;prover
+(EECS&nbsp;662, University of Kansas). Generated from the Rocq sources with coqdoc.
+</div>
+</div><!-- #page -->
+</body>
+</html>

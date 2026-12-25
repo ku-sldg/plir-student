@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="preconnect" href="https://rsms.me/"/>
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css"/>
+<link href="coqdoc.css" rel="stylesheet" type="text/css"/>
+<title>Programming Languages in Rocq</title>
+</head>
+<body>
+<div id="page">
+<div id="topnav"><div class="navwrap">
+<a class="brand" href="index.html">Programming Languages in Rocq</a>
+<a href="index.html">Home</a>
+<a href="toc.html">Contents</a>
+</div></div>
+<div id="main">
+<h1 class="libtitle">plir_abe_exercises</h1>
+
+<div class="code">
+</div>
+
+<div class="doc">
+Programming Languages in Rocq - ABE Exercises
+Arithmetic + Boolean Expressions - Student Problem Set
+
+<div class="paragraph"> </div>
+
+Building on AE, these exercises cover:
+<ol>
+<li>Boolean evaluation</li>
+<li>Error handling with option</li>
+<li>Type consistency</li>
+<li>Conditionals</li>
+<li>Boolean algebra</li>
+</ol>
+
+<div class="paragraph"> </div>
+
+HOW TO USE THIS FILE
+<hr/>
+
+Each exercise is stated as a Lemma/Example ending in <span class="inlinecode"><span class="id" title="var">Admitted</span></span>.
+Replace <span class="inlinecode"><span class="id" title="var">Admitted</span></span> with a real proof terminated by <span class="inlinecode"><span class="id" title="keyword">Qed</span></span>.
+The file compiles as given (Rocq accepts <span class="inlinecode"><span class="id" title="var">Admitted</span></span> with a warning),
+so you can check your progress incrementally.
+
+<div class="paragraph"> </div>
+
+The <span class="inlinecode"><a class="idref" href="plir_abe_lecture.html#ABE"><span class="id" title="inductive">ABE</span></a></span> syntax and the <span class="inlinecode"><span class="id" title="tactic">eval</span></span> interpreter come from the lecture,
+which we import.  Function definitions you need (count_ifs,
+optimize_not, extract_booleans) are PROVIDED so the statements type
+check - the exercise is to prove the lemmas about them.
+
+<div class="paragraph"> </div>
+
+Ask your instructor for solutions.
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">List</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">Arith</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">Lia</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">Bool</span>.<br/>
+<span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <a class="idref" href="plir_abe_lecture.html#"><span class="id" title="library">plir_abe_lecture</span></a>.<br/>
+
+<br/>
+<span class="id" title="keyword">Import</span> <span class="id" title="module">ListNotations</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab79"></a><h1 class="section">PART 1: BASIC BOOLEAN EVALUATION</h1>
+
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Example</span> <a id="ex1_bool_true" class="idref" href="#ex1_bool_true"><span class="id" title="definition">ex1_bool_true</span></a> : <a class="idref" href="plir_abe_lecture.html#eval"><span class="id" title="definition">eval</span></a> <a class="idref" href="plir_abe_lecture.html#BTrue"><span class="id" title="constructor">BTrue</span></a> <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_rocq_abe_shared.html#BoolV"><span class="id" title="constructor">BoolV</span></a> <span class="id" title="constructor">true</span>).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Example</span> <a id="ex2_bool_false" class="idref" href="#ex2_bool_false"><span class="id" title="definition">ex2_bool_false</span></a> : <a class="idref" href="plir_abe_lecture.html#eval"><span class="id" title="definition">eval</span></a> <a class="idref" href="plir_abe_lecture.html#BFalse"><span class="id" title="constructor">BFalse</span></a> <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_rocq_abe_shared.html#BoolV"><span class="id" title="constructor">BoolV</span></a> <span class="id" title="constructor">false</span>).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Example</span> <a id="ex3_and_true_true" class="idref" href="#ex3_and_true_true"><span class="id" title="definition">ex3_and_true_true</span></a> :<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_abe_lecture.html#eval"><span class="id" title="definition">eval</span></a> (<a class="idref" href="plir_abe_lecture.html#And"><span class="id" title="constructor">And</span></a> <a class="idref" href="plir_abe_lecture.html#BTrue"><span class="id" title="constructor">BTrue</span></a> <a class="idref" href="plir_abe_lecture.html#BTrue"><span class="id" title="constructor">BTrue</span></a>) <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_rocq_abe_shared.html#BoolV"><span class="id" title="constructor">BoolV</span></a> <span class="id" title="constructor">true</span>).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Example</span> <a id="ex4_and_true_false" class="idref" href="#ex4_and_true_false"><span class="id" title="definition">ex4_and_true_false</span></a> :<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_abe_lecture.html#eval"><span class="id" title="definition">eval</span></a> (<a class="idref" href="plir_abe_lecture.html#And"><span class="id" title="constructor">And</span></a> <a class="idref" href="plir_abe_lecture.html#BTrue"><span class="id" title="constructor">BTrue</span></a> <a class="idref" href="plir_abe_lecture.html#BFalse"><span class="id" title="constructor">BFalse</span></a>) <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_rocq_abe_shared.html#BoolV"><span class="id" title="constructor">BoolV</span></a> <span class="id" title="constructor">false</span>).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Example</span> <a id="ex5_or_false_false" class="idref" href="#ex5_or_false_false"><span class="id" title="definition">ex5_or_false_false</span></a> :<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_abe_lecture.html#eval"><span class="id" title="definition">eval</span></a> (<a class="idref" href="plir_abe_lecture.html#Or"><span class="id" title="constructor">Or</span></a> <a class="idref" href="plir_abe_lecture.html#BFalse"><span class="id" title="constructor">BFalse</span></a> <a class="idref" href="plir_abe_lecture.html#BFalse"><span class="id" title="constructor">BFalse</span></a>) <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_rocq_abe_shared.html#BoolV"><span class="id" title="constructor">BoolV</span></a> <span class="id" title="constructor">false</span>).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab80"></a><h1 class="section">PART 2: TYPE MISMATCHES (Error Handling)</h1>
+
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Example</span> <a id="ex6_type_error_add" class="idref" href="#ex6_type_error_add"><span class="id" title="definition">ex6_type_error_add</span></a> :<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_abe_lecture.html#eval"><span class="id" title="definition">eval</span></a> (<a class="idref" href="plir_abe_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> <a class="idref" href="plir_abe_lecture.html#BTrue"><span class="id" title="constructor">BTrue</span></a> (<a class="idref" href="plir_abe_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 3)) <span class="id" title="notation">=</span> <span class="id" title="constructor">None</span>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Example</span> <a id="ex7_type_error_and" class="idref" href="#ex7_type_error_and"><span class="id" title="definition">ex7_type_error_and</span></a> :<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_abe_lecture.html#eval"><span class="id" title="definition">eval</span></a> (<a class="idref" href="plir_abe_lecture.html#And"><span class="id" title="constructor">And</span></a> (<a class="idref" href="plir_abe_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 5) <a class="idref" href="plir_abe_lecture.html#BTrue"><span class="id" title="constructor">BTrue</span></a>) <span class="id" title="notation">=</span> <span class="id" title="constructor">None</span>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Example</span> <a id="ex8_type_error_not_num" class="idref" href="#ex8_type_error_not_num"><span class="id" title="definition">ex8_type_error_not_num</span></a> :<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_abe_lecture.html#eval"><span class="id" title="definition">eval</span></a> (<a class="idref" href="plir_abe_lecture.html#Not"><span class="id" title="constructor">Not</span></a> (<a class="idref" href="plir_abe_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 42)) <span class="id" title="notation">=</span> <span class="id" title="constructor">None</span>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;Hint:&nbsp;case-split&nbsp;on&nbsp;<span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode"><span class="id" title="var">e1</span></span>&nbsp;and&nbsp;<span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode"><span class="id" title="var">e2</span></span>.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Lemma</span> <a id="ex9_type_mismatch_both_operands" class="idref" href="#ex9_type_mismatch_both_operands"><span class="id" title="lemma">ex9_type_mismatch_both_operands</span></a> : <span class="id" title="keyword">∀</span> <a id="e1:1" class="idref" href="#e1:1"><span class="id" title="binder">e1</span></a> <a id="e2:2" class="idref" href="#e2:2"><span class="id" title="binder">e2</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_abe_lecture.html#eval"><span class="id" title="definition">eval</span></a> (<a class="idref" href="plir_abe_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> <a class="idref" href="plir_abe_exercises.html#e1:1"><span class="id" title="variable">e1</span></a> <a class="idref" href="plir_abe_exercises.html#e2:2"><span class="id" title="variable">e2</span></a>) <span class="id" title="notation">=</span> <span class="id" title="constructor">None</span> <span class="id" title="notation">∨</span><br/>
+&nbsp;&nbsp;<span class="id" title="notation">∃</span> <a id="n1:3" class="idref" href="#n1:3"><span class="id" title="binder">n1</span></a> <a id="n2:4" class="idref" href="#n2:4"><span class="id" title="binder">n2</span></a><span class="id" title="notation">,</span> <a class="idref" href="plir_abe_lecture.html#eval"><span class="id" title="definition">eval</span></a> (<a class="idref" href="plir_abe_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> <a class="idref" href="plir_abe_exercises.html#e1:1"><span class="id" title="variable">e1</span></a> <a class="idref" href="plir_abe_exercises.html#e2:2"><span class="id" title="variable">e2</span></a>) <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_rocq_abe_shared.html#NumV"><span class="id" title="constructor">NumV</span></a> (<a class="idref" href="plir_abe_exercises.html#n1:3"><span class="id" title="variable">n1</span></a> <span class="id" title="notation">+</span> <a class="idref" href="plir_abe_exercises.html#n2:4"><span class="id" title="variable">n2</span></a>)).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab81"></a><h1 class="section">PART 3: CONDITIONALS</h1>
+
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Example</span> <a id="ex10_if_true_takes_then" class="idref" href="#ex10_if_true_takes_then"><span class="id" title="definition">ex10_if_true_takes_then</span></a> :<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_abe_lecture.html#eval"><span class="id" title="definition">eval</span></a> (<a class="idref" href="plir_abe_lecture.html#IfThenElse"><span class="id" title="constructor">IfThenElse</span></a> <a class="idref" href="plir_abe_lecture.html#BTrue"><span class="id" title="constructor">BTrue</span></a> (<a class="idref" href="plir_abe_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 42) (<a class="idref" href="plir_abe_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 99)) <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_rocq_abe_shared.html#NumV"><span class="id" title="constructor">NumV</span></a> 42).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Example</span> <a id="ex11_if_false_takes_else" class="idref" href="#ex11_if_false_takes_else"><span class="id" title="definition">ex11_if_false_takes_else</span></a> :<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_abe_lecture.html#eval"><span class="id" title="definition">eval</span></a> (<a class="idref" href="plir_abe_lecture.html#IfThenElse"><span class="id" title="constructor">IfThenElse</span></a> <a class="idref" href="plir_abe_lecture.html#BFalse"><span class="id" title="constructor">BFalse</span></a> (<a class="idref" href="plir_abe_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 42) (<a class="idref" href="plir_abe_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 99)) <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_rocq_abe_shared.html#NumV"><span class="id" title="constructor">NumV</span></a> 99).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Example</span> <a id="ex12_if_with_comparison" class="idref" href="#ex12_if_with_comparison"><span class="id" title="definition">ex12_if_with_comparison</span></a> :<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_abe_lecture.html#eval"><span class="id" title="definition">eval</span></a> (<a class="idref" href="plir_abe_lecture.html#IfThenElse"><span class="id" title="constructor">IfThenElse</span></a> (<a class="idref" href="plir_abe_lecture.html#LessThan"><span class="id" title="constructor">LessThan</span></a> (<a class="idref" href="plir_abe_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 3) (<a class="idref" href="plir_abe_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 5))<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(<a class="idref" href="plir_abe_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> (<a class="idref" href="plir_abe_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 1) (<a class="idref" href="plir_abe_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 2))<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(<a class="idref" href="plir_abe_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 0))<br/>
+&nbsp;&nbsp;<span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_rocq_abe_shared.html#NumV"><span class="id" title="constructor">NumV</span></a> 3).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;Nested&nbsp;conditionals&nbsp;*)</span><br/>
+<span class="id" title="keyword">Example</span> <a id="ex13_nested_if" class="idref" href="#ex13_nested_if"><span class="id" title="definition">ex13_nested_if</span></a> :<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_abe_lecture.html#eval"><span class="id" title="definition">eval</span></a> (<a class="idref" href="plir_abe_lecture.html#IfThenElse"><span class="id" title="constructor">IfThenElse</span></a> <a class="idref" href="plir_abe_lecture.html#BTrue"><span class="id" title="constructor">BTrue</span></a><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(<a class="idref" href="plir_abe_lecture.html#IfThenElse"><span class="id" title="constructor">IfThenElse</span></a> <a class="idref" href="plir_abe_lecture.html#BFalse"><span class="id" title="constructor">BFalse</span></a> (<a class="idref" href="plir_abe_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 1) (<a class="idref" href="plir_abe_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 2))<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(<a class="idref" href="plir_abe_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 3))<br/>
+&nbsp;&nbsp;<span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_rocq_abe_shared.html#NumV"><span class="id" title="constructor">NumV</span></a> 2).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab82"></a><h1 class="section">PART 4: COMPARISON OPERATIONS</h1>
+
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Example</span> <a id="ex14_less_than_true" class="idref" href="#ex14_less_than_true"><span class="id" title="definition">ex14_less_than_true</span></a> :<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_abe_lecture.html#eval"><span class="id" title="definition">eval</span></a> (<a class="idref" href="plir_abe_lecture.html#LessThan"><span class="id" title="constructor">LessThan</span></a> (<a class="idref" href="plir_abe_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 3) (<a class="idref" href="plir_abe_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 5)) <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_rocq_abe_shared.html#BoolV"><span class="id" title="constructor">BoolV</span></a> <span class="id" title="constructor">true</span>).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Example</span> <a id="ex15_less_than_false" class="idref" href="#ex15_less_than_false"><span class="id" title="definition">ex15_less_than_false</span></a> :<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_abe_lecture.html#eval"><span class="id" title="definition">eval</span></a> (<a class="idref" href="plir_abe_lecture.html#LessThan"><span class="id" title="constructor">LessThan</span></a> (<a class="idref" href="plir_abe_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 5) (<a class="idref" href="plir_abe_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 3)) <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_rocq_abe_shared.html#BoolV"><span class="id" title="constructor">BoolV</span></a> <span class="id" title="constructor">false</span>).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Example</span> <a id="ex16_equal_true" class="idref" href="#ex16_equal_true"><span class="id" title="definition">ex16_equal_true</span></a> :<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_abe_lecture.html#eval"><span class="id" title="definition">eval</span></a> (<a class="idref" href="plir_abe_lecture.html#Equal"><span class="id" title="constructor">Equal</span></a> (<a class="idref" href="plir_abe_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 5) (<a class="idref" href="plir_abe_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 5)) <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_rocq_abe_shared.html#BoolV"><span class="id" title="constructor">BoolV</span></a> <span class="id" title="constructor">true</span>).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Example</span> <a id="ex17_equal_false" class="idref" href="#ex17_equal_false"><span class="id" title="definition">ex17_equal_false</span></a> :<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_abe_lecture.html#eval"><span class="id" title="definition">eval</span></a> (<a class="idref" href="plir_abe_lecture.html#Equal"><span class="id" title="constructor">Equal</span></a> (<a class="idref" href="plir_abe_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 3) (<a class="idref" href="plir_abe_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 5)) <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_rocq_abe_shared.html#BoolV"><span class="id" title="constructor">BoolV</span></a> <span class="id" title="constructor">false</span>).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab83"></a><h1 class="section">PART 5: BOOLEAN ALGEBRA</h1>
+
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Lemma</span> <a id="ex18_not_true" class="idref" href="#ex18_not_true"><span class="id" title="lemma">ex18_not_true</span></a> :<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_abe_lecture.html#eval"><span class="id" title="definition">eval</span></a> (<a class="idref" href="plir_abe_lecture.html#Not"><span class="id" title="constructor">Not</span></a> <a class="idref" href="plir_abe_lecture.html#BTrue"><span class="id" title="constructor">BTrue</span></a>) <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_rocq_abe_shared.html#BoolV"><span class="id" title="constructor">BoolV</span></a> <span class="id" title="constructor">false</span>).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Lemma</span> <a id="ex19_not_false" class="idref" href="#ex19_not_false"><span class="id" title="lemma">ex19_not_false</span></a> :<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_abe_lecture.html#eval"><span class="id" title="definition">eval</span></a> (<a class="idref" href="plir_abe_lecture.html#Not"><span class="id" title="constructor">Not</span></a> <a class="idref" href="plir_abe_lecture.html#BFalse"><span class="id" title="constructor">BFalse</span></a>) <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_rocq_abe_shared.html#BoolV"><span class="id" title="constructor">BoolV</span></a> <span class="id" title="constructor">true</span>).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Lemma</span> <a id="ex20_double_negation" class="idref" href="#ex20_double_negation"><span class="id" title="lemma">ex20_double_negation</span></a> : <span class="id" title="keyword">∀</span> (<a id="b:5" class="idref" href="#b:5"><span class="id" title="binder">b</span></a> : <span class="id" title="inductive">bool</span>),<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_abe_lecture.html#eval"><span class="id" title="definition">eval</span></a> (<a class="idref" href="plir_abe_lecture.html#Not"><span class="id" title="constructor">Not</span></a> (<a class="idref" href="plir_abe_lecture.html#Not"><span class="id" title="constructor">Not</span></a> (<span class="id" title="keyword">if</span> <a class="idref" href="plir_abe_exercises.html#b:5"><span class="id" title="variable">b</span></a> <span class="id" title="keyword">then</span> <a class="idref" href="plir_abe_lecture.html#BTrue"><span class="id" title="constructor">BTrue</span></a> <span class="id" title="keyword">else</span> <a class="idref" href="plir_abe_lecture.html#BFalse"><span class="id" title="constructor">BFalse</span></a>)))<br/>
+&nbsp;&nbsp;<span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_rocq_abe_shared.html#BoolV"><span class="id" title="constructor">BoolV</span></a> <a class="idref" href="plir_abe_exercises.html#b:5"><span class="id" title="variable">b</span></a>).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Lemma</span> <a id="ex21_and_commutative" class="idref" href="#ex21_and_commutative"><span class="id" title="lemma">ex21_and_commutative</span></a> : <span class="id" title="keyword">∀</span> <a id="e1:6" class="idref" href="#e1:6"><span class="id" title="binder">e1</span></a> <a id="e2:7" class="idref" href="#e2:7"><span class="id" title="binder">e2</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_abe_lecture.html#eval"><span class="id" title="definition">eval</span></a> (<a class="idref" href="plir_abe_lecture.html#And"><span class="id" title="constructor">And</span></a> <a class="idref" href="plir_abe_exercises.html#e1:6"><span class="id" title="variable">e1</span></a> <a class="idref" href="plir_abe_exercises.html#e2:7"><span class="id" title="variable">e2</span></a>) <span class="id" title="notation">=</span> <a class="idref" href="plir_abe_lecture.html#eval"><span class="id" title="definition">eval</span></a> (<a class="idref" href="plir_abe_lecture.html#And"><span class="id" title="constructor">And</span></a> <a class="idref" href="plir_abe_exercises.html#e2:7"><span class="id" title="variable">e2</span></a> <a class="idref" href="plir_abe_exercises.html#e1:6"><span class="id" title="variable">e1</span></a>).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Lemma</span> <a id="ex22_or_commutative" class="idref" href="#ex22_or_commutative"><span class="id" title="lemma">ex22_or_commutative</span></a> : <span class="id" title="keyword">∀</span> <a id="e1:8" class="idref" href="#e1:8"><span class="id" title="binder">e1</span></a> <a id="e2:9" class="idref" href="#e2:9"><span class="id" title="binder">e2</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_abe_lecture.html#eval"><span class="id" title="definition">eval</span></a> (<a class="idref" href="plir_abe_lecture.html#Or"><span class="id" title="constructor">Or</span></a> <a class="idref" href="plir_abe_exercises.html#e1:8"><span class="id" title="variable">e1</span></a> <a class="idref" href="plir_abe_exercises.html#e2:9"><span class="id" title="variable">e2</span></a>) <span class="id" title="notation">=</span> <a class="idref" href="plir_abe_lecture.html#eval"><span class="id" title="definition">eval</span></a> (<a class="idref" href="plir_abe_lecture.html#Or"><span class="id" title="constructor">Or</span></a> <a class="idref" href="plir_abe_exercises.html#e2:9"><span class="id" title="variable">e2</span></a> <a class="idref" href="plir_abe_exercises.html#e1:8"><span class="id" title="variable">e1</span></a>).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab84"></a><h1 class="section">PART 6: CONDITIONAL PROPERTIES</h1>
+
+</div>
+<div class="code">
+
+<br/>
+<span class="comment">(*&nbsp;NOTE:&nbsp;the&nbsp;condition&nbsp;must&nbsp;evaluate&nbsp;to&nbsp;a&nbsp;boolean&nbsp;-&nbsp;otherwise&nbsp;the&nbsp;whole<br/>
+&nbsp;&nbsp;&nbsp;conditional&nbsp;is&nbsp;a&nbsp;type&nbsp;error.&nbsp;&nbsp;That&nbsp;is&nbsp;why&nbsp;this&nbsp;lemma&nbsp;takes&nbsp;a<br/>
+&nbsp;&nbsp;&nbsp;hypothesis&nbsp;about&nbsp;<span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode"><span class="id" title="var">cond</span></span>.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Lemma</span> <a id="ex23_if_both_branches_equal" class="idref" href="#ex23_if_both_branches_equal"><span class="id" title="lemma">ex23_if_both_branches_equal</span></a> : <span class="id" title="keyword">∀</span> <a id="cond:10" class="idref" href="#cond:10"><span class="id" title="binder">cond</span></a> <a id="b:11" class="idref" href="#b:11"><span class="id" title="binder">b</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_abe_lecture.html#eval"><span class="id" title="definition">eval</span></a> <a class="idref" href="plir_abe_exercises.html#cond:10"><span class="id" title="variable">cond</span></a> <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_rocq_abe_shared.html#BoolV"><span class="id" title="constructor">BoolV</span></a> <a class="idref" href="plir_abe_exercises.html#b:11"><span class="id" title="variable">b</span></a>) <span class="id" title="notation">→</span><br/>
+&nbsp;&nbsp;<a class="idref" href="plir_abe_lecture.html#eval"><span class="id" title="definition">eval</span></a> (<a class="idref" href="plir_abe_lecture.html#IfThenElse"><span class="id" title="constructor">IfThenElse</span></a> <a class="idref" href="plir_abe_exercises.html#cond:10"><span class="id" title="variable">cond</span></a> (<a class="idref" href="plir_abe_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 5) (<a class="idref" href="plir_abe_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 5)) <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_rocq_abe_shared.html#NumV"><span class="id" title="constructor">NumV</span></a> 5).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Lemma</span> <a id="ex24_if_then_takes_then" class="idref" href="#ex24_if_then_takes_then"><span class="id" title="lemma">ex24_if_then_takes_then</span></a> : <span class="id" title="keyword">∀</span> <a id="e1:12" class="idref" href="#e1:12"><span class="id" title="binder">e1</span></a> <a id="e2:13" class="idref" href="#e2:13"><span class="id" title="binder">e2</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_abe_lecture.html#eval"><span class="id" title="definition">eval</span></a> (<a class="idref" href="plir_abe_lecture.html#IfThenElse"><span class="id" title="constructor">IfThenElse</span></a> <a class="idref" href="plir_abe_lecture.html#BTrue"><span class="id" title="constructor">BTrue</span></a> <a class="idref" href="plir_abe_exercises.html#e1:12"><span class="id" title="variable">e1</span></a> <a class="idref" href="plir_abe_exercises.html#e2:13"><span class="id" title="variable">e2</span></a>) <span class="id" title="notation">=</span> <a class="idref" href="plir_abe_lecture.html#eval"><span class="id" title="definition">eval</span></a> <a class="idref" href="plir_abe_exercises.html#e1:12"><span class="id" title="variable">e1</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Lemma</span> <a id="ex25_if_false_takes_else" class="idref" href="#ex25_if_false_takes_else"><span class="id" title="lemma">ex25_if_false_takes_else</span></a> : <span class="id" title="keyword">∀</span> <a id="e1:14" class="idref" href="#e1:14"><span class="id" title="binder">e1</span></a> <a id="e2:15" class="idref" href="#e2:15"><span class="id" title="binder">e2</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_abe_lecture.html#eval"><span class="id" title="definition">eval</span></a> (<a class="idref" href="plir_abe_lecture.html#IfThenElse"><span class="id" title="constructor">IfThenElse</span></a> <a class="idref" href="plir_abe_lecture.html#BFalse"><span class="id" title="constructor">BFalse</span></a> <a class="idref" href="plir_abe_exercises.html#e1:14"><span class="id" title="variable">e1</span></a> <a class="idref" href="plir_abe_exercises.html#e2:15"><span class="id" title="variable">e2</span></a>) <span class="id" title="notation">=</span> <a class="idref" href="plir_abe_lecture.html#eval"><span class="id" title="definition">eval</span></a> <a class="idref" href="plir_abe_exercises.html#e2:15"><span class="id" title="variable">e2</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab85"></a><h1 class="section">PART 7: COMBINING FEATURES</h1>
+
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Example</span> <a id="ex26_complex_expr" class="idref" href="#ex26_complex_expr"><span class="id" title="definition">ex26_complex_expr</span></a> :<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_abe_lecture.html#eval"><span class="id" title="definition">eval</span></a> (<a class="idref" href="plir_abe_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> (<a class="idref" href="plir_abe_lecture.html#IfThenElse"><span class="id" title="constructor">IfThenElse</span></a> <a class="idref" href="plir_abe_lecture.html#BTrue"><span class="id" title="constructor">BTrue</span></a> (<a class="idref" href="plir_abe_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 3) (<a class="idref" href="plir_abe_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 5)) (<a class="idref" href="plir_abe_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 2))<br/>
+&nbsp;&nbsp;<span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_rocq_abe_shared.html#NumV"><span class="id" title="constructor">NumV</span></a> 5).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Example</span> <a id="ex27_boolean_conditional" class="idref" href="#ex27_boolean_conditional"><span class="id" title="definition">ex27_boolean_conditional</span></a> :<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_abe_lecture.html#eval"><span class="id" title="definition">eval</span></a> (<a class="idref" href="plir_abe_lecture.html#And"><span class="id" title="constructor">And</span></a> <a class="idref" href="plir_abe_lecture.html#BTrue"><span class="id" title="constructor">BTrue</span></a> (<a class="idref" href="plir_abe_lecture.html#IfThenElse"><span class="id" title="constructor">IfThenElse</span></a> (<a class="idref" href="plir_abe_lecture.html#LessThan"><span class="id" title="constructor">LessThan</span></a> (<a class="idref" href="plir_abe_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 1) (<a class="idref" href="plir_abe_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 2))<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a class="idref" href="plir_abe_lecture.html#BTrue"><span class="id" title="constructor">BTrue</span></a><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a class="idref" href="plir_abe_lecture.html#BFalse"><span class="id" title="constructor">BFalse</span></a>))<br/>
+&nbsp;&nbsp;<span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_rocq_abe_shared.html#BoolV"><span class="id" title="constructor">BoolV</span></a> <span class="id" title="constructor">true</span>).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab86"></a><h1 class="section">PART 8: TYPE CONSISTENCY PROOFS</h1>
+
+</div>
+<div class="code">
+
+<br/>
+<span class="comment">(*&nbsp;The&nbsp;predicates&nbsp;<span class="inlinecode"><span class="id" title="var">is_numeric</span></span>&nbsp;and&nbsp;<span class="inlinecode"><span class="id" title="var">is_boolean</span></span>&nbsp;are&nbsp;defined&nbsp;in&nbsp;the<br/>
+&nbsp;&nbsp;&nbsp;lecture&nbsp;(plir_abe_lecture.v).&nbsp;*)</span><br/>
+
+<br/>
+<span class="id" title="keyword">Lemma</span> <a id="ex28_numeric_eval_to_num" class="idref" href="#ex28_numeric_eval_to_num"><span class="id" title="lemma">ex28_numeric_eval_to_num</span></a> : <span class="id" title="keyword">∀</span> <a id="e:16" class="idref" href="#e:16"><span class="id" title="binder">e</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_abe_lecture.html#is_numeric"><span class="id" title="inductive">is_numeric</span></a> <a class="idref" href="plir_abe_exercises.html#e:16"><span class="id" title="variable">e</span></a> <span class="id" title="notation">→</span> <span class="id" title="notation">∃</span> <a id="n:17" class="idref" href="#n:17"><span class="id" title="binder">n</span></a><span class="id" title="notation">,</span> <a class="idref" href="plir_abe_lecture.html#eval"><span class="id" title="definition">eval</span></a> <a class="idref" href="plir_abe_exercises.html#e:16"><span class="id" title="variable">e</span></a> <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_rocq_abe_shared.html#NumV"><span class="id" title="constructor">NumV</span></a> <a class="idref" href="plir_abe_exercises.html#n:17"><span class="id" title="variable">n</span></a>).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Lemma</span> <a id="ex29_boolean_eval_to_bool" class="idref" href="#ex29_boolean_eval_to_bool"><span class="id" title="lemma">ex29_boolean_eval_to_bool</span></a> : <span class="id" title="keyword">∀</span> <a id="e:18" class="idref" href="#e:18"><span class="id" title="binder">e</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_abe_lecture.html#is_boolean"><span class="id" title="inductive">is_boolean</span></a> <a class="idref" href="plir_abe_exercises.html#e:18"><span class="id" title="variable">e</span></a> <span class="id" title="notation">→</span> <span class="id" title="notation">∃</span> <a id="b:19" class="idref" href="#b:19"><span class="id" title="binder">b</span></a><span class="id" title="notation">,</span> <a class="idref" href="plir_abe_lecture.html#eval"><span class="id" title="definition">eval</span></a> <a class="idref" href="plir_abe_exercises.html#e:18"><span class="id" title="variable">e</span></a> <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_rocq_abe_shared.html#BoolV"><span class="id" title="constructor">BoolV</span></a> <a class="idref" href="plir_abe_exercises.html#b:19"><span class="id" title="variable">b</span></a>).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Lemma</span> <a id="ex30_numeric_no_error" class="idref" href="#ex30_numeric_no_error"><span class="id" title="lemma">ex30_numeric_no_error</span></a> : <span class="id" title="keyword">∀</span> <a id="e:20" class="idref" href="#e:20"><span class="id" title="binder">e</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_abe_lecture.html#is_numeric"><span class="id" title="inductive">is_numeric</span></a> <a class="idref" href="plir_abe_exercises.html#e:20"><span class="id" title="variable">e</span></a> <span class="id" title="notation">→</span> <a class="idref" href="plir_abe_lecture.html#eval"><span class="id" title="definition">eval</span></a> <a class="idref" href="plir_abe_exercises.html#e:20"><span class="id" title="variable">e</span></a> <span class="id" title="notation">≠</span> <span class="id" title="constructor">None</span>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab87"></a><h1 class="section">PART 9: EQUIVALENCE PROOFS</h1>
+
+</div>
+<div class="code">
+
+<br/>
+<span class="comment">(*&nbsp;<span class="inlinecode"><span class="id" title="var">abe_equiv</span></span>&nbsp;is&nbsp;defined&nbsp;in&nbsp;the&nbsp;lecture.&nbsp;*)</span><br/>
+
+<br/>
+<span class="id" title="keyword">Lemma</span> <a id="ex31_equiv_refl" class="idref" href="#ex31_equiv_refl"><span class="id" title="lemma">ex31_equiv_refl</span></a> : <span class="id" title="keyword">∀</span> <a id="e:21" class="idref" href="#e:21"><span class="id" title="binder">e</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_abe_lecture.html#abe_equiv"><span class="id" title="definition">abe_equiv</span></a> <a class="idref" href="plir_abe_exercises.html#e:21"><span class="id" title="variable">e</span></a> <a class="idref" href="plir_abe_exercises.html#e:21"><span class="id" title="variable">e</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Lemma</span> <a id="ex32_equiv_sym" class="idref" href="#ex32_equiv_sym"><span class="id" title="lemma">ex32_equiv_sym</span></a> : <span class="id" title="keyword">∀</span> <a id="e1:22" class="idref" href="#e1:22"><span class="id" title="binder">e1</span></a> <a id="e2:23" class="idref" href="#e2:23"><span class="id" title="binder">e2</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_abe_lecture.html#abe_equiv"><span class="id" title="definition">abe_equiv</span></a> <a class="idref" href="plir_abe_exercises.html#e1:22"><span class="id" title="variable">e1</span></a> <a class="idref" href="plir_abe_exercises.html#e2:23"><span class="id" title="variable">e2</span></a> <span class="id" title="notation">→</span> <a class="idref" href="plir_abe_lecture.html#abe_equiv"><span class="id" title="definition">abe_equiv</span></a> <a class="idref" href="plir_abe_exercises.html#e2:23"><span class="id" title="variable">e2</span></a> <a class="idref" href="plir_abe_exercises.html#e1:22"><span class="id" title="variable">e1</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Lemma</span> <a id="ex33_equiv_trans" class="idref" href="#ex33_equiv_trans"><span class="id" title="lemma">ex33_equiv_trans</span></a> : <span class="id" title="keyword">∀</span> <a id="e1:24" class="idref" href="#e1:24"><span class="id" title="binder">e1</span></a> <a id="e2:25" class="idref" href="#e2:25"><span class="id" title="binder">e2</span></a> <a id="e3:26" class="idref" href="#e3:26"><span class="id" title="binder">e3</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_abe_lecture.html#abe_equiv"><span class="id" title="definition">abe_equiv</span></a> <a class="idref" href="plir_abe_exercises.html#e1:24"><span class="id" title="variable">e1</span></a> <a class="idref" href="plir_abe_exercises.html#e2:25"><span class="id" title="variable">e2</span></a> <span class="id" title="notation">→</span> <a class="idref" href="plir_abe_lecture.html#abe_equiv"><span class="id" title="definition">abe_equiv</span></a> <a class="idref" href="plir_abe_exercises.html#e2:25"><span class="id" title="variable">e2</span></a> <a class="idref" href="plir_abe_exercises.html#e3:26"><span class="id" title="variable">e3</span></a> <span class="id" title="notation">→</span> <a class="idref" href="plir_abe_lecture.html#abe_equiv"><span class="id" title="definition">abe_equiv</span></a> <a class="idref" href="plir_abe_exercises.html#e1:24"><span class="id" title="variable">e1</span></a> <a class="idref" href="plir_abe_exercises.html#e3:26"><span class="id" title="variable">e3</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;De&nbsp;Morgan's&nbsp;Law&nbsp;*)</span><br/>
+<span class="id" title="keyword">Lemma</span> <a id="ex34_demorgan_and" class="idref" href="#ex34_demorgan_and"><span class="id" title="lemma">ex34_demorgan_and</span></a> : <span class="id" title="keyword">∀</span> <a id="e1:27" class="idref" href="#e1:27"><span class="id" title="binder">e1</span></a> <a id="e2:28" class="idref" href="#e2:28"><span class="id" title="binder">e2</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_abe_lecture.html#abe_equiv"><span class="id" title="definition">abe_equiv</span></a> (<a class="idref" href="plir_abe_lecture.html#Not"><span class="id" title="constructor">Not</span></a> (<a class="idref" href="plir_abe_lecture.html#And"><span class="id" title="constructor">And</span></a> <a class="idref" href="plir_abe_exercises.html#e1:27"><span class="id" title="variable">e1</span></a> <a class="idref" href="plir_abe_exercises.html#e2:28"><span class="id" title="variable">e2</span></a>)) (<a class="idref" href="plir_abe_lecture.html#Or"><span class="id" title="constructor">Or</span></a> (<a class="idref" href="plir_abe_lecture.html#Not"><span class="id" title="constructor">Not</span></a> <a class="idref" href="plir_abe_exercises.html#e1:27"><span class="id" title="variable">e1</span></a>) (<a class="idref" href="plir_abe_lecture.html#Not"><span class="id" title="constructor">Not</span></a> <a class="idref" href="plir_abe_exercises.html#e2:28"><span class="id" title="variable">e2</span></a>)).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Lemma</span> <a id="ex35_demorgan_or" class="idref" href="#ex35_demorgan_or"><span class="id" title="lemma">ex35_demorgan_or</span></a> : <span class="id" title="keyword">∀</span> <a id="e1:29" class="idref" href="#e1:29"><span class="id" title="binder">e1</span></a> <a id="e2:30" class="idref" href="#e2:30"><span class="id" title="binder">e2</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_abe_lecture.html#abe_equiv"><span class="id" title="definition">abe_equiv</span></a> (<a class="idref" href="plir_abe_lecture.html#Not"><span class="id" title="constructor">Not</span></a> (<a class="idref" href="plir_abe_lecture.html#Or"><span class="id" title="constructor">Or</span></a> <a class="idref" href="plir_abe_exercises.html#e1:29"><span class="id" title="variable">e1</span></a> <a class="idref" href="plir_abe_exercises.html#e2:30"><span class="id" title="variable">e2</span></a>)) (<a class="idref" href="plir_abe_lecture.html#And"><span class="id" title="constructor">And</span></a> (<a class="idref" href="plir_abe_lecture.html#Not"><span class="id" title="constructor">Not</span></a> <a class="idref" href="plir_abe_exercises.html#e1:29"><span class="id" title="variable">e1</span></a>) (<a class="idref" href="plir_abe_lecture.html#Not"><span class="id" title="constructor">Not</span></a> <a class="idref" href="plir_abe_exercises.html#e2:30"><span class="id" title="variable">e2</span></a>)).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab88"></a><h1 class="section">PART 10: COMPLEXITY AND SIZE</h1>
+
+</div>
+<div class="code">
+
+<br/>
+<span class="comment">(*&nbsp;<span class="inlinecode"><span class="id" title="var">size</span></span>&nbsp;is&nbsp;defined&nbsp;in&nbsp;the&nbsp;lecture.&nbsp;*)</span><br/>
+
+<br/>
+<span class="id" title="keyword">Lemma</span> <a id="ex36_size_positive" class="idref" href="#ex36_size_positive"><span class="id" title="lemma">ex36_size_positive</span></a> : <span class="id" title="keyword">∀</span> <a id="e:31" class="idref" href="#e:31"><span class="id" title="binder">e</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_abe_lecture.html#size"><span class="id" title="definition">size</span></a> <a class="idref" href="plir_abe_exercises.html#e:31"><span class="id" title="variable">e</span></a> <span class="id" title="notation">&gt;</span> 0.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;PROVIDED:&nbsp;counts&nbsp;the&nbsp;number&nbsp;of&nbsp;conditionals&nbsp;in&nbsp;an&nbsp;expression.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Fixpoint</span> <a id="count_ifs" class="idref" href="#count_ifs"><span class="id" title="definition">count_ifs</span></a> (<a id="e:32" class="idref" href="#e:32"><span class="id" title="binder">e</span></a> : <a class="idref" href="plir_abe_lecture.html#ABE"><span class="id" title="inductive">ABE</span></a>) : <span class="id" title="inductive">nat</span> :=<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">match</span> <a class="idref" href="plir_abe_exercises.html#e:32"><span class="id" title="variable">e</span></a> <span class="id" title="keyword">with</span><br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_abe_lecture.html#Num"><span class="id" title="constructor">Num</span></a> <span class="id" title="var">_</span> ⇒ 0<br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_abe_lecture.html#BTrue"><span class="id" title="constructor">BTrue</span></a> ⇒ 0<br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_abe_lecture.html#BFalse"><span class="id" title="constructor">BFalse</span></a> ⇒ 0<br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_abe_lecture.html#Not"><span class="id" title="constructor">Not</span></a> <span class="id" title="var">a</span> ⇒ <a class="idref" href="plir_abe_exercises.html#count_ifs:33"><span class="id" title="definition">count_ifs</span></a> <span class="id" title="var">a</span><br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_abe_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> <span class="id" title="var">a</span> <span class="id" title="var">b</span> ⇒ <a class="idref" href="plir_abe_exercises.html#count_ifs:33"><span class="id" title="definition">count_ifs</span></a> <span class="id" title="var">a</span> <span class="id" title="notation">+</span> <a class="idref" href="plir_abe_exercises.html#count_ifs:33"><span class="id" title="definition">count_ifs</span></a> <span class="id" title="var">b</span><br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_abe_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a> <span class="id" title="var">a</span> <span class="id" title="var">b</span> ⇒ <a class="idref" href="plir_abe_exercises.html#count_ifs:33"><span class="id" title="definition">count_ifs</span></a> <span class="id" title="var">a</span> <span class="id" title="notation">+</span> <a class="idref" href="plir_abe_exercises.html#count_ifs:33"><span class="id" title="definition">count_ifs</span></a> <span class="id" title="var">b</span><br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_abe_lecture.html#And"><span class="id" title="constructor">And</span></a> <span class="id" title="var">a</span> <span class="id" title="var">b</span> ⇒ <a class="idref" href="plir_abe_exercises.html#count_ifs:33"><span class="id" title="definition">count_ifs</span></a> <span class="id" title="var">a</span> <span class="id" title="notation">+</span> <a class="idref" href="plir_abe_exercises.html#count_ifs:33"><span class="id" title="definition">count_ifs</span></a> <span class="id" title="var">b</span><br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_abe_lecture.html#Or"><span class="id" title="constructor">Or</span></a> <span class="id" title="var">a</span> <span class="id" title="var">b</span> ⇒ <a class="idref" href="plir_abe_exercises.html#count_ifs:33"><span class="id" title="definition">count_ifs</span></a> <span class="id" title="var">a</span> <span class="id" title="notation">+</span> <a class="idref" href="plir_abe_exercises.html#count_ifs:33"><span class="id" title="definition">count_ifs</span></a> <span class="id" title="var">b</span><br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_abe_lecture.html#LessThan"><span class="id" title="constructor">LessThan</span></a> <span class="id" title="var">a</span> <span class="id" title="var">b</span> ⇒ <a class="idref" href="plir_abe_exercises.html#count_ifs:33"><span class="id" title="definition">count_ifs</span></a> <span class="id" title="var">a</span> <span class="id" title="notation">+</span> <a class="idref" href="plir_abe_exercises.html#count_ifs:33"><span class="id" title="definition">count_ifs</span></a> <span class="id" title="var">b</span><br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_abe_lecture.html#Equal"><span class="id" title="constructor">Equal</span></a> <span class="id" title="var">a</span> <span class="id" title="var">b</span> ⇒ <a class="idref" href="plir_abe_exercises.html#count_ifs:33"><span class="id" title="definition">count_ifs</span></a> <span class="id" title="var">a</span> <span class="id" title="notation">+</span> <a class="idref" href="plir_abe_exercises.html#count_ifs:33"><span class="id" title="definition">count_ifs</span></a> <span class="id" title="var">b</span><br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_abe_lecture.html#IfThenElse"><span class="id" title="constructor">IfThenElse</span></a> <span class="id" title="var">a</span> <span class="id" title="var">b</span> <span class="id" title="var">c</span> ⇒ 1 <span class="id" title="notation">+</span> <a class="idref" href="plir_abe_exercises.html#count_ifs:33"><span class="id" title="definition">count_ifs</span></a> <span class="id" title="var">a</span> <span class="id" title="notation">+</span> <a class="idref" href="plir_abe_exercises.html#count_ifs:33"><span class="id" title="definition">count_ifs</span></a> <span class="id" title="var">b</span> <span class="id" title="notation">+</span> <a class="idref" href="plir_abe_exercises.html#count_ifs:33"><span class="id" title="definition">count_ifs</span></a> <span class="id" title="var">c</span><br/>
+&nbsp;&nbsp;<span class="id" title="keyword">end</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Lemma</span> <a id="ex37_ifs_bounded_by_size" class="idref" href="#ex37_ifs_bounded_by_size"><span class="id" title="lemma">ex37_ifs_bounded_by_size</span></a> : <span class="id" title="keyword">∀</span> <a id="e:35" class="idref" href="#e:35"><span class="id" title="binder">e</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_abe_exercises.html#count_ifs"><span class="id" title="definition">count_ifs</span></a> <a class="idref" href="plir_abe_exercises.html#e:35"><span class="id" title="variable">e</span></a> <span class="id" title="notation">≤</span> <a class="idref" href="plir_abe_lecture.html#size"><span class="id" title="definition">size</span></a> <a class="idref" href="plir_abe_exercises.html#e:35"><span class="id" title="variable">e</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab89"></a><h1 class="section">PART 11: OPTIMIZATION</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+Naive "double-negation elimination" (<span class="inlinecode"><a class="idref" href="plir_abe_lecture.html#Not"><span class="id" title="constructor">Not</span></a></span> <span class="inlinecode">(<a class="idref" href="plir_abe_lecture.html#Not"><span class="id" title="constructor">Not</span></a></span> <span class="inlinecode"><span class="id" title="var">e</span>)</span> -&gt; <span class="inlinecode"><span class="id" title="var">e</span></span>) is UNSOUND
+in a type-checked language: <span class="inlinecode"><a class="idref" href="plir_abe_lecture.html#Not"><span class="id" title="constructor">Not</span></a></span> <span class="inlinecode">(<a class="idref" href="plir_abe_lecture.html#Not"><span class="id" title="constructor">Not</span></a></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">5))</span> is a type error but
+<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">5</span> is not.  Instead we implement (and prove correct) constant
+folding of <span class="inlinecode"><a class="idref" href="plir_abe_lecture.html#Not"><span class="id" title="constructor">Not</span></a></span> applied to a boolean literal.
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="comment">(*&nbsp;PROVIDED&nbsp;*)</span><br/>
+<span class="id" title="keyword">Definition</span> <a id="fold_not" class="idref" href="#fold_not"><span class="id" title="definition">fold_not</span></a> (<a id="e:36" class="idref" href="#e:36"><span class="id" title="binder">e</span></a> : <a class="idref" href="plir_abe_lecture.html#ABE"><span class="id" title="inductive">ABE</span></a>) : <a class="idref" href="plir_abe_lecture.html#ABE"><span class="id" title="inductive">ABE</span></a> :=<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">match</span> <a class="idref" href="plir_abe_exercises.html#e:36"><span class="id" title="variable">e</span></a> <span class="id" title="keyword">with</span><br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_abe_lecture.html#Not"><span class="id" title="constructor">Not</span></a> <a class="idref" href="plir_abe_lecture.html#BTrue"><span class="id" title="constructor">BTrue</span></a>  ⇒ <a class="idref" href="plir_abe_lecture.html#BFalse"><span class="id" title="constructor">BFalse</span></a><br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_abe_lecture.html#Not"><span class="id" title="constructor">Not</span></a> <a class="idref" href="plir_abe_lecture.html#BFalse"><span class="id" title="constructor">BFalse</span></a> ⇒ <a class="idref" href="plir_abe_lecture.html#BTrue"><span class="id" title="constructor">BTrue</span></a><br/>
+&nbsp;&nbsp;| <span class="id" title="var">_</span> ⇒ <a class="idref" href="plir_abe_exercises.html#e:36"><span class="id" title="variable">e</span></a><br/>
+&nbsp;&nbsp;<span class="id" title="keyword">end</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;PROVIDED&nbsp;*)</span><br/>
+<span class="id" title="keyword">Fixpoint</span> <a id="optimize_not" class="idref" href="#optimize_not"><span class="id" title="definition">optimize_not</span></a> (<a id="e:38" class="idref" href="#e:38"><span class="id" title="binder">e</span></a> : <a class="idref" href="plir_abe_lecture.html#ABE"><span class="id" title="inductive">ABE</span></a>) : <a class="idref" href="plir_abe_lecture.html#ABE"><span class="id" title="inductive">ABE</span></a> :=<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">match</span> <a class="idref" href="plir_abe_exercises.html#e:38"><span class="id" title="variable">e</span></a> <span class="id" title="keyword">with</span><br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_abe_lecture.html#Num"><span class="id" title="constructor">Num</span></a> <span class="id" title="var">n</span> ⇒ <a class="idref" href="plir_abe_lecture.html#Num"><span class="id" title="constructor">Num</span></a> <span class="id" title="var">n</span><br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_abe_lecture.html#BTrue"><span class="id" title="constructor">BTrue</span></a> ⇒ <a class="idref" href="plir_abe_lecture.html#BTrue"><span class="id" title="constructor">BTrue</span></a><br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_abe_lecture.html#BFalse"><span class="id" title="constructor">BFalse</span></a> ⇒ <a class="idref" href="plir_abe_lecture.html#BFalse"><span class="id" title="constructor">BFalse</span></a><br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_abe_lecture.html#Not"><span class="id" title="constructor">Not</span></a> <span class="id" title="var">a</span> ⇒ <a class="idref" href="plir_abe_exercises.html#fold_not"><span class="id" title="definition">fold_not</span></a> (<a class="idref" href="plir_abe_lecture.html#Not"><span class="id" title="constructor">Not</span></a> (<a class="idref" href="plir_abe_exercises.html#optimize_not:39"><span class="id" title="definition">optimize_not</span></a> <span class="id" title="var">a</span>))<br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_abe_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> <span class="id" title="var">a</span> <span class="id" title="var">b</span> ⇒ <a class="idref" href="plir_abe_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> (<a class="idref" href="plir_abe_exercises.html#optimize_not:39"><span class="id" title="definition">optimize_not</span></a> <span class="id" title="var">a</span>) (<a class="idref" href="plir_abe_exercises.html#optimize_not:39"><span class="id" title="definition">optimize_not</span></a> <span class="id" title="var">b</span>)<br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_abe_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a> <span class="id" title="var">a</span> <span class="id" title="var">b</span> ⇒ <a class="idref" href="plir_abe_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a> (<a class="idref" href="plir_abe_exercises.html#optimize_not:39"><span class="id" title="definition">optimize_not</span></a> <span class="id" title="var">a</span>) (<a class="idref" href="plir_abe_exercises.html#optimize_not:39"><span class="id" title="definition">optimize_not</span></a> <span class="id" title="var">b</span>)<br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_abe_lecture.html#And"><span class="id" title="constructor">And</span></a> <span class="id" title="var">a</span> <span class="id" title="var">b</span> ⇒ <a class="idref" href="plir_abe_lecture.html#And"><span class="id" title="constructor">And</span></a> (<a class="idref" href="plir_abe_exercises.html#optimize_not:39"><span class="id" title="definition">optimize_not</span></a> <span class="id" title="var">a</span>) (<a class="idref" href="plir_abe_exercises.html#optimize_not:39"><span class="id" title="definition">optimize_not</span></a> <span class="id" title="var">b</span>)<br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_abe_lecture.html#Or"><span class="id" title="constructor">Or</span></a> <span class="id" title="var">a</span> <span class="id" title="var">b</span> ⇒ <a class="idref" href="plir_abe_lecture.html#Or"><span class="id" title="constructor">Or</span></a> (<a class="idref" href="plir_abe_exercises.html#optimize_not:39"><span class="id" title="definition">optimize_not</span></a> <span class="id" title="var">a</span>) (<a class="idref" href="plir_abe_exercises.html#optimize_not:39"><span class="id" title="definition">optimize_not</span></a> <span class="id" title="var">b</span>)<br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_abe_lecture.html#LessThan"><span class="id" title="constructor">LessThan</span></a> <span class="id" title="var">a</span> <span class="id" title="var">b</span> ⇒ <a class="idref" href="plir_abe_lecture.html#LessThan"><span class="id" title="constructor">LessThan</span></a> (<a class="idref" href="plir_abe_exercises.html#optimize_not:39"><span class="id" title="definition">optimize_not</span></a> <span class="id" title="var">a</span>) (<a class="idref" href="plir_abe_exercises.html#optimize_not:39"><span class="id" title="definition">optimize_not</span></a> <span class="id" title="var">b</span>)<br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_abe_lecture.html#Equal"><span class="id" title="constructor">Equal</span></a> <span class="id" title="var">a</span> <span class="id" title="var">b</span> ⇒ <a class="idref" href="plir_abe_lecture.html#Equal"><span class="id" title="constructor">Equal</span></a> (<a class="idref" href="plir_abe_exercises.html#optimize_not:39"><span class="id" title="definition">optimize_not</span></a> <span class="id" title="var">a</span>) (<a class="idref" href="plir_abe_exercises.html#optimize_not:39"><span class="id" title="definition">optimize_not</span></a> <span class="id" title="var">b</span>)<br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_abe_lecture.html#IfThenElse"><span class="id" title="constructor">IfThenElse</span></a> <span class="id" title="var">a</span> <span class="id" title="var">b</span> <span class="id" title="var">c</span> ⇒<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a class="idref" href="plir_abe_lecture.html#IfThenElse"><span class="id" title="constructor">IfThenElse</span></a> (<a class="idref" href="plir_abe_exercises.html#optimize_not:39"><span class="id" title="definition">optimize_not</span></a> <span class="id" title="var">a</span>) (<a class="idref" href="plir_abe_exercises.html#optimize_not:39"><span class="id" title="definition">optimize_not</span></a> <span class="id" title="var">b</span>) (<a class="idref" href="plir_abe_exercises.html#optimize_not:39"><span class="id" title="definition">optimize_not</span></a> <span class="id" title="var">c</span>)<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">end</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Lemma</span> <a id="ex38_optimize_not_correct" class="idref" href="#ex38_optimize_not_correct"><span class="id" title="lemma">ex38_optimize_not_correct</span></a> : <span class="id" title="keyword">∀</span> <a id="e:41" class="idref" href="#e:41"><span class="id" title="binder">e</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_abe_lecture.html#eval"><span class="id" title="definition">eval</span></a> (<a class="idref" href="plir_abe_exercises.html#optimize_not"><span class="id" title="definition">optimize_not</span></a> <a class="idref" href="plir_abe_exercises.html#e:41"><span class="id" title="variable">e</span></a>) <span class="id" title="notation">=</span> <a class="idref" href="plir_abe_lecture.html#eval"><span class="id" title="definition">eval</span></a> <a class="idref" href="plir_abe_exercises.html#e:41"><span class="id" title="variable">e</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Lemma</span> <a id="ex39_optimize_not_reduces_size" class="idref" href="#ex39_optimize_not_reduces_size"><span class="id" title="lemma">ex39_optimize_not_reduces_size</span></a> : <span class="id" title="keyword">∀</span> <a id="e:42" class="idref" href="#e:42"><span class="id" title="binder">e</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_abe_lecture.html#size"><span class="id" title="definition">size</span></a> (<a class="idref" href="plir_abe_exercises.html#optimize_not"><span class="id" title="definition">optimize_not</span></a> <a class="idref" href="plir_abe_exercises.html#e:42"><span class="id" title="variable">e</span></a>) <span class="id" title="notation">≤</span> <a class="idref" href="plir_abe_lecture.html#size"><span class="id" title="definition">size</span></a> <a class="idref" href="plir_abe_exercises.html#e:42"><span class="id" title="variable">e</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab90"></a><h1 class="section">PART 12: CREATIVE PROBLEMS</h1>
+
+</div>
+<div class="code">
+
+<br/>
+<span class="comment">(*&nbsp;PROVIDED:&nbsp;collect&nbsp;every&nbsp;boolean&nbsp;literal&nbsp;occurring&nbsp;in&nbsp;an&nbsp;expression.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Fixpoint</span> <a id="extract_booleans" class="idref" href="#extract_booleans"><span class="id" title="definition">extract_booleans</span></a> (<a id="e:43" class="idref" href="#e:43"><span class="id" title="binder">e</span></a> : <a class="idref" href="plir_abe_lecture.html#ABE"><span class="id" title="inductive">ABE</span></a>) : <span class="id" title="inductive">list</span> <a class="idref" href="plir_abe_lecture.html#ABE"><span class="id" title="inductive">ABE</span></a> :=<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">match</span> <a class="idref" href="plir_abe_exercises.html#e:43"><span class="id" title="variable">e</span></a> <span class="id" title="keyword">with</span><br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_abe_lecture.html#Num"><span class="id" title="constructor">Num</span></a> <span class="id" title="var">_</span> ⇒ <span class="id" title="notation">[]</span><br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_abe_lecture.html#BTrue"><span class="id" title="constructor">BTrue</span></a> ⇒ <span class="id" title="notation">[</span><a class="idref" href="plir_abe_lecture.html#BTrue"><span class="id" title="constructor">BTrue</span></a><span class="id" title="notation">]</span><br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_abe_lecture.html#BFalse"><span class="id" title="constructor">BFalse</span></a> ⇒ <span class="id" title="notation">[</span><a class="idref" href="plir_abe_lecture.html#BFalse"><span class="id" title="constructor">BFalse</span></a><span class="id" title="notation">]</span><br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_abe_lecture.html#Not"><span class="id" title="constructor">Not</span></a> <span class="id" title="var">a</span> ⇒ <a class="idref" href="plir_abe_exercises.html#extract_booleans:44"><span class="id" title="definition">extract_booleans</span></a> <span class="id" title="var">a</span><br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_abe_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> <span class="id" title="var">a</span> <span class="id" title="var">b</span> ⇒ <a class="idref" href="plir_abe_exercises.html#extract_booleans:44"><span class="id" title="definition">extract_booleans</span></a> <span class="id" title="var">a</span> <span class="id" title="notation">++</span> <a class="idref" href="plir_abe_exercises.html#extract_booleans:44"><span class="id" title="definition">extract_booleans</span></a> <span class="id" title="var">b</span><br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_abe_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a> <span class="id" title="var">a</span> <span class="id" title="var">b</span> ⇒ <a class="idref" href="plir_abe_exercises.html#extract_booleans:44"><span class="id" title="definition">extract_booleans</span></a> <span class="id" title="var">a</span> <span class="id" title="notation">++</span> <a class="idref" href="plir_abe_exercises.html#extract_booleans:44"><span class="id" title="definition">extract_booleans</span></a> <span class="id" title="var">b</span><br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_abe_lecture.html#And"><span class="id" title="constructor">And</span></a> <span class="id" title="var">a</span> <span class="id" title="var">b</span> ⇒ <a class="idref" href="plir_abe_exercises.html#extract_booleans:44"><span class="id" title="definition">extract_booleans</span></a> <span class="id" title="var">a</span> <span class="id" title="notation">++</span> <a class="idref" href="plir_abe_exercises.html#extract_booleans:44"><span class="id" title="definition">extract_booleans</span></a> <span class="id" title="var">b</span><br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_abe_lecture.html#Or"><span class="id" title="constructor">Or</span></a> <span class="id" title="var">a</span> <span class="id" title="var">b</span> ⇒ <a class="idref" href="plir_abe_exercises.html#extract_booleans:44"><span class="id" title="definition">extract_booleans</span></a> <span class="id" title="var">a</span> <span class="id" title="notation">++</span> <a class="idref" href="plir_abe_exercises.html#extract_booleans:44"><span class="id" title="definition">extract_booleans</span></a> <span class="id" title="var">b</span><br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_abe_lecture.html#LessThan"><span class="id" title="constructor">LessThan</span></a> <span class="id" title="var">a</span> <span class="id" title="var">b</span> ⇒ <a class="idref" href="plir_abe_exercises.html#extract_booleans:44"><span class="id" title="definition">extract_booleans</span></a> <span class="id" title="var">a</span> <span class="id" title="notation">++</span> <a class="idref" href="plir_abe_exercises.html#extract_booleans:44"><span class="id" title="definition">extract_booleans</span></a> <span class="id" title="var">b</span><br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_abe_lecture.html#Equal"><span class="id" title="constructor">Equal</span></a> <span class="id" title="var">a</span> <span class="id" title="var">b</span> ⇒ <a class="idref" href="plir_abe_exercises.html#extract_booleans:44"><span class="id" title="definition">extract_booleans</span></a> <span class="id" title="var">a</span> <span class="id" title="notation">++</span> <a class="idref" href="plir_abe_exercises.html#extract_booleans:44"><span class="id" title="definition">extract_booleans</span></a> <span class="id" title="var">b</span><br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_abe_lecture.html#IfThenElse"><span class="id" title="constructor">IfThenElse</span></a> <span class="id" title="var">a</span> <span class="id" title="var">b</span> <span class="id" title="var">c</span> ⇒<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a class="idref" href="plir_abe_exercises.html#extract_booleans:44"><span class="id" title="definition">extract_booleans</span></a> <span class="id" title="var">a</span> <span class="id" title="notation">++</span> <a class="idref" href="plir_abe_exercises.html#extract_booleans:44"><span class="id" title="definition">extract_booleans</span></a> <span class="id" title="var">b</span> <span class="id" title="notation">++</span> <a class="idref" href="plir_abe_exercises.html#extract_booleans:44"><span class="id" title="definition">extract_booleans</span></a> <span class="id" title="var">c</span><br/>
+&nbsp;&nbsp;<span class="id" title="keyword">end</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Lemma</span> <a id="ex40_booleans_extracted_all_eval" class="idref" href="#ex40_booleans_extracted_all_eval"><span class="id" title="lemma">ex40_booleans_extracted_all_eval</span></a> : <span class="id" title="keyword">∀</span> <a id="e:46" class="idref" href="#e:46"><span class="id" title="binder">e</span></a>,<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">∀</span> <a id="b:47" class="idref" href="#b:47"><span class="id" title="binder">b</span></a>, <span class="id" title="definition">In</span> <a class="idref" href="plir_abe_exercises.html#b:47"><span class="id" title="variable">b</span></a> (<a class="idref" href="plir_abe_exercises.html#extract_booleans"><span class="id" title="definition">extract_booleans</span></a> <a class="idref" href="plir_abe_exercises.html#e:46"><span class="id" title="variable">e</span></a>) <span class="id" title="notation">→</span><br/>
+&nbsp;&nbsp;<span class="id" title="notation">(</span><a class="idref" href="plir_abe_exercises.html#b:47"><span class="id" title="variable">b</span></a> <span class="id" title="notation">=</span> <a class="idref" href="plir_abe_lecture.html#BTrue"><span class="id" title="constructor">BTrue</span></a> <span class="id" title="notation">∨</span> <a class="idref" href="plir_abe_exercises.html#b:47"><span class="id" title="variable">b</span></a> <span class="id" title="notation">=</span> <a class="idref" href="plir_abe_lecture.html#BFalse"><span class="id" title="constructor">BFalse</span></a><span class="id" title="notation">)</span>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab91"></a><h1 class="section">CHALLENGE PROBLEMS</h1>
+
+</div>
+<div class="code">
+
+<br/>
+<span class="comment">(*&nbsp;Challenge&nbsp;1:&nbsp;if/then/else&nbsp;with&nbsp;identical&nbsp;branches&nbsp;is&nbsp;neutral&nbsp;-<br/>
+&nbsp;&nbsp;&nbsp;provided&nbsp;the&nbsp;condition&nbsp;is&nbsp;a&nbsp;boolean.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Lemma</span> <a id="challenge1_if_neutral" class="idref" href="#challenge1_if_neutral"><span class="id" title="lemma">challenge1_if_neutral</span></a> : <span class="id" title="keyword">∀</span> <a id="cond:48" class="idref" href="#cond:48"><span class="id" title="binder">cond</span></a> <a id="e:49" class="idref" href="#e:49"><span class="id" title="binder">e</span></a> <a id="b:50" class="idref" href="#b:50"><span class="id" title="binder">b</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_abe_lecture.html#eval"><span class="id" title="definition">eval</span></a> <a class="idref" href="plir_abe_exercises.html#cond:48"><span class="id" title="variable">cond</span></a> <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_rocq_abe_shared.html#BoolV"><span class="id" title="constructor">BoolV</span></a> <a class="idref" href="plir_abe_exercises.html#b:50"><span class="id" title="variable">b</span></a>) <span class="id" title="notation">→</span><br/>
+&nbsp;&nbsp;<a class="idref" href="plir_abe_lecture.html#abe_equiv"><span class="id" title="definition">abe_equiv</span></a> (<a class="idref" href="plir_abe_lecture.html#IfThenElse"><span class="id" title="constructor">IfThenElse</span></a> <a class="idref" href="plir_abe_exercises.html#cond:48"><span class="id" title="variable">cond</span></a> <a class="idref" href="plir_abe_exercises.html#e:49"><span class="id" title="variable">e</span></a> <a class="idref" href="plir_abe_exercises.html#e:49"><span class="id" title="variable">e</span></a>) <a class="idref" href="plir_abe_exercises.html#e:49"><span class="id" title="variable">e</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;Challenge&nbsp;2:&nbsp;our&nbsp;<span class="inlinecode"><span class="id" title="tactic">eval</span></span>&nbsp;evaluates&nbsp;BOTH&nbsp;operands&nbsp;of&nbsp;<span class="inlinecode"><span class="id" title="var">And</span></span>&nbsp;(no<br/>
+&nbsp;&nbsp;&nbsp;short-circuit),&nbsp;so&nbsp;we&nbsp;also&nbsp;assume&nbsp;<span class="inlinecode"><span class="id" title="var">e2</span></span>&nbsp;is&nbsp;a&nbsp;boolean.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Lemma</span> <a id="challenge2_and_short_circuit" class="idref" href="#challenge2_and_short_circuit"><span class="id" title="lemma">challenge2_and_short_circuit</span></a> : <span class="id" title="keyword">∀</span> <a id="e1:51" class="idref" href="#e1:51"><span class="id" title="binder">e1</span></a> <a id="e2:52" class="idref" href="#e2:52"><span class="id" title="binder">e2</span></a> <a id="b2:53" class="idref" href="#b2:53"><span class="id" title="binder">b2</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_abe_lecture.html#eval"><span class="id" title="definition">eval</span></a> <a class="idref" href="plir_abe_exercises.html#e1:51"><span class="id" title="variable">e1</span></a> <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_rocq_abe_shared.html#BoolV"><span class="id" title="constructor">BoolV</span></a> <span class="id" title="constructor">false</span>) <span class="id" title="notation">→</span><br/>
+&nbsp;&nbsp;<a class="idref" href="plir_abe_lecture.html#eval"><span class="id" title="definition">eval</span></a> <a class="idref" href="plir_abe_exercises.html#e2:52"><span class="id" title="variable">e2</span></a> <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_rocq_abe_shared.html#BoolV"><span class="id" title="constructor">BoolV</span></a> <a class="idref" href="plir_abe_exercises.html#b2:53"><span class="id" title="variable">b2</span></a>) <span class="id" title="notation">→</span><br/>
+&nbsp;&nbsp;<a class="idref" href="plir_abe_lecture.html#eval"><span class="id" title="definition">eval</span></a> (<a class="idref" href="plir_abe_lecture.html#And"><span class="id" title="constructor">And</span></a> <a class="idref" href="plir_abe_exercises.html#e1:51"><span class="id" title="variable">e1</span></a> <a class="idref" href="plir_abe_exercises.html#e2:52"><span class="id" title="variable">e2</span></a>) <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_rocq_abe_shared.html#BoolV"><span class="id" title="constructor">BoolV</span></a> <span class="id" title="constructor">false</span>).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;Challenge&nbsp;3:&nbsp;comparisons&nbsp;of&nbsp;literal&nbsp;numbers&nbsp;always&nbsp;succeed.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Lemma</span> <a id="challenge3_comparison_always_works" class="idref" href="#challenge3_comparison_always_works"><span class="id" title="lemma">challenge3_comparison_always_works</span></a> : <span class="id" title="keyword">∀</span> <a id="n1:54" class="idref" href="#n1:54"><span class="id" title="binder">n1</span></a> <a id="n2:55" class="idref" href="#n2:55"><span class="id" title="binder">n2</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_abe_lecture.html#eval"><span class="id" title="definition">eval</span></a> (<a class="idref" href="plir_abe_lecture.html#LessThan"><span class="id" title="constructor">LessThan</span></a> (<a class="idref" href="plir_abe_lecture.html#Num"><span class="id" title="constructor">Num</span></a> <a class="idref" href="plir_abe_exercises.html#n1:54"><span class="id" title="variable">n1</span></a>) (<a class="idref" href="plir_abe_lecture.html#Num"><span class="id" title="constructor">Num</span></a> <a class="idref" href="plir_abe_exercises.html#n2:55"><span class="id" title="variable">n2</span></a>)) <span class="id" title="notation">=</span><br/>
+&nbsp;&nbsp;<span class="id" title="constructor">Some</span> (<a class="idref" href="plir_rocq_abe_shared.html#BoolV"><span class="id" title="constructor">BoolV</span></a> (<span class="id" title="definition">Nat.ltb</span> <a class="idref" href="plir_abe_exercises.html#n1:54"><span class="id" title="variable">n1</span></a> <a class="idref" href="plir_abe_exercises.html#n2:55"><span class="id" title="variable">n2</span></a>)).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;Challenge&nbsp;4:&nbsp;a&nbsp;type&nbsp;error&nbsp;in&nbsp;an&nbsp;operand&nbsp;propagates.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Lemma</span> <a id="challenge4_type_error_propagates" class="idref" href="#challenge4_type_error_propagates"><span class="id" title="lemma">challenge4_type_error_propagates</span></a> : <span class="id" title="keyword">∀</span> <a id="e1:56" class="idref" href="#e1:56"><span class="id" title="binder">e1</span></a> <a id="e2:57" class="idref" href="#e2:57"><span class="id" title="binder">e2</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_abe_lecture.html#eval"><span class="id" title="definition">eval</span></a> <a class="idref" href="plir_abe_exercises.html#e1:56"><span class="id" title="variable">e1</span></a> <span class="id" title="notation">=</span> <span class="id" title="constructor">None</span> <span class="id" title="notation">→</span><br/>
+&nbsp;&nbsp;<a class="idref" href="plir_abe_lecture.html#eval"><span class="id" title="definition">eval</span></a> (<a class="idref" href="plir_abe_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> <a class="idref" href="plir_abe_exercises.html#e1:56"><span class="id" title="variable">e1</span></a> <a class="idref" href="plir_abe_exercises.html#e2:57"><span class="id" title="variable">e2</span></a>) <span class="id" title="notation">=</span> <span class="id" title="constructor">None</span>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab92"></a><h1 class="section">PART 13: CONCRETE SYNTAX</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+The lecture added a notation-based parser so that <span class="inlinecode">&lt;{</span> <span class="inlinecode">...</span> <span class="inlinecode">}&gt;</span> elaborates
+to an abstract <span class="inlinecode"><a class="idref" href="plir_abe_lecture.html#ABE"><span class="id" title="inductive">ABE</span></a></span> tree.  We open its scope to use it here.  Recall
+the grammar: numerals are <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span>; <span class="inlinecode"><span class="id" title="constructor">true</span></span>/<span class="inlinecode"><span class="id" title="constructor">false</span></span> are the booleans; the
+operators are <span class="inlinecode">+</span> <span class="inlinecode">-</span> <span class="inlinecode">&lt;</span> <span class="inlinecode">=</span> <span class="inlinecode">¬</span> <span class="inlinecode">&amp;&amp;</span> <span class="inlinecode">||</span> and <span class="inlinecode"><span class="id" title="keyword">if</span></span> <span class="inlinecode"><span class="id" title="var">_</span></span> <span class="inlinecode"><span class="id" title="keyword">then</span></span> <span class="inlinecode"><span class="id" title="var">_</span></span> <span class="inlinecode"><span class="id" title="keyword">else</span></span> <span class="inlinecode"><span class="id" title="var">_</span></span>,
+with <span class="inlinecode">&amp;&amp;</span> binding tighter than <span class="inlinecode">||</span> and arithmetic tighter than
+comparison.
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Open</span> <span class="id" title="keyword">Scope</span> <span class="id" title="var">abe_scope</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;ex41:&nbsp;a&nbsp;bare&nbsp;boolean&nbsp;connective&nbsp;parses&nbsp;to&nbsp;the&nbsp;abstract&nbsp;tree.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Example</span> <a id="ex41_parse_and" class="idref" href="#ex41_parse_and"><span class="id" title="definition">ex41_parse_and</span></a> : <a class="idref" href="plir_abe_lecture.html#cc05bd233a65897cd586037d8add1848"><span class="id" title="notation">&lt;{</span></a> <a class="idref" href="plir_abe_lecture.html#:abe:abe_scope:'true'"><span class="id" title="notation">true</span></a> <a class="idref" href="plir_abe_lecture.html#:abe:abe_scope:x_'&amp;&amp;'_x"><span class="id" title="notation">&amp;&amp;</span></a> <a class="idref" href="plir_abe_lecture.html#:abe:abe_scope:'false'"><span class="id" title="notation">false</span></a> <a class="idref" href="plir_abe_lecture.html#cc05bd233a65897cd586037d8add1848"><span class="id" title="notation">}&gt;</span></a> <span class="id" title="notation">=</span> <a class="idref" href="plir_abe_lecture.html#And"><span class="id" title="constructor">And</span></a> <a class="idref" href="plir_abe_lecture.html#BTrue"><span class="id" title="constructor">BTrue</span></a> <a class="idref" href="plir_abe_lecture.html#BFalse"><span class="id" title="constructor">BFalse</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;ex42:&nbsp;precedence&nbsp;-&nbsp;<span class="inlinecode">&amp;&amp;</span>&nbsp;binds&nbsp;tighter&nbsp;than&nbsp;<span class="inlinecode">||</span>,&nbsp;so&nbsp;write&nbsp;the&nbsp;tree<br/>
+&nbsp;&nbsp;&nbsp;that&nbsp;<span class="inlinecode">&lt;{</span> <span class="inlinecode">...</span> <span class="inlinecode">}&gt;</span>&nbsp;denotes&nbsp;and&nbsp;prove&nbsp;them&nbsp;equal.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Example</span> <a id="ex42_bool_precedence" class="idref" href="#ex42_bool_precedence"><span class="id" title="definition">ex42_bool_precedence</span></a> :<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_abe_lecture.html#cc05bd233a65897cd586037d8add1848"><span class="id" title="notation">&lt;{</span></a> <a class="idref" href="plir_abe_lecture.html#:abe:abe_scope:'false'"><span class="id" title="notation">false</span></a> <a class="idref" href="plir_abe_lecture.html#62e34955859fdb5581e190db9871a2a9"><span class="id" title="notation">||</span></a> <a class="idref" href="plir_abe_lecture.html#:abe:abe_scope:'true'"><span class="id" title="notation">true</span></a> <a class="idref" href="plir_abe_lecture.html#:abe:abe_scope:x_'&amp;&amp;'_x"><span class="id" title="notation">&amp;&amp;</span></a> <a class="idref" href="plir_abe_lecture.html#:abe:abe_scope:'true'"><span class="id" title="notation">true</span></a> <a class="idref" href="plir_abe_lecture.html#cc05bd233a65897cd586037d8add1848"><span class="id" title="notation">}&gt;</span></a> <span class="id" title="notation">=</span> <a class="idref" href="plir_abe_lecture.html#Or"><span class="id" title="constructor">Or</span></a> <a class="idref" href="plir_abe_lecture.html#BFalse"><span class="id" title="constructor">BFalse</span></a> (<a class="idref" href="plir_abe_lecture.html#And"><span class="id" title="constructor">And</span></a> <a class="idref" href="plir_abe_lecture.html#BTrue"><span class="id" title="constructor">BTrue</span></a> <a class="idref" href="plir_abe_lecture.html#BTrue"><span class="id" title="constructor">BTrue</span></a>).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;ex43:&nbsp;evaluation&nbsp;is&nbsp;oblivious&nbsp;to&nbsp;the&nbsp;notation.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Example</span> <a id="ex43_eval_if" class="idref" href="#ex43_eval_if"><span class="id" title="definition">ex43_eval_if</span></a> :<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_abe_lecture.html#eval"><span class="id" title="definition">eval</span></a> <a class="idref" href="plir_abe_lecture.html#cc05bd233a65897cd586037d8add1848"><span class="id" title="notation">&lt;{</span></a> <a class="idref" href="plir_abe_lecture.html#:abe:abe_scope:'if'_x_'then'_x_'else'_x"><span class="id" title="notation">if</span></a> 3 <a class="idref" href="plir_abe_lecture.html#:abe:abe_scope:x_'&lt;'_x"><span class="id" title="notation">&lt;</span></a> 5 <a class="idref" href="plir_abe_lecture.html#:abe:abe_scope:'if'_x_'then'_x_'else'_x"><span class="id" title="notation">then</span></a> 1 <a class="idref" href="plir_abe_lecture.html#e1ec14020a755fe2ea29c07ce0867596"><span class="id" title="notation">+</span></a> 2 <a class="idref" href="plir_abe_lecture.html#:abe:abe_scope:'if'_x_'then'_x_'else'_x"><span class="id" title="notation">else</span></a> 10 <a class="idref" href="plir_abe_lecture.html#cc05bd233a65897cd586037d8add1848"><span class="id" title="notation">}&gt;</span></a> <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_rocq_abe_shared.html#NumV"><span class="id" title="constructor">NumV</span></a> 3).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;ex44:&nbsp;a&nbsp;law&nbsp;stated&nbsp;in&nbsp;concrete&nbsp;syntax.&nbsp;&nbsp;(<span class="inlinecode"><span class="id" title="var">ABE</span></span>&nbsp;metavariables&nbsp;are<br/>
+&nbsp;&nbsp;&nbsp;allowed&nbsp;inside&nbsp;the&nbsp;brackets.)&nbsp;&nbsp;Hint:&nbsp;<span class="inlinecode"><span class="id" title="tactic">reflexivity</span></span>.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Lemma</span> <a id="ex44_if_true" class="idref" href="#ex44_if_true"><span class="id" title="lemma">ex44_if_true</span></a> : <span class="id" title="keyword">∀</span> <a id="t:58" class="idref" href="#t:58"><span class="id" title="binder">t</span></a> <a id="f:59" class="idref" href="#f:59"><span class="id" title="binder">f</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_abe_lecture.html#eval"><span class="id" title="definition">eval</span></a> <a class="idref" href="plir_abe_lecture.html#cc05bd233a65897cd586037d8add1848"><span class="id" title="notation">&lt;{</span></a> <a class="idref" href="plir_abe_lecture.html#:abe:abe_scope:'if'_x_'then'_x_'else'_x"><span class="id" title="notation">if</span></a> <a class="idref" href="plir_abe_lecture.html#:abe:abe_scope:'true'"><span class="id" title="notation">true</span></a> <a class="idref" href="plir_abe_lecture.html#:abe:abe_scope:'if'_x_'then'_x_'else'_x"><span class="id" title="notation">then</span></a> <a class="idref" href="plir_abe_exercises.html#t:58"><span class="id" title="variable">t</span></a> <a class="idref" href="plir_abe_lecture.html#:abe:abe_scope:'if'_x_'then'_x_'else'_x"><span class="id" title="notation">else</span></a> <a class="idref" href="plir_abe_exercises.html#f:59"><span class="id" title="variable">f</span></a> <a class="idref" href="plir_abe_lecture.html#cc05bd233a65897cd586037d8add1848"><span class="id" title="notation">}&gt;</span></a> <span class="id" title="notation">=</span> <a class="idref" href="plir_abe_lecture.html#eval"><span class="id" title="definition">eval</span></a> <a class="idref" href="plir_abe_exercises.html#t:58"><span class="id" title="variable">t</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab93"></a><h1 class="section">SUBMISSION GUIDELINES</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+Replace every <span class="inlinecode"><span class="id" title="var">Admitted</span></span> with a complete proof ending in <span class="inlinecode"><span class="id" title="keyword">Qed</span></span>.
+When you are done, the file should compile with NO "Admitted"
+warnings.  Ask your instructor for solutions to compare against.
+ 
+</div>
+<div class="code">
+</div>
+</div><!-- #main -->
+<div id="sitefooter">
+A machine-checked development of programming languages in the Rocq&nbsp;prover
+(EECS&nbsp;662, University of Kansas). Generated from the Rocq sources with coqdoc.
+</div>
+</div><!-- #page -->
+</body>
+</html>

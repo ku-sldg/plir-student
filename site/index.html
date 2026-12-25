@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Programming Languages in Rocq</title>
+<link rel="preconnect" href="https://rsms.me/"/>
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css"/>
+<link rel="stylesheet" href="coqdoc.css" type="text/css"/>
+</head>
+<body>
+<div id="page">
+<div id="topnav"><div class="navwrap">
+<a class="brand" href="index.html">Programming Languages in Rocq</a>
+<a href="index.html">Home</a>
+<a href="toc.html">Contents</a>
+</div></div>
+<div id="main">
+<div class="lp">
+<h1>Programming Languages in Rocq</h1>
+<p>A modern approach to developmenting programming
+  semantics and implementations using formal methods and AI.
+  Each chapter&rsquo;s language, interpreter, and metatheory, are formalized
+  and verified in the Rocq&nbsp;prover with assistance from Claude
+  Code. Using Claude and Rocq together supports rapid AI development
+  of proposed solutions with formal verification of results. All
+  without requiring trust in AI models.</p>
+<p>
+  Work top&nbsp;to&nbsp;bottom &mdash; each chapter builds on the ones
+  before it.  Every chapter has a <b>lecture</b> on the development
+  verification of language semantics and interpreters using Rocq as a
+  modeling and verification language. Students are strongly encouraged
+  to use Claude to assist in developing both Rocq specifications and
+  proofs. However, it is important to understand what Claude doing and
+  how it assists.
+<p>
+  Every chapter has a traditional <b>exercise</b> set for
+  experimenting with Claude and Rocq. The intent is developing
+  verified Rocq code. Try to solve these problems by hand with as
+  little input from Claude as possible. Use them to gain insight and
+  practice with our tools.</p>
+<p>
+  Every chapter also comes with an <b>AI&#8209;assisted Exercises</b>
+  &mdash; a homework assignment built around collaborating with an AI
+  assistant rather than avoiding one. Each problem gives you
+  an <i>&ldquo;Ask&nbsp;Claude&rdquo;</i> prompt telling you what to
+  request &mdash; a new constructor, an interpreter clause, a lemma
+  &mdash; and a <i>&ldquo;Reflect&rdquo;</i> section asking you to
+  think critically about the result. The goal here is
+  not <i>getting</i> the code but <i>reading and verifying</i> it: you
+  must check every line the AI produces, complete the proofs it
+  suggests, and understand why each step holds &mdash; and where a
+  plausible-looking answer quietly fails.</p>
+<p>
+  The final AI question in each AI exercise set requires writing a
+  Claude <b>skill</b> to capture what you are learning about programming
+  languages and Rocq for Claude to use automatically in future
+  situations.  Your skill will be evaluated to see how much it adds
+  to what Claude can solve.</p>
+<p>
+  Using provers and AI together to develop verified software is one
+  of several new development paradigms enabled by the current wave of
+  LLMs.  The AI assists with development and verification with Rocq
+  providing a formal basis.  No matter how good or bad the AI does in
+  proposing solutions, verification ensures those solutions are
+  correct.
+  </p>
+  <div class="grp">Expressions & binding</div>
+  <a class="item" href="plir_ae_lecture.html"><span class="tag">AE</span><span class="desc"><b>Arithmetic Expressions</b> — The AE language and its evaluator — the starting point.</span></a>
+  <a class="aiset" href="plir_ae_exercises.html">Exercises &#8594;</a>
+  <a class="aiset" href="plir_ae_ai_exercises.html">AI&#8209;assisted Exercises &#8594;</a>
+  <a class="item" href="plir_abe_lecture.html"><span class="tag">ABE</span><span class="desc"><b>Adding Booleans</b> — Booleans, a conditional, and a first type checker.</span></a>
+  <a class="aiset" href="plir_abe_exercises.html">Exercises &#8594;</a>
+  <a class="aiset" href="plir_abe_ai_exercises.html">AI&#8209;assisted Exercises &#8594;</a>
+  <a class="item" href="plir_ids_lecture.html"><span class="tag">IDs</span><span class="desc"><b>Adding Identifiers</b> — Immutable bindings and substitution.</span></a>
+  <a class="aiset" href="plir_ids_exercises.html">Exercises &#8594;</a>
+  <a class="aiset" href="plir_ids_ai_exercises.html">AI&#8209;assisted Exercises &#8594;</a>
+  <a class="item" href="plir_env_lecture.html"><span class="tag">Env</span><span class="desc"><b>Adding Environments</b> — Deferred substitution via environments.</span></a>
+  <a class="aiset" href="plir_env_exercises.html">Exercises &#8594;</a>
+  <a class="aiset" href="plir_env_ai_exercises.html">AI&#8209;assisted Exercises &#8594;</a>
+  <div class="grp">Functions & recursion</div>
+  <a class="item" href="plir_func_lecture.html"><span class="tag">Func</span><span class="desc"><b>Adding Functions</b> — Closures, scoping, strict vs lazy, and elaboration.</span></a>
+  <a class="aiset" href="plir_func_exercises.html">Exercises &#8594;</a>
+  <a class="aiset" href="plir_func_ai_exercises.html">AI&#8209;assisted Exercises &#8594;</a>
+  <a class="item" href="plir_rec_lecture.html"><span class="tag">Rec</span><span class="desc"><b>Untyped Recursion</b> — Recursion with no new construct: the Y and Z combinators.</span></a>
+  <a class="aiset" href="plir_rec_exercises.html">Exercises &#8594;</a>
+  <a class="aiset" href="plir_rec_ai_exercises.html">AI&#8209;assisted Exercises &#8594;</a>
+  <div class="grp">Types</div>
+  <a class="item" href="plir_tfun_lecture.html"><span class="tag">TFun</span><span class="desc"><b>Typed Functions</b> — A typed language with its type checker.</span></a>
+  <a class="aiset" href="plir_tfun_exercises.html">Exercises &#8594;</a>
+  <a class="item" href="plir_trec_lecture.html"><span class="tag">TRec</span><span class="desc"><b>Typed Recursion</b> — A typed fix: type safety with recursion restored.</span></a>
+  <a class="aiset" href="plir_trec_exercises.html">Exercises &#8594;</a>
+  <a class="item" href="plir_ds_lecture.html"><span class="tag">DS</span><span class="desc"><b>Data Structures</b> — Products, sums, and lists as first-class types with a type checker and evaluator.</span></a>
+  <a class="aiset" href="plir_ds_exercises.html">Exercises &#8594;</a>
+  <div class="grp">Monadic type checkers</div>
+  <a class="item" href="plir_rmon_lecture.html"><span class="tag">RMon</span><span class="desc"><b>Reader Monad</b> — Refactoring the checker with a Reader monad (agreement theorem).</span></a>
+  <a class="aiset" href="plir_rmon_exercises.html">Exercises &#8594;</a>
+  <a class="item" href="plir_emon_lecture.html"><span class="tag">EMon</span><span class="desc"><b>Reader + Either</b> — Descriptive error messages and a refinement theorem.</span></a>
+  <a class="aiset" href="plir_emon_exercises.html">Exercises &#8594;</a>
+  <div class="grp">Mutable state</div>
+  <a class="item" href="plir_state_lecture.html"><span class="tag">State</span><span class="desc"><b>Mutable State</b> — Reference cells and an explicitly threaded store.</span></a>
+  <a class="aiset" href="plir_state_exercises.html">Exercises &#8594;</a>
+  <a class="item" href="plir_smon_lecture.html"><span class="tag">SMon</span><span class="desc"><b>State Monad</b> — Hiding the store threading behind a State monad.</span></a>
+  <a class="aiset" href="plir_smon_exercises.html">Exercises &#8594;</a>
+  <div class="grp">Combining effects</div>
+  <a class="item" href="plir_rsmon_lecture.html"><span class="tag">RSMon</span><span class="desc"><b>Reader + State</b> — One monad hiding both the environment and the store.</span></a>
+  <a class="aiset" href="plir_rsmon_exercises.html">Exercises &#8594;</a>
+  <a class="item" href="plir_rsemon_lecture.html"><span class="tag">RSEMon</span><span class="desc"><b>Reader + State + Either</b> — The capstone: three effects in one monad.</span></a>
+  <a class="aiset" href="plir_rsemon_exercises.html">Exercises &#8594;</a>
+  <div class="grp">Appendix</div>
+  <a class="item" href="plir_skill_units.tar.gz" download><span class="tag">Skills</span><span class="desc"><b>Skill Units</b> &mdash; Handouts, practice requests, scripts and chapter files for the AI-assisted skill units in AE, ABE, IDs, Env, Func and Rec (download).</span></a>
+  <a class="item" href="TACTICS_CHEATSHEET.html"><span class="tag">Tactics</span><span class="desc"><b>Tactics Cheat Sheet</b> — Quick reference for the Rocq tactics used across all chapters.</span></a>
+</div><!-- .lp -->
+</div><!-- #main -->
+<div id="sitefooter">
+A machine-checked development of programming languages in the Rocq&nbsp;prover
+(EECS&nbsp;662, University of Kansas). Generated from the Rocq sources with
+coqdoc and help from Claude.
+</div>
+</div><!-- #page -->
+</body>
+</html>

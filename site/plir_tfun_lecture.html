@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="preconnect" href="https://rsms.me/"/>
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css"/>
+<link href="coqdoc.css" rel="stylesheet" type="text/css"/>
+<title>Programming Languages in Rocq</title>
+</head>
+<body>
+<div id="page">
+<div id="topnav"><div class="navwrap">
+<a class="brand" href="index.html">Programming Languages in Rocq</a>
+<a href="index.html">Home</a>
+<a href="toc.html">Contents</a>
+</div></div>
+<div id="main">
+<h1 class="libtitle">plir_tfun_lecture</h1>
+
+<div class="code">
+</div>
+
+<div class="doc">
+<a id="lab240"></a><h1 class="section">Programming Languages in Rocq - Typed Functions</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+Func and Rec gave us a Turing-powerful <i>untyped</i> language: it can loop
+(<span class="inlinecode"><a class="idref" href="plir_rec_lecture.html#omega"><span class="id" title="definition">omega</span></a></span>), and it can get <i>stuck</i> - <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Boolean"><span class="id" title="constructor">Boolean</span></a></span> <span class="inlinecode"><span class="id" title="constructor">true</span>)</span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">1)</span> is
+nonsense that the interpreter only rejects (as <span class="inlinecode"><span class="id" title="constructor">None</span></span>) at run time,
+after it has already started evaluating.  This chapter adds a <i>static
+type system</i> that rejects such programs <i>before</i> evaluation.
+
+<div class="paragraph"> </div>
+
+The plan:
+<ol>
+<li>A <i>type language</i> <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#Ty"><span class="id" title="inductive">Ty</span></a></span>: numbers, Booleans, and <i>function</i> types.</li>
+<li>The typed term language <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#TFBAEC"><span class="id" title="inductive">TFBAEC</span></a></span>: Rec's FBAEC, except <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Lambda"><span class="id" title="constructor">Lambda</span></a></span> now <i>ascribes</i> its parameter's type (you cannot infer a domain type from a function that has not yet been applied).</li>
+<li>The <i>type checker</i> <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#typeof"><span class="id" title="definition">typeof</span></a></span> - "an interpreter that returns <i>types</i> instead of values", carrying an identifier-&gt;type <i>context</i> exactly like <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span> carries a value environment.</li>
+<li>The <i>strict</i> interpreter <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span> (call-by-value, fuel-driven) - the <i>only</i> interpreter now (no more lazy <span class="inlinecode"><a class="idref" href="plir_rec_lecture.html#evalL"><span class="id" title="definition">evalL</span></a></span>) - with <i>fuel monotonicity</i> carried over from Rec.</li>
+<li> <i>Type soundness</i>: well-typed programs do not get stuck.  We witness it with a battery of machine-checked examples - good programs run to a value of the predicted type, and every classic stuck term is rejected by <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#typeof"><span class="id" title="definition">typeof</span></a></span>.</li>
+</ol>
+
+<div class="paragraph"> </div>
+
+This mirrors the "Typed Functions" unit of PLIH:
+  https://ku-sldg.github.io/plih//types/1-Function-Types.html
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">String</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">List</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">Arith</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">Lia</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">Bool</span>.<br/>
+<span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <a class="idref" href="plir_rocq_tfun_shared.html#"><span class="id" title="library">plir_rocq_tfun_shared</span></a>.<br/>
+
+<br/>
+<span class="id" title="keyword">Local Open</span> <span class="id" title="keyword">Scope</span> <span class="id" title="var">string_scope</span>.<br/>
+<span class="id" title="keyword">Import</span> <span class="id" title="module">ListNotations</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab241"></a><h1 class="section">SECTION 1: THE TYPE LANGUAGE</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+Types are numbers, Booleans, and <i>function</i> types <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#TArr"><span class="id" title="constructor">TArr</span></a></span> <span class="inlinecode"><span class="id" title="var">d</span></span> <span class="inlinecode"><span class="id" title="var">r</span></span> ("d -&gt; r"),
+the type of a function from domain <span class="inlinecode"><span class="id" title="var">d</span></span> to range <span class="inlinecode"><span class="id" title="var">r</span></span>.  Function types
+are what make this more than a flat set of base types - they let the
+checker track what a lambda expects and what an application produces.
+ 
+</div>
+<div class="code">
+<span class="id" title="keyword">Inductive</span> <a id="Ty" class="idref" href="#Ty"><span class="id" title="definition, inductive"><span id="Ty_rect" class="id"><span id="Ty_ind" class="id"><span id="Ty_rec" class="id"><span id="Ty_sind" class="id">Ty</span></span></span></span></span></a> : <span class="id" title="keyword">Type</span> :=<br/>
+| <a id="TNum" class="idref" href="#TNum"><span class="id" title="constructor">TNum</span></a>  : <a class="idref" href="plir_tfun_lecture.html#Ty:1"><span class="id" title="inductive">Ty</span></a><br/>
+| <a id="TBool" class="idref" href="#TBool"><span class="id" title="constructor">TBool</span></a> : <a class="idref" href="plir_tfun_lecture.html#Ty:1"><span class="id" title="inductive">Ty</span></a><br/>
+| <a id="TArr" class="idref" href="#TArr"><span class="id" title="constructor">TArr</span></a>  : <a class="idref" href="plir_tfun_lecture.html#Ty:1"><span class="id" title="inductive">Ty</span></a> <span class="id" title="notation">→</span> <a class="idref" href="plir_tfun_lecture.html#Ty:1"><span class="id" title="inductive">Ty</span></a> <span class="id" title="notation">→</span> <a class="idref" href="plir_tfun_lecture.html#Ty:1"><span class="id" title="inductive">Ty</span></a>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+Type checking needs to <i>compare</i> types (does the argument's type match
+the function's domain?), so we need decidable equality on <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#Ty"><span class="id" title="inductive">Ty</span></a></span>.
+ 
+</div>
+<div class="code">
+<span class="id" title="keyword">Fixpoint</span> <a id="Ty_eqb" class="idref" href="#Ty_eqb"><span class="id" title="definition">Ty_eqb</span></a> (<a id="a:3" class="idref" href="#a:3"><span class="id" title="binder">a</span></a> <a id="b:4" class="idref" href="#b:4"><span class="id" title="binder">b</span></a> : <a class="idref" href="plir_tfun_lecture.html#Ty"><span class="id" title="inductive">Ty</span></a>) : <span class="id" title="inductive">bool</span> :=<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">match</span> <a class="idref" href="plir_tfun_lecture.html#a:3"><span class="id" title="variable">a</span></a>, <a class="idref" href="plir_tfun_lecture.html#b:4"><span class="id" title="variable">b</span></a> <span class="id" title="keyword">with</span><br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_tfun_lecture.html#TNum"><span class="id" title="constructor">TNum</span></a>, <a class="idref" href="plir_tfun_lecture.html#TNum"><span class="id" title="constructor">TNum</span></a>   ⇒ <span class="id" title="constructor">true</span><br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_tfun_lecture.html#TBool"><span class="id" title="constructor">TBool</span></a>, <a class="idref" href="plir_tfun_lecture.html#TBool"><span class="id" title="constructor">TBool</span></a> ⇒ <span class="id" title="constructor">true</span><br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_tfun_lecture.html#TArr"><span class="id" title="constructor">TArr</span></a> <span class="id" title="var">d1</span> <span class="id" title="var">r1</span>, <a class="idref" href="plir_tfun_lecture.html#TArr"><span class="id" title="constructor">TArr</span></a> <span class="id" title="var">d2</span> <span class="id" title="var">r2</span> ⇒ <span class="id" title="definition">andb</span> (<a class="idref" href="plir_tfun_lecture.html#Ty_eqb:5"><span class="id" title="definition">Ty_eqb</span></a> <span class="id" title="var">d1</span> <span class="id" title="var">d2</span>) (<a class="idref" href="plir_tfun_lecture.html#Ty_eqb:5"><span class="id" title="definition">Ty_eqb</span></a> <span class="id" title="var">r1</span> <span class="id" title="var">r2</span>)<br/>
+&nbsp;&nbsp;| <span class="id" title="var">_</span>, <span class="id" title="var">_</span> ⇒ <span class="id" title="constructor">false</span><br/>
+&nbsp;&nbsp;<span class="id" title="keyword">end</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Lemma</span> <a id="Ty_eqb_refl" class="idref" href="#Ty_eqb_refl"><span class="id" title="lemma">Ty_eqb_refl</span></a> : <span class="id" title="keyword">∀</span> <a id="t:8" class="idref" href="#t:8"><span class="id" title="binder">t</span></a>, <a class="idref" href="plir_tfun_lecture.html#Ty_eqb"><span class="id" title="definition">Ty_eqb</span></a> <a class="idref" href="plir_tfun_lecture.html#t:8"><span class="id" title="variable">t</span></a> <a class="idref" href="plir_tfun_lecture.html#t:8"><span class="id" title="variable">t</span></a> <span class="id" title="notation">=</span> <span class="id" title="constructor">true</span>.<br/>
+<span class="id" title="keyword">Proof</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intros</span> <span class="id" title="var">t</span>. <span class="id" title="tactic">induction</span> <span class="id" title="var">t</span> <span class="id" title="keyword">as</span> [| | <span class="id" title="var">d</span> <span class="id" title="var">IHd</span> <span class="id" title="var">r</span> <span class="id" title="var">IHr</span>]; <span class="id" title="tactic">simpl</span>; <span class="id" title="tactic">try</span> <span class="id" title="tactic">reflexivity</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">rewrite</span> <span class="id" title="var">IHd</span>, <span class="id" title="var">IHr</span>. <span class="id" title="tactic">reflexivity</span>.<br/>
+<span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Lemma</span> <a id="Ty_eqb_eq" class="idref" href="#Ty_eqb_eq"><span class="id" title="lemma">Ty_eqb_eq</span></a> : <span class="id" title="keyword">∀</span> <a id="a:9" class="idref" href="#a:9"><span class="id" title="binder">a</span></a> <a id="b:10" class="idref" href="#b:10"><span class="id" title="binder">b</span></a>, <a class="idref" href="plir_tfun_lecture.html#Ty_eqb"><span class="id" title="definition">Ty_eqb</span></a> <a class="idref" href="plir_tfun_lecture.html#a:9"><span class="id" title="variable">a</span></a> <a class="idref" href="plir_tfun_lecture.html#b:10"><span class="id" title="variable">b</span></a> <span class="id" title="notation">=</span> <span class="id" title="constructor">true</span> <span class="id" title="notation">→</span> <a class="idref" href="plir_tfun_lecture.html#a:9"><span class="id" title="variable">a</span></a> <span class="id" title="notation">=</span> <a class="idref" href="plir_tfun_lecture.html#b:10"><span class="id" title="variable">b</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">induction</span> <span class="id" title="var">a</span> <span class="id" title="keyword">as</span> [| | <span class="id" title="var">d1</span> <span class="id" title="var">IHd</span> <span class="id" title="var">r1</span> <span class="id" title="var">IHr</span>]; <span class="id" title="tactic">intros</span> <span class="id" title="var">b</span> <span class="id" title="var">H</span>; <span class="id" title="tactic">destruct</span> <span class="id" title="var">b</span> <span class="id" title="keyword">as</span> [| | <span class="id" title="var">d2</span> <span class="id" title="var">r2</span>];<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">simpl</span> <span class="id" title="tactic">in</span> <span class="id" title="var">H</span>; <span class="id" title="tactic">try</span> <span class="id" title="tactic">discriminate</span>; <span class="id" title="tactic">try</span> <span class="id" title="tactic">reflexivity</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">apply</span> <span class="id" title="lemma">andb_true_iff</span> <span class="id" title="tactic">in</span> <span class="id" title="var">H</span>. <span class="id" title="tactic">destruct</span> <span class="id" title="var">H</span> <span class="id" title="keyword">as</span> [<span class="id" title="var">Hd</span> <span class="id" title="var">Hr</span>].<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">rewrite</span> (<span class="id" title="var">IHd</span> <span class="id" title="var">d2</span> <span class="id" title="var">Hd</span>), (<span class="id" title="var">IHr</span> <span class="id" title="var">r2</span> <span class="id" title="var">Hr</span>). <span class="id" title="tactic">reflexivity</span>.<br/>
+<span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;<span class="inlinecode"><span class="id" title="var">Ty_eqb</span></span>&nbsp;exactly&nbsp;reflects&nbsp;equality:&nbsp;a&nbsp;clean&nbsp;iff&nbsp;for&nbsp;rewriting.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Lemma</span> <a id="Ty_eqb_true_iff" class="idref" href="#Ty_eqb_true_iff"><span class="id" title="lemma">Ty_eqb_true_iff</span></a> : <span class="id" title="keyword">∀</span> <a id="a:11" class="idref" href="#a:11"><span class="id" title="binder">a</span></a> <a id="b:12" class="idref" href="#b:12"><span class="id" title="binder">b</span></a>, <a class="idref" href="plir_tfun_lecture.html#Ty_eqb"><span class="id" title="definition">Ty_eqb</span></a> <a class="idref" href="plir_tfun_lecture.html#a:11"><span class="id" title="variable">a</span></a> <a class="idref" href="plir_tfun_lecture.html#b:12"><span class="id" title="variable">b</span></a> <span class="id" title="notation">=</span> <span class="id" title="constructor">true</span> <span class="id" title="notation">↔</span> <a class="idref" href="plir_tfun_lecture.html#a:11"><span class="id" title="variable">a</span></a> <span class="id" title="notation">=</span> <a class="idref" href="plir_tfun_lecture.html#b:12"><span class="id" title="variable">b</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intros</span> <span class="id" title="var">a</span> <span class="id" title="var">b</span>. <span class="id" title="tactic">split</span>.<br/>
+&nbsp;&nbsp;- <span class="id" title="tactic">apply</span> <a class="idref" href="plir_tfun_lecture.html#Ty_eqb_eq"><span class="id" title="lemma">Ty_eqb_eq</span></a>.<br/>
+&nbsp;&nbsp;- <span class="id" title="tactic">intros</span> <span class="id" title="var">H</span>. <span class="id" title="tactic">subst</span>. <span class="id" title="tactic">apply</span> <a class="idref" href="plir_tfun_lecture.html#Ty_eqb_refl"><span class="id" title="lemma">Ty_eqb_refl</span></a>.<br/>
+<span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab242"></a><h1 class="section">SECTION 2: THE TYPED TERM LANGUAGE</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+<span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#TFBAEC"><span class="id" title="inductive">TFBAEC</span></a></span> is Rec's FBAEC with one change: <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Lambda"><span class="id" title="constructor">Lambda</span></a></span> now carries the
+declared type of its parameter.  We cannot infer a parameter's type
+from the function alone - its value is not known until application -
+so, as in PLIH, the programmer <i>ascribes</i> it: <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Lambda"><span class="id" title="constructor">Lambda</span></a></span> <span class="inlinecode"><span class="id" title="var">x</span></span> <span class="inlinecode"><span class="id" title="var">T</span></span> <span class="inlinecode"><span class="id" title="var">b</span></span> is
+"lambda (x : T) in b".  Everything else is unchanged.
+ 
+</div>
+<div class="code">
+<span class="id" title="keyword">Inductive</span> <a id="TFBAEC" class="idref" href="#TFBAEC"><span class="id" title="definition, inductive"><span id="TFBAEC_rect" class="id"><span id="TFBAEC_ind" class="id"><span id="TFBAEC_rec" class="id"><span id="TFBAEC_sind" class="id">TFBAEC</span></span></span></span></span></a> : <span class="id" title="keyword">Type</span> :=<br/>
+| <a id="Num" class="idref" href="#Num"><span class="id" title="constructor">Num</span></a>     : <span class="id" title="inductive">nat</span> <span class="id" title="notation">→</span> <a class="idref" href="plir_tfun_lecture.html#TFBAEC:13"><span class="id" title="inductive">TFBAEC</span></a><br/>
+| <a id="Plus" class="idref" href="#Plus"><span class="id" title="constructor">Plus</span></a>    : <a class="idref" href="plir_tfun_lecture.html#TFBAEC:13"><span class="id" title="inductive">TFBAEC</span></a> <span class="id" title="notation">→</span> <a class="idref" href="plir_tfun_lecture.html#TFBAEC:13"><span class="id" title="inductive">TFBAEC</span></a> <span class="id" title="notation">→</span> <a class="idref" href="plir_tfun_lecture.html#TFBAEC:13"><span class="id" title="inductive">TFBAEC</span></a><br/>
+| <a id="Minus" class="idref" href="#Minus"><span class="id" title="constructor">Minus</span></a>   : <a class="idref" href="plir_tfun_lecture.html#TFBAEC:13"><span class="id" title="inductive">TFBAEC</span></a> <span class="id" title="notation">→</span> <a class="idref" href="plir_tfun_lecture.html#TFBAEC:13"><span class="id" title="inductive">TFBAEC</span></a> <span class="id" title="notation">→</span> <a class="idref" href="plir_tfun_lecture.html#TFBAEC:13"><span class="id" title="inductive">TFBAEC</span></a><br/>
+| <a id="Mult" class="idref" href="#Mult"><span class="id" title="constructor">Mult</span></a>    : <a class="idref" href="plir_tfun_lecture.html#TFBAEC:13"><span class="id" title="inductive">TFBAEC</span></a> <span class="id" title="notation">→</span> <a class="idref" href="plir_tfun_lecture.html#TFBAEC:13"><span class="id" title="inductive">TFBAEC</span></a> <span class="id" title="notation">→</span> <a class="idref" href="plir_tfun_lecture.html#TFBAEC:13"><span class="id" title="inductive">TFBAEC</span></a><br/>
+| <a id="Boolean" class="idref" href="#Boolean"><span class="id" title="constructor">Boolean</span></a> : <span class="id" title="inductive">bool</span> <span class="id" title="notation">→</span> <a class="idref" href="plir_tfun_lecture.html#TFBAEC:13"><span class="id" title="inductive">TFBAEC</span></a><br/>
+| <a id="IsZero" class="idref" href="#IsZero"><span class="id" title="constructor">IsZero</span></a>  : <a class="idref" href="plir_tfun_lecture.html#TFBAEC:13"><span class="id" title="inductive">TFBAEC</span></a> <span class="id" title="notation">→</span> <a class="idref" href="plir_tfun_lecture.html#TFBAEC:13"><span class="id" title="inductive">TFBAEC</span></a><br/>
+| <a id="If" class="idref" href="#If"><span class="id" title="constructor">If</span></a>      : <a class="idref" href="plir_tfun_lecture.html#TFBAEC:13"><span class="id" title="inductive">TFBAEC</span></a> <span class="id" title="notation">→</span> <a class="idref" href="plir_tfun_lecture.html#TFBAEC:13"><span class="id" title="inductive">TFBAEC</span></a> <span class="id" title="notation">→</span> <a class="idref" href="plir_tfun_lecture.html#TFBAEC:13"><span class="id" title="inductive">TFBAEC</span></a> <span class="id" title="notation">→</span> <a class="idref" href="plir_tfun_lecture.html#TFBAEC:13"><span class="id" title="inductive">TFBAEC</span></a><br/>
+| <a id="Bind" class="idref" href="#Bind"><span class="id" title="constructor">Bind</span></a>    : <span class="id" title="inductive">string</span> <span class="id" title="notation">→</span> <a class="idref" href="plir_tfun_lecture.html#TFBAEC:13"><span class="id" title="inductive">TFBAEC</span></a> <span class="id" title="notation">→</span> <a class="idref" href="plir_tfun_lecture.html#TFBAEC:13"><span class="id" title="inductive">TFBAEC</span></a> <span class="id" title="notation">→</span> <a class="idref" href="plir_tfun_lecture.html#TFBAEC:13"><span class="id" title="inductive">TFBAEC</span></a><br/>
+| <a id="Lambda" class="idref" href="#Lambda"><span class="id" title="constructor">Lambda</span></a>  : <span class="id" title="inductive">string</span> <span class="id" title="notation">→</span> <a class="idref" href="plir_tfun_lecture.html#Ty"><span class="id" title="inductive">Ty</span></a> <span class="id" title="notation">→</span> <a class="idref" href="plir_tfun_lecture.html#TFBAEC:13"><span class="id" title="inductive">TFBAEC</span></a> <span class="id" title="notation">→</span> <a class="idref" href="plir_tfun_lecture.html#TFBAEC:13"><span class="id" title="inductive">TFBAEC</span></a>   <span class="comment">(*&nbsp;parameter&nbsp;type&nbsp;ascribed&nbsp;*)</span><br/>
+| <a id="App" class="idref" href="#App"><span class="id" title="constructor">App</span></a>     : <a class="idref" href="plir_tfun_lecture.html#TFBAEC:13"><span class="id" title="inductive">TFBAEC</span></a> <span class="id" title="notation">→</span> <a class="idref" href="plir_tfun_lecture.html#TFBAEC:13"><span class="id" title="inductive">TFBAEC</span></a> <span class="id" title="notation">→</span> <a class="idref" href="plir_tfun_lecture.html#TFBAEC:13"><span class="id" title="inductive">TFBAEC</span></a><br/>
+| <a id="Id" class="idref" href="#Id"><span class="id" title="constructor">Id</span></a>      : <span class="id" title="inductive">string</span> <span class="id" title="notation">→</span> <a class="idref" href="plir_tfun_lecture.html#TFBAEC:13"><span class="id" title="inductive">TFBAEC</span></a>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab243"></a><h1 class="section">SECTION 3: THE TYPE CHECKER</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+A <i>type context</i> maps identifiers to their types - the static analogue of
+an evaluation environment.  It is literally <span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#Env"><span class="id" title="definition">Env</span></a></span> <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#Ty"><span class="id" title="inductive">Ty</span></a></span>, reusing the same
+association lists (and <span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#lookup"><span class="id" title="definition">lookup</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#extend"><span class="id" title="definition">extend</span></a></span>) that <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span> uses for values.
+ 
+</div>
+<div class="code">
+<span class="id" title="keyword">Definition</span> <a id="Ctx" class="idref" href="#Ctx"><span class="id" title="definition">Ctx</span></a> := <a class="idref" href="plir_rocq_ae_shared.html#Env"><span class="id" title="definition">Env</span></a> <a class="idref" href="plir_tfun_lecture.html#Ty"><span class="id" title="inductive">Ty</span></a>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;Small&nbsp;helper:&nbsp;a&nbsp;binary&nbsp;arithmetic&nbsp;operator&nbsp;wants&nbsp;two&nbsp;numbers&nbsp;and<br/>
+&nbsp;&nbsp;&nbsp;produces&nbsp;a&nbsp;number.&nbsp;&nbsp;Keeps&nbsp;<span class="inlinecode"><span class="id" title="var">typeof</span></span>'s&nbsp;Plus/Minus/Mult&nbsp;cases&nbsp;uniform.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Definition</span> <a id="tnumBinop" class="idref" href="#tnumBinop"><span class="id" title="definition">tnumBinop</span></a> (<a id="a:15" class="idref" href="#a:15"><span class="id" title="binder">a</span></a> <a id="b:16" class="idref" href="#b:16"><span class="id" title="binder">b</span></a> : <span class="id" title="inductive">option</span> <a class="idref" href="plir_tfun_lecture.html#Ty"><span class="id" title="inductive">Ty</span></a>) : <span class="id" title="inductive">option</span> <a class="idref" href="plir_tfun_lecture.html#Ty"><span class="id" title="inductive">Ty</span></a> :=<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">match</span> <a class="idref" href="plir_tfun_lecture.html#a:15"><span class="id" title="variable">a</span></a>, <a class="idref" href="plir_tfun_lecture.html#b:16"><span class="id" title="variable">b</span></a> <span class="id" title="keyword">with</span><br/>
+&nbsp;&nbsp;| <span class="id" title="constructor">Some</span> <a class="idref" href="plir_tfun_lecture.html#TNum"><span class="id" title="constructor">TNum</span></a>, <span class="id" title="constructor">Some</span> <a class="idref" href="plir_tfun_lecture.html#TNum"><span class="id" title="constructor">TNum</span></a> ⇒ <span class="id" title="constructor">Some</span> <a class="idref" href="plir_tfun_lecture.html#TNum"><span class="id" title="constructor">TNum</span></a><br/>
+&nbsp;&nbsp;| <span class="id" title="var">_</span>, <span class="id" title="var">_</span> ⇒ <span class="id" title="constructor">None</span><br/>
+&nbsp;&nbsp;<span class="id" title="keyword">end</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#typeof"><span class="id" title="definition">typeof</span></a></span> <span class="inlinecode"><span class="id" title="var">ctx</span></span> <span class="inlinecode"><span class="id" title="var">e</span></span> computes the type of <span class="inlinecode"><span class="id" title="var">e</span></span> under <span class="inlinecode"><span class="id" title="var">ctx</span></span>, or <span class="inlinecode"><span class="id" title="constructor">None</span></span> if <span class="inlinecode"><span class="id" title="var">e</span></span>
+is ill-typed.  Compare it to <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span>: same shape, same recursion, but
+it returns <i>types</i> and needs no fuel - type checking always terminates.
+
+<div class="paragraph"> </div>
+
+<ul class="doclist">
+<li> arithmetic wants numbers, yields a number;
+
+</li>
+<li> <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#IsZero"><span class="id" title="constructor">IsZero</span></a></span> wants a number, yields a Boolean;
+
+</li>
+<li> <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#If"><span class="id" title="constructor">If</span></a></span> wants a Boolean condition and <i>two branches of the same type</i>,
+    which is that common type (a static term cannot know which branch
+    runs, so both must agree);
+
+</li>
+<li> <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Lambda"><span class="id" title="constructor">Lambda</span></a></span> <span class="inlinecode"><span class="id" title="var">x</span></span> <span class="inlinecode"><span class="id" title="var">T</span></span> <span class="inlinecode"><span class="id" title="var">b</span></span> : with <span class="inlinecode"><span class="id" title="var">x</span>:<span class="id" title="var">T</span></span> in scope <span class="inlinecode"><span class="id" title="var">b</span></span> has some type <span class="inlinecode"><span class="id" title="var">R</span></span>, so the
+    lambda has type <span class="inlinecode"><span class="id" title="var">T</span></span> <span class="inlinecode">→</span> <span class="inlinecode"><span class="id" title="var">R</span></span>;
+
+</li>
+<li> <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#App"><span class="id" title="constructor">App</span></a></span> <span class="inlinecode"><span class="id" title="var">f</span></span> <span class="inlinecode"><span class="id" title="var">a</span></span> : <span class="inlinecode"><span class="id" title="var">f</span></span> must be a function <span class="inlinecode"><span class="id" title="var">D</span></span> <span class="inlinecode">→</span> <span class="inlinecode"><span class="id" title="var">R</span></span> and <span class="inlinecode"><span class="id" title="var">a</span></span> must have type
+    <span class="inlinecode"><span class="id" title="var">D</span></span>; the application then has type <span class="inlinecode"><span class="id" title="var">R</span></span>.
+
+</li>
+</ul>
+ 
+</div>
+<div class="code">
+<span class="id" title="keyword">Fixpoint</span> <a id="typeof" class="idref" href="#typeof"><span class="id" title="definition">typeof</span></a> (<a id="ctx:19" class="idref" href="#ctx:19"><span class="id" title="binder">ctx</span></a> : <a class="idref" href="plir_tfun_lecture.html#Ctx"><span class="id" title="definition">Ctx</span></a>) (<a id="e:20" class="idref" href="#e:20"><span class="id" title="binder">e</span></a> : <a class="idref" href="plir_tfun_lecture.html#TFBAEC"><span class="id" title="inductive">TFBAEC</span></a>) : <span class="id" title="inductive">option</span> <a class="idref" href="plir_tfun_lecture.html#Ty"><span class="id" title="inductive">Ty</span></a> :=<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">match</span> <a class="idref" href="plir_tfun_lecture.html#e:20"><span class="id" title="variable">e</span></a> <span class="id" title="keyword">with</span><br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_tfun_lecture.html#Num"><span class="id" title="constructor">Num</span></a> <span class="id" title="var">_</span> ⇒ <span class="id" title="constructor">Some</span> <a class="idref" href="plir_tfun_lecture.html#TNum"><span class="id" title="constructor">TNum</span></a><br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_tfun_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a>  <span class="id" title="var">l</span> <span class="id" title="var">r</span> ⇒ <a class="idref" href="plir_tfun_lecture.html#tnumBinop"><span class="id" title="definition">tnumBinop</span></a> (<a class="idref" href="plir_tfun_lecture.html#typeof:21"><span class="id" title="definition">typeof</span></a> <a class="idref" href="plir_tfun_lecture.html#ctx:19"><span class="id" title="variable">ctx</span></a> <span class="id" title="var">l</span>) (<a class="idref" href="plir_tfun_lecture.html#typeof:21"><span class="id" title="definition">typeof</span></a> <a class="idref" href="plir_tfun_lecture.html#ctx:19"><span class="id" title="variable">ctx</span></a> <span class="id" title="var">r</span>)<br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_tfun_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a> <span class="id" title="var">l</span> <span class="id" title="var">r</span> ⇒ <a class="idref" href="plir_tfun_lecture.html#tnumBinop"><span class="id" title="definition">tnumBinop</span></a> (<a class="idref" href="plir_tfun_lecture.html#typeof:21"><span class="id" title="definition">typeof</span></a> <a class="idref" href="plir_tfun_lecture.html#ctx:19"><span class="id" title="variable">ctx</span></a> <span class="id" title="var">l</span>) (<a class="idref" href="plir_tfun_lecture.html#typeof:21"><span class="id" title="definition">typeof</span></a> <a class="idref" href="plir_tfun_lecture.html#ctx:19"><span class="id" title="variable">ctx</span></a> <span class="id" title="var">r</span>)<br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_tfun_lecture.html#Mult"><span class="id" title="constructor">Mult</span></a>  <span class="id" title="var">l</span> <span class="id" title="var">r</span> ⇒ <a class="idref" href="plir_tfun_lecture.html#tnumBinop"><span class="id" title="definition">tnumBinop</span></a> (<a class="idref" href="plir_tfun_lecture.html#typeof:21"><span class="id" title="definition">typeof</span></a> <a class="idref" href="plir_tfun_lecture.html#ctx:19"><span class="id" title="variable">ctx</span></a> <span class="id" title="var">l</span>) (<a class="idref" href="plir_tfun_lecture.html#typeof:21"><span class="id" title="definition">typeof</span></a> <a class="idref" href="plir_tfun_lecture.html#ctx:19"><span class="id" title="variable">ctx</span></a> <span class="id" title="var">r</span>)<br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_tfun_lecture.html#Boolean"><span class="id" title="constructor">Boolean</span></a> <span class="id" title="var">_</span> ⇒ <span class="id" title="constructor">Some</span> <a class="idref" href="plir_tfun_lecture.html#TBool"><span class="id" title="constructor">TBool</span></a><br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_tfun_lecture.html#IsZero"><span class="id" title="constructor">IsZero</span></a> <span class="id" title="var">e0</span> ⇒<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="keyword">match</span> <a class="idref" href="plir_tfun_lecture.html#typeof:21"><span class="id" title="definition">typeof</span></a> <a class="idref" href="plir_tfun_lecture.html#ctx:19"><span class="id" title="variable">ctx</span></a> <span class="id" title="var">e0</span> <span class="id" title="keyword">with</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| <span class="id" title="constructor">Some</span> <a class="idref" href="plir_tfun_lecture.html#TNum"><span class="id" title="constructor">TNum</span></a> ⇒ <span class="id" title="constructor">Some</span> <a class="idref" href="plir_tfun_lecture.html#TBool"><span class="id" title="constructor">TBool</span></a><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| <span class="id" title="var">_</span> ⇒ <span class="id" title="constructor">None</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="keyword">end</span><br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_tfun_lecture.html#If"><span class="id" title="constructor">If</span></a> <span class="id" title="var">c</span> <span class="id" title="var">t</span> <span class="id" title="var">f</span> ⇒<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="keyword">match</span> <a class="idref" href="plir_tfun_lecture.html#typeof:21"><span class="id" title="definition">typeof</span></a> <a class="idref" href="plir_tfun_lecture.html#ctx:19"><span class="id" title="variable">ctx</span></a> <span class="id" title="var">c</span> <span class="id" title="keyword">with</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| <span class="id" title="constructor">Some</span> <a class="idref" href="plir_tfun_lecture.html#TBool"><span class="id" title="constructor">TBool</span></a> ⇒<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="keyword">match</span> <a class="idref" href="plir_tfun_lecture.html#typeof:21"><span class="id" title="definition">typeof</span></a> <a class="idref" href="plir_tfun_lecture.html#ctx:19"><span class="id" title="variable">ctx</span></a> <span class="id" title="var">t</span>, <a class="idref" href="plir_tfun_lecture.html#typeof:21"><span class="id" title="definition">typeof</span></a> <a class="idref" href="plir_tfun_lecture.html#ctx:19"><span class="id" title="variable">ctx</span></a> <span class="id" title="var">f</span> <span class="id" title="keyword">with</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| <span class="id" title="constructor">Some</span> <span class="id" title="var">tThen</span>, <span class="id" title="constructor">Some</span> <span class="id" title="var">tElse</span> ⇒<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="keyword">if</span> <a class="idref" href="plir_tfun_lecture.html#Ty_eqb"><span class="id" title="definition">Ty_eqb</span></a> <span class="id" title="var">tThen</span> <span class="id" title="var">tElse</span> <span class="id" title="keyword">then</span> <span class="id" title="constructor">Some</span> <span class="id" title="var">tThen</span> <span class="id" title="keyword">else</span> <span class="id" title="constructor">None</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| <span class="id" title="var">_</span>, <span class="id" title="var">_</span> ⇒ <span class="id" title="constructor">None</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="keyword">end</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| <span class="id" title="var">_</span> ⇒ <span class="id" title="constructor">None</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="keyword">end</span><br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_tfun_lecture.html#Bind"><span class="id" title="constructor">Bind</span></a> <span class="id" title="var">i</span> <span class="id" title="var">v</span> <span class="id" title="var">b</span> ⇒<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="keyword">match</span> <a class="idref" href="plir_tfun_lecture.html#typeof:21"><span class="id" title="definition">typeof</span></a> <a class="idref" href="plir_tfun_lecture.html#ctx:19"><span class="id" title="variable">ctx</span></a> <span class="id" title="var">v</span> <span class="id" title="keyword">with</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| <span class="id" title="constructor">Some</span> <span class="id" title="var">tv</span> ⇒ <a class="idref" href="plir_tfun_lecture.html#typeof:21"><span class="id" title="definition">typeof</span></a> (<a class="idref" href="plir_rocq_ae_shared.html#extend"><span class="id" title="definition">extend</span></a> <span class="id" title="var">i</span> <span class="id" title="var">tv</span> <a class="idref" href="plir_tfun_lecture.html#ctx:19"><span class="id" title="variable">ctx</span></a>) <span class="id" title="var">b</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| <span class="id" title="constructor">None</span> ⇒ <span class="id" title="constructor">None</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="keyword">end</span><br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_tfun_lecture.html#Lambda"><span class="id" title="constructor">Lambda</span></a> <span class="id" title="var">i</span> <span class="id" title="var">t</span> <span class="id" title="var">b</span> ⇒<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="keyword">match</span> <a class="idref" href="plir_tfun_lecture.html#typeof:21"><span class="id" title="definition">typeof</span></a> (<a class="idref" href="plir_rocq_ae_shared.html#extend"><span class="id" title="definition">extend</span></a> <span class="id" title="var">i</span> <span class="id" title="var">t</span> <a class="idref" href="plir_tfun_lecture.html#ctx:19"><span class="id" title="variable">ctx</span></a>) <span class="id" title="var">b</span> <span class="id" title="keyword">with</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| <span class="id" title="constructor">Some</span> <span class="id" title="var">tb</span> ⇒ <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_tfun_lecture.html#TArr"><span class="id" title="constructor">TArr</span></a> <span class="id" title="var">t</span> <span class="id" title="var">tb</span>)<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| <span class="id" title="constructor">None</span> ⇒ <span class="id" title="constructor">None</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="keyword">end</span><br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_tfun_lecture.html#App"><span class="id" title="constructor">App</span></a> <span class="id" title="var">f</span> <span class="id" title="var">a</span> ⇒<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="keyword">match</span> <a class="idref" href="plir_tfun_lecture.html#typeof:21"><span class="id" title="definition">typeof</span></a> <a class="idref" href="plir_tfun_lecture.html#ctx:19"><span class="id" title="variable">ctx</span></a> <span class="id" title="var">f</span>, <a class="idref" href="plir_tfun_lecture.html#typeof:21"><span class="id" title="definition">typeof</span></a> <a class="idref" href="plir_tfun_lecture.html#ctx:19"><span class="id" title="variable">ctx</span></a> <span class="id" title="var">a</span> <span class="id" title="keyword">with</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_tfun_lecture.html#TArr"><span class="id" title="constructor">TArr</span></a> <span class="id" title="var">d</span> <span class="id" title="var">r</span>), <span class="id" title="constructor">Some</span> <span class="id" title="var">ta</span> ⇒ <span class="id" title="keyword">if</span> <a class="idref" href="plir_tfun_lecture.html#Ty_eqb"><span class="id" title="definition">Ty_eqb</span></a> <span class="id" title="var">d</span> <span class="id" title="var">ta</span> <span class="id" title="keyword">then</span> <span class="id" title="constructor">Some</span> <span class="id" title="var">r</span> <span class="id" title="keyword">else</span> <span class="id" title="constructor">None</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| <span class="id" title="var">_</span>, <span class="id" title="var">_</span> ⇒ <span class="id" title="constructor">None</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="keyword">end</span><br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_tfun_lecture.html#Id"><span class="id" title="constructor">Id</span></a> <span class="id" title="var">x</span> ⇒ <a class="idref" href="plir_rocq_ae_shared.html#lookup"><span class="id" title="definition">lookup</span></a> <span class="id" title="var">x</span> <a class="idref" href="plir_tfun_lecture.html#ctx:19"><span class="id" title="variable">ctx</span></a><br/>
+&nbsp;&nbsp;<span class="id" title="keyword">end</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;Type&nbsp;checking&nbsp;a&nbsp;whole&nbsp;program&nbsp;uses&nbsp;the&nbsp;empty&nbsp;context.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Definition</span> <a id="typecheck" class="idref" href="#typecheck"><span class="id" title="definition">typecheck</span></a> (<a id="e:23" class="idref" href="#e:23"><span class="id" title="binder">e</span></a> : <a class="idref" href="plir_tfun_lecture.html#TFBAEC"><span class="id" title="inductive">TFBAEC</span></a>) : <span class="id" title="inductive">option</span> <a class="idref" href="plir_tfun_lecture.html#Ty"><span class="id" title="inductive">Ty</span></a> := <a class="idref" href="plir_tfun_lecture.html#typeof"><span class="id" title="definition">typeof</span></a> <span class="id" title="constructor">nil</span> <a class="idref" href="plir_tfun_lecture.html#e:23"><span class="id" title="variable">e</span></a>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab244"></a><h1 class="section">SECTION 4: THE STRICT INTERPRETER</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+Values are numbers, Booleans, and closures - exactly Rec's <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#RVal"><span class="id" title="inductive">RVal</span></a></span>.  A
+closure captures its definition-time environment (static scoping).  The
+parameter's declared type plays no role at run time, so the closure
+does not store it.
+ 
+</div>
+<div class="code">
+<span class="id" title="keyword">Inductive</span> <a id="TVal" class="idref" href="#TVal"><span class="id" title="definition, inductive"><span id="TVal_rect" class="id"><span id="TVal_ind" class="id"><span id="TVal_rec" class="id"><span id="TVal_sind" class="id">TVal</span></span></span></span></span></a> : <span class="id" title="keyword">Type</span> :=<br/>
+| <a id="NumV" class="idref" href="#NumV"><span class="id" title="constructor">NumV</span></a>     : <span class="id" title="inductive">nat</span> <span class="id" title="notation">→</span> <a class="idref" href="plir_tfun_lecture.html#TVal:24"><span class="id" title="inductive">TVal</span></a><br/>
+| <a id="BoolV" class="idref" href="#BoolV"><span class="id" title="constructor">BoolV</span></a>    : <span class="id" title="inductive">bool</span> <span class="id" title="notation">→</span> <a class="idref" href="plir_tfun_lecture.html#TVal:24"><span class="id" title="inductive">TVal</span></a><br/>
+| <a id="ClosureV" class="idref" href="#ClosureV"><span class="id" title="constructor">ClosureV</span></a> : <span class="id" title="inductive">string</span> <span class="id" title="notation">→</span> <a class="idref" href="plir_tfun_lecture.html#TFBAEC"><span class="id" title="inductive">TFBAEC</span></a> <span class="id" title="notation">→</span> <span class="id" title="inductive">list</span> (<span class="id" title="inductive">string</span> <span class="id" title="notation">×</span> <a class="idref" href="plir_tfun_lecture.html#TVal:24"><span class="id" title="inductive">TVal</span></a>) <span class="id" title="notation">→</span> <a class="idref" href="plir_tfun_lecture.html#TVal:24"><span class="id" title="inductive">TVal</span></a>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+The <i>strict</i> (call-by-value) interpreter, identical to Rec's <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span>
+except that <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Lambda"><span class="id" title="constructor">Lambda</span></a></span> now has a type annotation to ignore.  It is still
+fuel-driven: types will guarantee well-typed programs terminate, but
+<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span> is defined on <i>all</i> terms, including ill-typed ones, so the fuel
+stays.  This is the <i>only</i> interpreter in this chapter - no lazy <span class="inlinecode"><a class="idref" href="plir_rec_lecture.html#evalL"><span class="id" title="definition">evalL</span></a></span>.
+ 
+</div>
+<div class="code">
+<span class="id" title="keyword">Fixpoint</span> <a id="evalM" class="idref" href="#evalM"><span class="id" title="definition">evalM</span></a> (<a id="fuel:26" class="idref" href="#fuel:26"><span class="id" title="binder">fuel</span></a> : <span class="id" title="inductive">nat</span>) (<a id="env:27" class="idref" href="#env:27"><span class="id" title="binder">env</span></a> : <a class="idref" href="plir_rocq_ae_shared.html#Env"><span class="id" title="definition">Env</span></a> <a class="idref" href="plir_tfun_lecture.html#TVal"><span class="id" title="inductive">TVal</span></a>) (<a id="e:28" class="idref" href="#e:28"><span class="id" title="binder">e</span></a> : <a class="idref" href="plir_tfun_lecture.html#TFBAEC"><span class="id" title="inductive">TFBAEC</span></a>) : <span class="id" title="inductive">option</span> <a class="idref" href="plir_tfun_lecture.html#TVal"><span class="id" title="inductive">TVal</span></a> :=<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">match</span> <a class="idref" href="plir_tfun_lecture.html#fuel:26"><span class="id" title="variable">fuel</span></a> <span class="id" title="keyword">with</span><br/>
+&nbsp;&nbsp;| 0 ⇒ <span class="id" title="constructor">None</span><br/>
+&nbsp;&nbsp;| <span class="id" title="constructor">S</span> <span class="id" title="var">k</span> ⇒<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="keyword">match</span> <a class="idref" href="plir_tfun_lecture.html#e:28"><span class="id" title="variable">e</span></a> <span class="id" title="keyword">with</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| <a class="idref" href="plir_tfun_lecture.html#Num"><span class="id" title="constructor">Num</span></a> <span class="id" title="var">n</span> ⇒ <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_tfun_lecture.html#NumV"><span class="id" title="constructor">NumV</span></a> <span class="id" title="var">n</span>)<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| <a class="idref" href="plir_tfun_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> <span class="id" title="var">l</span> <span class="id" title="var">r</span> ⇒<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="keyword">match</span> <a class="idref" href="plir_tfun_lecture.html#evalM:29"><span class="id" title="definition">evalM</span></a> <span class="id" title="var">k</span> <a class="idref" href="plir_tfun_lecture.html#env:27"><span class="id" title="variable">env</span></a> <span class="id" title="var">l</span>, <a class="idref" href="plir_tfun_lecture.html#evalM:29"><span class="id" title="definition">evalM</span></a> <span class="id" title="var">k</span> <a class="idref" href="plir_tfun_lecture.html#env:27"><span class="id" title="variable">env</span></a> <span class="id" title="var">r</span> <span class="id" title="keyword">with</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_tfun_lecture.html#NumV"><span class="id" title="constructor">NumV</span></a> <span class="id" title="var">a</span>), <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_tfun_lecture.html#NumV"><span class="id" title="constructor">NumV</span></a> <span class="id" title="var">b</span>) ⇒ <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_tfun_lecture.html#NumV"><span class="id" title="constructor">NumV</span></a> (<span class="id" title="var">a</span> <span class="id" title="notation">+</span> <span class="id" title="var">b</span>))<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| <span class="id" title="var">_</span>, <span class="id" title="var">_</span> ⇒ <span class="id" title="constructor">None</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="keyword">end</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| <a class="idref" href="plir_tfun_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a> <span class="id" title="var">l</span> <span class="id" title="var">r</span> ⇒<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="keyword">match</span> <a class="idref" href="plir_tfun_lecture.html#evalM:29"><span class="id" title="definition">evalM</span></a> <span class="id" title="var">k</span> <a class="idref" href="plir_tfun_lecture.html#env:27"><span class="id" title="variable">env</span></a> <span class="id" title="var">l</span>, <a class="idref" href="plir_tfun_lecture.html#evalM:29"><span class="id" title="definition">evalM</span></a> <span class="id" title="var">k</span> <a class="idref" href="plir_tfun_lecture.html#env:27"><span class="id" title="variable">env</span></a> <span class="id" title="var">r</span> <span class="id" title="keyword">with</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_tfun_lecture.html#NumV"><span class="id" title="constructor">NumV</span></a> <span class="id" title="var">a</span>), <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_tfun_lecture.html#NumV"><span class="id" title="constructor">NumV</span></a> <span class="id" title="var">b</span>) ⇒ <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_tfun_lecture.html#NumV"><span class="id" title="constructor">NumV</span></a> (<span class="id" title="var">a</span> <span class="id" title="notation">-</span> <span class="id" title="var">b</span>))<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| <span class="id" title="var">_</span>, <span class="id" title="var">_</span> ⇒ <span class="id" title="constructor">None</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="keyword">end</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| <a class="idref" href="plir_tfun_lecture.html#Mult"><span class="id" title="constructor">Mult</span></a> <span class="id" title="var">l</span> <span class="id" title="var">r</span> ⇒<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="keyword">match</span> <a class="idref" href="plir_tfun_lecture.html#evalM:29"><span class="id" title="definition">evalM</span></a> <span class="id" title="var">k</span> <a class="idref" href="plir_tfun_lecture.html#env:27"><span class="id" title="variable">env</span></a> <span class="id" title="var">l</span>, <a class="idref" href="plir_tfun_lecture.html#evalM:29"><span class="id" title="definition">evalM</span></a> <span class="id" title="var">k</span> <a class="idref" href="plir_tfun_lecture.html#env:27"><span class="id" title="variable">env</span></a> <span class="id" title="var">r</span> <span class="id" title="keyword">with</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_tfun_lecture.html#NumV"><span class="id" title="constructor">NumV</span></a> <span class="id" title="var">a</span>), <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_tfun_lecture.html#NumV"><span class="id" title="constructor">NumV</span></a> <span class="id" title="var">b</span>) ⇒ <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_tfun_lecture.html#NumV"><span class="id" title="constructor">NumV</span></a> (<span class="id" title="var">a</span> <span class="id" title="notation">×</span> <span class="id" title="var">b</span>))<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| <span class="id" title="var">_</span>, <span class="id" title="var">_</span> ⇒ <span class="id" title="constructor">None</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="keyword">end</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| <a class="idref" href="plir_tfun_lecture.html#Boolean"><span class="id" title="constructor">Boolean</span></a> <span class="id" title="var">b</span> ⇒ <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_tfun_lecture.html#BoolV"><span class="id" title="constructor">BoolV</span></a> <span class="id" title="var">b</span>)<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| <a class="idref" href="plir_tfun_lecture.html#IsZero"><span class="id" title="constructor">IsZero</span></a> <span class="id" title="var">e0</span> ⇒<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="keyword">match</span> <a class="idref" href="plir_tfun_lecture.html#evalM:29"><span class="id" title="definition">evalM</span></a> <span class="id" title="var">k</span> <a class="idref" href="plir_tfun_lecture.html#env:27"><span class="id" title="variable">env</span></a> <span class="id" title="var">e0</span> <span class="id" title="keyword">with</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_tfun_lecture.html#NumV"><span class="id" title="constructor">NumV</span></a> <span class="id" title="var">n</span>) ⇒ <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_tfun_lecture.html#BoolV"><span class="id" title="constructor">BoolV</span></a> (<span class="id" title="definition">Nat.eqb</span> <span class="id" title="var">n</span> 0))<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| <span class="id" title="var">_</span> ⇒ <span class="id" title="constructor">None</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="keyword">end</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| <a class="idref" href="plir_tfun_lecture.html#If"><span class="id" title="constructor">If</span></a> <span class="id" title="var">c</span> <span class="id" title="var">t</span> <span class="id" title="var">f</span> ⇒<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="keyword">match</span> <a class="idref" href="plir_tfun_lecture.html#evalM:29"><span class="id" title="definition">evalM</span></a> <span class="id" title="var">k</span> <a class="idref" href="plir_tfun_lecture.html#env:27"><span class="id" title="variable">env</span></a> <span class="id" title="var">c</span> <span class="id" title="keyword">with</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_tfun_lecture.html#BoolV"><span class="id" title="constructor">BoolV</span></a> <span class="id" title="constructor">true</span>)  ⇒ <a class="idref" href="plir_tfun_lecture.html#evalM:29"><span class="id" title="definition">evalM</span></a> <span class="id" title="var">k</span> <a class="idref" href="plir_tfun_lecture.html#env:27"><span class="id" title="variable">env</span></a> <span class="id" title="var">t</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_tfun_lecture.html#BoolV"><span class="id" title="constructor">BoolV</span></a> <span class="id" title="constructor">false</span>) ⇒ <a class="idref" href="plir_tfun_lecture.html#evalM:29"><span class="id" title="definition">evalM</span></a> <span class="id" title="var">k</span> <a class="idref" href="plir_tfun_lecture.html#env:27"><span class="id" title="variable">env</span></a> <span class="id" title="var">f</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| <span class="id" title="var">_</span> ⇒ <span class="id" title="constructor">None</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="keyword">end</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| <a class="idref" href="plir_tfun_lecture.html#Bind"><span class="id" title="constructor">Bind</span></a> <span class="id" title="var">i</span> <span class="id" title="var">v</span> <span class="id" title="var">b</span> ⇒<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="keyword">match</span> <a class="idref" href="plir_tfun_lecture.html#evalM:29"><span class="id" title="definition">evalM</span></a> <span class="id" title="var">k</span> <a class="idref" href="plir_tfun_lecture.html#env:27"><span class="id" title="variable">env</span></a> <span class="id" title="var">v</span> <span class="id" title="keyword">with</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| <span class="id" title="constructor">Some</span> <span class="id" title="var">v'</span> ⇒ <a class="idref" href="plir_tfun_lecture.html#evalM:29"><span class="id" title="definition">evalM</span></a> <span class="id" title="var">k</span> (<a class="idref" href="plir_rocq_ae_shared.html#extend"><span class="id" title="definition">extend</span></a> <span class="id" title="var">i</span> <span class="id" title="var">v'</span> <a class="idref" href="plir_tfun_lecture.html#env:27"><span class="id" title="variable">env</span></a>) <span class="id" title="var">b</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| <span class="id" title="constructor">None</span> ⇒ <span class="id" title="constructor">None</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="keyword">end</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| <a class="idref" href="plir_tfun_lecture.html#Lambda"><span class="id" title="constructor">Lambda</span></a> <span class="id" title="var">i</span> <span class="id" title="var">_</span> <span class="id" title="var">b</span> ⇒ <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_tfun_lecture.html#ClosureV"><span class="id" title="constructor">ClosureV</span></a> <span class="id" title="var">i</span> <span class="id" title="var">b</span> <a class="idref" href="plir_tfun_lecture.html#env:27"><span class="id" title="variable">env</span></a>)<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| <a class="idref" href="plir_tfun_lecture.html#App"><span class="id" title="constructor">App</span></a> <span class="id" title="var">f</span> <span class="id" title="var">a</span> ⇒<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="keyword">match</span> <a class="idref" href="plir_tfun_lecture.html#evalM:29"><span class="id" title="definition">evalM</span></a> <span class="id" title="var">k</span> <a class="idref" href="plir_tfun_lecture.html#env:27"><span class="id" title="variable">env</span></a> <span class="id" title="var">f</span> <span class="id" title="keyword">with</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_tfun_lecture.html#ClosureV"><span class="id" title="constructor">ClosureV</span></a> <span class="id" title="var">i</span> <span class="id" title="var">b</span> <span class="id" title="var">cenv</span>) ⇒<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="keyword">match</span> <a class="idref" href="plir_tfun_lecture.html#evalM:29"><span class="id" title="definition">evalM</span></a> <span class="id" title="var">k</span> <a class="idref" href="plir_tfun_lecture.html#env:27"><span class="id" title="variable">env</span></a> <span class="id" title="var">a</span> <span class="id" title="keyword">with</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| <span class="id" title="constructor">Some</span> <span class="id" title="var">a'</span> ⇒ <a class="idref" href="plir_tfun_lecture.html#evalM:29"><span class="id" title="definition">evalM</span></a> <span class="id" title="var">k</span> (<a class="idref" href="plir_rocq_ae_shared.html#extend"><span class="id" title="definition">extend</span></a> <span class="id" title="var">i</span> <span class="id" title="var">a'</span> <span class="id" title="var">cenv</span>) <span class="id" title="var">b</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| <span class="id" title="constructor">None</span> ⇒ <span class="id" title="constructor">None</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="keyword">end</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| <span class="id" title="var">_</span> ⇒ <span class="id" title="constructor">None</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="keyword">end</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| <a class="idref" href="plir_tfun_lecture.html#Id"><span class="id" title="constructor">Id</span></a> <span class="id" title="var">x</span> ⇒ <a class="idref" href="plir_rocq_ae_shared.html#lookup"><span class="id" title="definition">lookup</span></a> <span class="id" title="var">x</span> <a class="idref" href="plir_tfun_lecture.html#env:27"><span class="id" title="variable">env</span></a><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="keyword">end</span><br/>
+&nbsp;&nbsp;<span class="id" title="keyword">end</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Definition</span> <a id="eval" class="idref" href="#eval"><span class="id" title="definition">eval</span></a> (<a id="e:32" class="idref" href="#e:32"><span class="id" title="binder">e</span></a> : <a class="idref" href="plir_tfun_lecture.html#TFBAEC"><span class="id" title="inductive">TFBAEC</span></a>) : <span class="id" title="inductive">option</span> <a class="idref" href="plir_tfun_lecture.html#TVal"><span class="id" title="inductive">TVal</span></a> := <a class="idref" href="plir_tfun_lecture.html#evalM"><span class="id" title="definition">evalM</span></a> 1000 <span class="id" title="constructor">nil</span> <a class="idref" href="plir_tfun_lecture.html#e:32"><span class="id" title="variable">e</span></a>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab245"></a><h1 class="section">SECTION 5: FUEL MONOTONICITY (well-definedness of <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span>)</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+As in Func and Rec, no measure bounds the fuel, so the well-definedness
+result is <i>monotonicity</i>: more fuel never changes an answer already
+produced.  The proof is Rec's verbatim, with <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Lambda"><span class="id" title="constructor">Lambda</span></a></span>'s new type
+argument the only difference (still just <span class="inlinecode"><span class="id" title="tactic">exact</span></span> <span class="inlinecode"><span class="id" title="var">H</span></span>).
+ 
+</div>
+<div class="code">
+<span class="id" title="keyword">Lemma</span> <a id="evalM_mono" class="idref" href="#evalM_mono"><span class="id" title="lemma">evalM_mono</span></a> : <span class="id" title="keyword">∀</span> <a id="f1:33" class="idref" href="#f1:33"><span class="id" title="binder">f1</span></a> <a id="f2:34" class="idref" href="#f2:34"><span class="id" title="binder">f2</span></a> <a id="env:35" class="idref" href="#env:35"><span class="id" title="binder">env</span></a> <a id="e:36" class="idref" href="#e:36"><span class="id" title="binder">e</span></a> <a id="v:37" class="idref" href="#v:37"><span class="id" title="binder">v</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_tfun_lecture.html#f1:33"><span class="id" title="variable">f1</span></a> <span class="id" title="notation">≤</span> <a class="idref" href="plir_tfun_lecture.html#f2:34"><span class="id" title="variable">f2</span></a> <span class="id" title="notation">→</span> <a class="idref" href="plir_tfun_lecture.html#evalM"><span class="id" title="definition">evalM</span></a> <a class="idref" href="plir_tfun_lecture.html#f1:33"><span class="id" title="variable">f1</span></a> <a class="idref" href="plir_tfun_lecture.html#env:35"><span class="id" title="variable">env</span></a> <a class="idref" href="plir_tfun_lecture.html#e:36"><span class="id" title="variable">e</span></a> <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> <a class="idref" href="plir_tfun_lecture.html#v:37"><span class="id" title="variable">v</span></a> <span class="id" title="notation">→</span> <a class="idref" href="plir_tfun_lecture.html#evalM"><span class="id" title="definition">evalM</span></a> <a class="idref" href="plir_tfun_lecture.html#f2:34"><span class="id" title="variable">f2</span></a> <a class="idref" href="plir_tfun_lecture.html#env:35"><span class="id" title="variable">env</span></a> <a class="idref" href="plir_tfun_lecture.html#e:36"><span class="id" title="variable">e</span></a> <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> <a class="idref" href="plir_tfun_lecture.html#v:37"><span class="id" title="variable">v</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">induction</span> <span class="id" title="var">f1</span> <span class="id" title="keyword">as</span> [| <span class="id" title="var">k</span> <span class="id" title="var">IH</span>]; <span class="id" title="tactic">intros</span> <span class="id" title="var">f2</span> <span class="id" title="var">env</span> <span class="id" title="var">e</span> <span class="id" title="var">v</span> <span class="id" title="var">Hle</span> <span class="id" title="var">H</span>.<br/>
+&nbsp;&nbsp;- <span class="id" title="tactic">simpl</span> <span class="id" title="tactic">in</span> <span class="id" title="var">H</span>. <span class="id" title="tactic">discriminate</span>.<br/>
+&nbsp;&nbsp;- <span class="id" title="tactic">destruct</span> <span class="id" title="var">f2</span> <span class="id" title="keyword">as</span> [| <span class="id" title="var">k2</span>]; [<span class="id" title="var">lia</span> |].<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">destruct</span> <span class="id" title="var">e</span>; <span class="id" title="tactic">simpl</span> <span class="id" title="tactic">in</span> <span class="id" title="var">H</span> |- ×.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;+ <span class="comment">(*&nbsp;Num&nbsp;*)</span> <span class="id" title="tactic">exact</span> <span class="id" title="var">H</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;+ <span class="comment">(*&nbsp;Plus&nbsp;*)</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">destruct</span> (<a class="idref" href="plir_tfun_lecture.html#evalM"><span class="id" title="definition">evalM</span></a> <span class="id" title="var">k</span> <span class="id" title="var">env</span> <span class="id" title="var">e1</span>) <span class="id" title="keyword">as</span> [[<span class="id" title="var">a</span> | <span class="id" title="var">b</span> | <span class="id" title="var">i</span> <span class="id" title="var">bd</span> <span class="id" title="var">ce</span>] |] <span class="id" title="var">eqn</span>:<span class="id" title="var">El</span>; <span class="id" title="tactic">try</span> <span class="id" title="tactic">discriminate</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">destruct</span> (<a class="idref" href="plir_tfun_lecture.html#evalM"><span class="id" title="definition">evalM</span></a> <span class="id" title="var">k</span> <span class="id" title="var">env</span> <span class="id" title="var">e2</span>) <span class="id" title="keyword">as</span> [[<span class="id" title="var">b0</span> | <span class="id" title="var">b</span> | <span class="id" title="var">i</span> <span class="id" title="var">bd</span> <span class="id" title="var">ce</span>] |] <span class="id" title="var">eqn</span>:<span class="id" title="var">Er</span>; <span class="id" title="tactic">try</span> <span class="id" title="tactic">discriminate</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">rewrite</span> (<span class="id" title="var">IH</span> <span class="id" title="var">k2</span> <span class="id" title="var">env</span> <span class="id" title="var">e1</span> (<a class="idref" href="plir_tfun_lecture.html#NumV"><span class="id" title="constructor">NumV</span></a> <span class="id" title="var">a</span>) <span class="id" title="keyword">ltac</span>:(<span class="id" title="var">lia</span>) <span class="id" title="var">El</span>).<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">rewrite</span> (<span class="id" title="var">IH</span> <span class="id" title="var">k2</span> <span class="id" title="var">env</span> <span class="id" title="var">e2</span> (<a class="idref" href="plir_tfun_lecture.html#NumV"><span class="id" title="constructor">NumV</span></a> <span class="id" title="var">b0</span>) <span class="id" title="keyword">ltac</span>:(<span class="id" title="var">lia</span>) <span class="id" title="var">Er</span>). <span class="id" title="tactic">exact</span> <span class="id" title="var">H</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;+ <span class="comment">(*&nbsp;Minus&nbsp;*)</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">destruct</span> (<a class="idref" href="plir_tfun_lecture.html#evalM"><span class="id" title="definition">evalM</span></a> <span class="id" title="var">k</span> <span class="id" title="var">env</span> <span class="id" title="var">e1</span>) <span class="id" title="keyword">as</span> [[<span class="id" title="var">a</span> | <span class="id" title="var">b</span> | <span class="id" title="var">i</span> <span class="id" title="var">bd</span> <span class="id" title="var">ce</span>] |] <span class="id" title="var">eqn</span>:<span class="id" title="var">El</span>; <span class="id" title="tactic">try</span> <span class="id" title="tactic">discriminate</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">destruct</span> (<a class="idref" href="plir_tfun_lecture.html#evalM"><span class="id" title="definition">evalM</span></a> <span class="id" title="var">k</span> <span class="id" title="var">env</span> <span class="id" title="var">e2</span>) <span class="id" title="keyword">as</span> [[<span class="id" title="var">b0</span> | <span class="id" title="var">b</span> | <span class="id" title="var">i</span> <span class="id" title="var">bd</span> <span class="id" title="var">ce</span>] |] <span class="id" title="var">eqn</span>:<span class="id" title="var">Er</span>; <span class="id" title="tactic">try</span> <span class="id" title="tactic">discriminate</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">rewrite</span> (<span class="id" title="var">IH</span> <span class="id" title="var">k2</span> <span class="id" title="var">env</span> <span class="id" title="var">e1</span> (<a class="idref" href="plir_tfun_lecture.html#NumV"><span class="id" title="constructor">NumV</span></a> <span class="id" title="var">a</span>) <span class="id" title="keyword">ltac</span>:(<span class="id" title="var">lia</span>) <span class="id" title="var">El</span>).<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">rewrite</span> (<span class="id" title="var">IH</span> <span class="id" title="var">k2</span> <span class="id" title="var">env</span> <span class="id" title="var">e2</span> (<a class="idref" href="plir_tfun_lecture.html#NumV"><span class="id" title="constructor">NumV</span></a> <span class="id" title="var">b0</span>) <span class="id" title="keyword">ltac</span>:(<span class="id" title="var">lia</span>) <span class="id" title="var">Er</span>). <span class="id" title="tactic">exact</span> <span class="id" title="var">H</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;+ <span class="comment">(*&nbsp;Mult&nbsp;*)</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">destruct</span> (<a class="idref" href="plir_tfun_lecture.html#evalM"><span class="id" title="definition">evalM</span></a> <span class="id" title="var">k</span> <span class="id" title="var">env</span> <span class="id" title="var">e1</span>) <span class="id" title="keyword">as</span> [[<span class="id" title="var">a</span> | <span class="id" title="var">b</span> | <span class="id" title="var">i</span> <span class="id" title="var">bd</span> <span class="id" title="var">ce</span>] |] <span class="id" title="var">eqn</span>:<span class="id" title="var">El</span>; <span class="id" title="tactic">try</span> <span class="id" title="tactic">discriminate</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">destruct</span> (<a class="idref" href="plir_tfun_lecture.html#evalM"><span class="id" title="definition">evalM</span></a> <span class="id" title="var">k</span> <span class="id" title="var">env</span> <span class="id" title="var">e2</span>) <span class="id" title="keyword">as</span> [[<span class="id" title="var">b0</span> | <span class="id" title="var">b</span> | <span class="id" title="var">i</span> <span class="id" title="var">bd</span> <span class="id" title="var">ce</span>] |] <span class="id" title="var">eqn</span>:<span class="id" title="var">Er</span>; <span class="id" title="tactic">try</span> <span class="id" title="tactic">discriminate</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">rewrite</span> (<span class="id" title="var">IH</span> <span class="id" title="var">k2</span> <span class="id" title="var">env</span> <span class="id" title="var">e1</span> (<a class="idref" href="plir_tfun_lecture.html#NumV"><span class="id" title="constructor">NumV</span></a> <span class="id" title="var">a</span>) <span class="id" title="keyword">ltac</span>:(<span class="id" title="var">lia</span>) <span class="id" title="var">El</span>).<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">rewrite</span> (<span class="id" title="var">IH</span> <span class="id" title="var">k2</span> <span class="id" title="var">env</span> <span class="id" title="var">e2</span> (<a class="idref" href="plir_tfun_lecture.html#NumV"><span class="id" title="constructor">NumV</span></a> <span class="id" title="var">b0</span>) <span class="id" title="keyword">ltac</span>:(<span class="id" title="var">lia</span>) <span class="id" title="var">Er</span>). <span class="id" title="tactic">exact</span> <span class="id" title="var">H</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;+ <span class="comment">(*&nbsp;Boolean&nbsp;*)</span> <span class="id" title="tactic">exact</span> <span class="id" title="var">H</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;+ <span class="comment">(*&nbsp;IsZero&nbsp;*)</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">destruct</span> (<a class="idref" href="plir_tfun_lecture.html#evalM"><span class="id" title="definition">evalM</span></a> <span class="id" title="var">k</span> <span class="id" title="var">env</span> <span class="id" title="var">e</span>) <span class="id" title="keyword">as</span> [[<span class="id" title="var">n</span> | <span class="id" title="var">b</span> | <span class="id" title="var">i</span> <span class="id" title="var">bd</span> <span class="id" title="var">ce</span>] |] <span class="id" title="var">eqn</span>:<span class="id" title="var">E0</span>; <span class="id" title="tactic">try</span> <span class="id" title="tactic">discriminate</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">rewrite</span> (<span class="id" title="var">IH</span> <span class="id" title="var">k2</span> <span class="id" title="var">env</span> <span class="id" title="var">e</span> (<a class="idref" href="plir_tfun_lecture.html#NumV"><span class="id" title="constructor">NumV</span></a> <span class="id" title="var">n</span>) <span class="id" title="keyword">ltac</span>:(<span class="id" title="var">lia</span>) <span class="id" title="var">E0</span>). <span class="id" title="tactic">exact</span> <span class="id" title="var">H</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;+ <span class="comment">(*&nbsp;If&nbsp;*)</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">destruct</span> (<a class="idref" href="plir_tfun_lecture.html#evalM"><span class="id" title="definition">evalM</span></a> <span class="id" title="var">k</span> <span class="id" title="var">env</span> <span class="id" title="var">e1</span>) <span class="id" title="keyword">as</span> [[<span class="id" title="var">a</span> | <span class="id" title="var">bb</span> | <span class="id" title="var">i</span> <span class="id" title="var">bd</span> <span class="id" title="var">ce</span>] |] <span class="id" title="var">eqn</span>:<span class="id" title="var">Ec</span>; <span class="id" title="tactic">try</span> <span class="id" title="tactic">discriminate</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">destruct</span> <span class="id" title="var">bb</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;× <span class="id" title="tactic">rewrite</span> (<span class="id" title="var">IH</span> <span class="id" title="var">k2</span> <span class="id" title="var">env</span> <span class="id" title="var">e1</span> (<a class="idref" href="plir_tfun_lecture.html#BoolV"><span class="id" title="constructor">BoolV</span></a> <span class="id" title="constructor">true</span>) <span class="id" title="keyword">ltac</span>:(<span class="id" title="var">lia</span>) <span class="id" title="var">Ec</span>).<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">apply</span> (<span class="id" title="var">IH</span> <span class="id" title="var">k2</span> <span class="id" title="var">env</span> <span class="id" title="var">e2</span> <span class="id" title="var">v</span>). <span class="id" title="var">lia</span>. <span class="id" title="tactic">exact</span> <span class="id" title="var">H</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;× <span class="id" title="tactic">rewrite</span> (<span class="id" title="var">IH</span> <span class="id" title="var">k2</span> <span class="id" title="var">env</span> <span class="id" title="var">e1</span> (<a class="idref" href="plir_tfun_lecture.html#BoolV"><span class="id" title="constructor">BoolV</span></a> <span class="id" title="constructor">false</span>) <span class="id" title="keyword">ltac</span>:(<span class="id" title="var">lia</span>) <span class="id" title="var">Ec</span>).<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">apply</span> (<span class="id" title="var">IH</span> <span class="id" title="var">k2</span> <span class="id" title="var">env</span> <span class="id" title="var">e3</span> <span class="id" title="var">v</span>). <span class="id" title="var">lia</span>. <span class="id" title="tactic">exact</span> <span class="id" title="var">H</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;+ <span class="comment">(*&nbsp;Bind&nbsp;*)</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">destruct</span> (<a class="idref" href="plir_tfun_lecture.html#evalM"><span class="id" title="definition">evalM</span></a> <span class="id" title="var">k</span> <span class="id" title="var">env</span> <span class="id" title="var">e1</span>) <span class="id" title="keyword">as</span> [<span class="id" title="var">v'</span> |] <span class="id" title="var">eqn</span>:<span class="id" title="var">Ev</span>; <span class="id" title="tactic">try</span> <span class="id" title="tactic">discriminate</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">rewrite</span> (<span class="id" title="var">IH</span> <span class="id" title="var">k2</span> <span class="id" title="var">env</span> <span class="id" title="var">e1</span> <span class="id" title="var">v'</span> <span class="id" title="keyword">ltac</span>:(<span class="id" title="var">lia</span>) <span class="id" title="var">Ev</span>).<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">apply</span> (<span class="id" title="var">IH</span> <span class="id" title="var">k2</span> (<a class="idref" href="plir_rocq_ae_shared.html#extend"><span class="id" title="definition">extend</span></a> <span class="id" title="var">s</span> <span class="id" title="var">v'</span> <span class="id" title="var">env</span>) <span class="id" title="var">e2</span> <span class="id" title="var">v</span>). <span class="id" title="var">lia</span>. <span class="id" title="tactic">exact</span> <span class="id" title="var">H</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;+ <span class="comment">(*&nbsp;Lambda&nbsp;*)</span> <span class="id" title="tactic">exact</span> <span class="id" title="var">H</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;+ <span class="comment">(*&nbsp;App&nbsp;*)</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">destruct</span> (<a class="idref" href="plir_tfun_lecture.html#evalM"><span class="id" title="definition">evalM</span></a> <span class="id" title="var">k</span> <span class="id" title="var">env</span> <span class="id" title="var">e1</span>) <span class="id" title="keyword">as</span> [[<span class="id" title="var">a</span> | <span class="id" title="var">b</span> | <span class="id" title="var">i</span> <span class="id" title="var">bd</span> <span class="id" title="var">ce</span>] |] <span class="id" title="var">eqn</span>:<span class="id" title="var">Ef</span>; <span class="id" title="tactic">try</span> <span class="id" title="tactic">discriminate</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">destruct</span> (<a class="idref" href="plir_tfun_lecture.html#evalM"><span class="id" title="definition">evalM</span></a> <span class="id" title="var">k</span> <span class="id" title="var">env</span> <span class="id" title="var">e2</span>) <span class="id" title="keyword">as</span> [<span class="id" title="var">a'</span> |] <span class="id" title="var">eqn</span>:<span class="id" title="var">Ea</span>; <span class="id" title="tactic">try</span> <span class="id" title="tactic">discriminate</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">rewrite</span> (<span class="id" title="var">IH</span> <span class="id" title="var">k2</span> <span class="id" title="var">env</span> <span class="id" title="var">e1</span> (<a class="idref" href="plir_tfun_lecture.html#ClosureV"><span class="id" title="constructor">ClosureV</span></a> <span class="id" title="var">i</span> <span class="id" title="var">bd</span> <span class="id" title="var">ce</span>) <span class="id" title="keyword">ltac</span>:(<span class="id" title="var">lia</span>) <span class="id" title="var">Ef</span>).<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">rewrite</span> (<span class="id" title="var">IH</span> <span class="id" title="var">k2</span> <span class="id" title="var">env</span> <span class="id" title="var">e2</span> <span class="id" title="var">a'</span> <span class="id" title="keyword">ltac</span>:(<span class="id" title="var">lia</span>) <span class="id" title="var">Ea</span>).<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">apply</span> (<span class="id" title="var">IH</span> <span class="id" title="var">k2</span> (<a class="idref" href="plir_rocq_ae_shared.html#extend"><span class="id" title="definition">extend</span></a> <span class="id" title="var">i</span> <span class="id" title="var">a'</span> <span class="id" title="var">ce</span>) <span class="id" title="var">bd</span> <span class="id" title="var">v</span>). <span class="id" title="var">lia</span>. <span class="id" title="tactic">exact</span> <span class="id" title="var">H</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;+ <span class="comment">(*&nbsp;Id&nbsp;*)</span> <span class="id" title="tactic">exact</span> <span class="id" title="var">H</span>.<br/>
+<span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab246"></a><h1 class="section">SECTION 6: TYPE CHECKING IN ACTION</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+A gallery of well-typed terms followed by <i>rejections</i>: every classic
+stuck term is caught statically.  Good programs pass <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#typecheck"><span class="id" title="definition">typecheck</span></a></span> and
+run; bad programs never reach <span class="inlinecode"><span class="id" title="tactic">eval</span></span>.
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="comment">(*&nbsp;<span class="inlinecode"><span class="id" title="var">inc</span></span>&nbsp;:&nbsp;a&nbsp;well-typed&nbsp;increment&nbsp;function,&nbsp;Nat&nbsp;-&gt;&nbsp;Nat.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Definition</span> <a id="inc" class="idref" href="#inc"><span class="id" title="definition">inc</span></a> : <a class="idref" href="plir_tfun_lecture.html#TFBAEC"><span class="id" title="inductive">TFBAEC</span></a> := <a class="idref" href="plir_tfun_lecture.html#Lambda"><span class="id" title="constructor">Lambda</span></a> "x" <a class="idref" href="plir_tfun_lecture.html#TNum"><span class="id" title="constructor">TNum</span></a> (<a class="idref" href="plir_tfun_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> (<a class="idref" href="plir_tfun_lecture.html#Id"><span class="id" title="constructor">Id</span></a> "x") (<a class="idref" href="plir_tfun_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 1)).<br/>
+
+<br/>
+<span class="id" title="keyword">Example</span> <a id="ty_inc" class="idref" href="#ty_inc"><span class="id" title="definition">ty_inc</span></a> : <a class="idref" href="plir_tfun_lecture.html#typecheck"><span class="id" title="definition">typecheck</span></a> <a class="idref" href="plir_tfun_lecture.html#inc"><span class="id" title="definition">inc</span></a> <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_tfun_lecture.html#TArr"><span class="id" title="constructor">TArr</span></a> <a class="idref" href="plir_tfun_lecture.html#TNum"><span class="id" title="constructor">TNum</span></a> <a class="idref" href="plir_tfun_lecture.html#TNum"><span class="id" title="constructor">TNum</span></a>).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="tactic">reflexivity</span>. <span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Example</span> <a id="ty_app" class="idref" href="#ty_app"><span class="id" title="definition">ty_app</span></a> : <a class="idref" href="plir_tfun_lecture.html#typecheck"><span class="id" title="definition">typecheck</span></a> (<a class="idref" href="plir_tfun_lecture.html#App"><span class="id" title="constructor">App</span></a> <a class="idref" href="plir_tfun_lecture.html#inc"><span class="id" title="definition">inc</span></a> (<a class="idref" href="plir_tfun_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 4)) <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> <a class="idref" href="plir_tfun_lecture.html#TNum"><span class="id" title="constructor">TNum</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="tactic">reflexivity</span>. <span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;A&nbsp;function&nbsp;is&nbsp;a&nbsp;first-class&nbsp;value&nbsp;with&nbsp;a&nbsp;function&nbsp;type.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Example</span> <a id="ty_higher_order" class="idref" href="#ty_higher_order"><span class="id" title="definition">ty_higher_order</span></a> :<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_tfun_lecture.html#typecheck"><span class="id" title="definition">typecheck</span></a> (<a class="idref" href="plir_tfun_lecture.html#Lambda"><span class="id" title="constructor">Lambda</span></a> "f" (<a class="idref" href="plir_tfun_lecture.html#TArr"><span class="id" title="constructor">TArr</span></a> <a class="idref" href="plir_tfun_lecture.html#TNum"><span class="id" title="constructor">TNum</span></a> <a class="idref" href="plir_tfun_lecture.html#TNum"><span class="id" title="constructor">TNum</span></a>) (<a class="idref" href="plir_tfun_lecture.html#App"><span class="id" title="constructor">App</span></a> (<a class="idref" href="plir_tfun_lecture.html#Id"><span class="id" title="constructor">Id</span></a> "f") (<a class="idref" href="plir_tfun_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 0)))<br/>
+&nbsp;&nbsp;<span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_tfun_lecture.html#TArr"><span class="id" title="constructor">TArr</span></a> (<a class="idref" href="plir_tfun_lecture.html#TArr"><span class="id" title="constructor">TArr</span></a> <a class="idref" href="plir_tfun_lecture.html#TNum"><span class="id" title="constructor">TNum</span></a> <a class="idref" href="plir_tfun_lecture.html#TNum"><span class="id" title="constructor">TNum</span></a>) <a class="idref" href="plir_tfun_lecture.html#TNum"><span class="id" title="constructor">TNum</span></a>).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="tactic">reflexivity</span>. <span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Example</span> <a id="ty_if" class="idref" href="#ty_if"><span class="id" title="definition">ty_if</span></a> : <a class="idref" href="plir_tfun_lecture.html#typecheck"><span class="id" title="definition">typecheck</span></a> (<a class="idref" href="plir_tfun_lecture.html#If"><span class="id" title="constructor">If</span></a> (<a class="idref" href="plir_tfun_lecture.html#IsZero"><span class="id" title="constructor">IsZero</span></a> (<a class="idref" href="plir_tfun_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 0)) (<a class="idref" href="plir_tfun_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 1) (<a class="idref" href="plir_tfun_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 2)) <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> <a class="idref" href="plir_tfun_lecture.html#TNum"><span class="id" title="constructor">TNum</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="tactic">reflexivity</span>. <span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Example</span> <a id="ty_bind" class="idref" href="#ty_bind"><span class="id" title="definition">ty_bind</span></a> :<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_tfun_lecture.html#typecheck"><span class="id" title="definition">typecheck</span></a> (<a class="idref" href="plir_tfun_lecture.html#Bind"><span class="id" title="constructor">Bind</span></a> "x" (<a class="idref" href="plir_tfun_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 5) (<a class="idref" href="plir_tfun_lecture.html#IsZero"><span class="id" title="constructor">IsZero</span></a> (<a class="idref" href="plir_tfun_lecture.html#Id"><span class="id" title="constructor">Id</span></a> "x"))) <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> <a class="idref" href="plir_tfun_lecture.html#TBool"><span class="id" title="constructor">TBool</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="tactic">reflexivity</span>. <span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;----&nbsp;and&nbsp;now&nbsp;the&nbsp;_rejections_:&nbsp;every&nbsp;classic&nbsp;"stuck"&nbsp;term&nbsp;is&nbsp;caught&nbsp;----&nbsp;*)</span><br/>
+
+<br/>
+<span class="comment">(*&nbsp;Adding&nbsp;a&nbsp;Boolean&nbsp;to&nbsp;a&nbsp;number&nbsp;is&nbsp;nonsense&nbsp;-&nbsp;rejected&nbsp;statically.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Example</span> <a id="ill_plus_bool" class="idref" href="#ill_plus_bool"><span class="id" title="definition">ill_plus_bool</span></a> :<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_tfun_lecture.html#typecheck"><span class="id" title="definition">typecheck</span></a> (<a class="idref" href="plir_tfun_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> (<a class="idref" href="plir_tfun_lecture.html#Boolean"><span class="id" title="constructor">Boolean</span></a> <span class="id" title="constructor">true</span>) (<a class="idref" href="plir_tfun_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 1)) <span class="id" title="notation">=</span> <span class="id" title="constructor">None</span>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="tactic">reflexivity</span>. <span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;<span class="inlinecode"><span class="id" title="var">If</span></span>&nbsp;branches&nbsp;of&nbsp;different&nbsp;types&nbsp;cannot&nbsp;be&nbsp;given&nbsp;one&nbsp;type.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Example</span> <a id="ill_if_branches" class="idref" href="#ill_if_branches"><span class="id" title="definition">ill_if_branches</span></a> :<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_tfun_lecture.html#typecheck"><span class="id" title="definition">typecheck</span></a> (<a class="idref" href="plir_tfun_lecture.html#If"><span class="id" title="constructor">If</span></a> (<a class="idref" href="plir_tfun_lecture.html#Boolean"><span class="id" title="constructor">Boolean</span></a> <span class="id" title="constructor">true</span>) (<a class="idref" href="plir_tfun_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 1) (<a class="idref" href="plir_tfun_lecture.html#Boolean"><span class="id" title="constructor">Boolean</span></a> <span class="id" title="constructor">false</span>)) <span class="id" title="notation">=</span> <span class="id" title="constructor">None</span>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="tactic">reflexivity</span>. <span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;A&nbsp;condition&nbsp;that&nbsp;is&nbsp;not&nbsp;a&nbsp;Boolean&nbsp;is&nbsp;rejected.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Example</span> <a id="ill_if_cond" class="idref" href="#ill_if_cond"><span class="id" title="definition">ill_if_cond</span></a> :<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_tfun_lecture.html#typecheck"><span class="id" title="definition">typecheck</span></a> (<a class="idref" href="plir_tfun_lecture.html#If"><span class="id" title="constructor">If</span></a> (<a class="idref" href="plir_tfun_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 1) (<a class="idref" href="plir_tfun_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 2) (<a class="idref" href="plir_tfun_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 3)) <span class="id" title="notation">=</span> <span class="id" title="constructor">None</span>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="tactic">reflexivity</span>. <span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;Applying&nbsp;a&nbsp;number&nbsp;as&nbsp;if&nbsp;it&nbsp;were&nbsp;a&nbsp;function&nbsp;is&nbsp;rejected.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Example</span> <a id="ill_apply_num" class="idref" href="#ill_apply_num"><span class="id" title="definition">ill_apply_num</span></a> :<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_tfun_lecture.html#typecheck"><span class="id" title="definition">typecheck</span></a> (<a class="idref" href="plir_tfun_lecture.html#App"><span class="id" title="constructor">App</span></a> (<a class="idref" href="plir_tfun_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 1) (<a class="idref" href="plir_tfun_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 2)) <span class="id" title="notation">=</span> <span class="id" title="constructor">None</span>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="tactic">reflexivity</span>. <span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;Argument&nbsp;type&nbsp;mismatch:&nbsp;<span class="inlinecode"><span class="id" title="var">inc</span></span>&nbsp;wants&nbsp;a&nbsp;Nat,&nbsp;given&nbsp;a&nbsp;Boolean.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Example</span> <a id="ill_app_argtype" class="idref" href="#ill_app_argtype"><span class="id" title="definition">ill_app_argtype</span></a> :<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_tfun_lecture.html#typecheck"><span class="id" title="definition">typecheck</span></a> (<a class="idref" href="plir_tfun_lecture.html#App"><span class="id" title="constructor">App</span></a> <a class="idref" href="plir_tfun_lecture.html#inc"><span class="id" title="definition">inc</span></a> (<a class="idref" href="plir_tfun_lecture.html#Boolean"><span class="id" title="constructor">Boolean</span></a> <span class="id" title="constructor">true</span>)) <span class="id" title="notation">=</span> <span class="id" title="constructor">None</span>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="tactic">reflexivity</span>. <span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;An&nbsp;unbound&nbsp;identifier&nbsp;has&nbsp;no&nbsp;type.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Example</span> <a id="ill_unbound" class="idref" href="#ill_unbound"><span class="id" title="definition">ill_unbound</span></a> : <a class="idref" href="plir_tfun_lecture.html#typecheck"><span class="id" title="definition">typecheck</span></a> (<a class="idref" href="plir_tfun_lecture.html#Id"><span class="id" title="constructor">Id</span></a> "y") <span class="id" title="notation">=</span> <span class="id" title="constructor">None</span>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="tactic">reflexivity</span>. <span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<i>The point of types</i>.  Rec's <span class="inlinecode"><a class="idref" href="plir_rec_lecture.html#omega"><span class="id" title="definition">omega</span></a></span> = <span class="inlinecode"><a class="idref" href="plir_trec_lecture.html#selfApp"><span class="id" title="definition">selfApp</span></a></span> <span class="inlinecode"><a class="idref" href="plir_trec_lecture.html#selfApp"><span class="id" title="definition">selfApp</span></a></span> with
+<span class="inlinecode"><a class="idref" href="plir_trec_lecture.html#selfApp"><span class="id" title="definition">selfApp</span></a></span> <span class="inlinecode">=</span> <span class="inlinecode">\<span class="id" title="var">x</span>.</span> <span class="inlinecode"><span class="id" title="var">x</span></span> <span class="inlinecode"><span class="id" title="var">x</span></span> cannot be typed: for <span class="inlinecode"><span class="id" title="var">x</span></span> <span class="inlinecode"><span class="id" title="var">x</span></span> to make sense <span class="inlinecode"><span class="id" title="var">x</span></span> must
+be both a function <span class="inlinecode"><span class="id" title="var">D</span></span> <span class="inlinecode">→</span> <span class="inlinecode"><span class="id" title="var">R</span></span> AND its own argument <span class="inlinecode"><span class="id" title="var">D</span></span>, i.e. <span class="inlinecode"><span class="id" title="var">D</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="var">D</span></span> <span class="inlinecode">→</span> <span class="inlinecode"><span class="id" title="var">R</span></span>,
+which no finite <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#Ty"><span class="id" title="inductive">Ty</span></a></span> satisfies.  So even with a parameter annotation,
+self-application is <i>rejected</i> - the type checker rules out the very term
+that made the untyped language diverge.
+ 
+</div>
+<div class="code">
+<span class="id" title="keyword">Definition</span> <a id="selfApp" class="idref" href="#selfApp"><span class="id" title="definition">selfApp</span></a> (<a id="t:38" class="idref" href="#t:38"><span class="id" title="binder">t</span></a> : <a class="idref" href="plir_tfun_lecture.html#Ty"><span class="id" title="inductive">Ty</span></a>) : <a class="idref" href="plir_tfun_lecture.html#TFBAEC"><span class="id" title="inductive">TFBAEC</span></a> :=<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_tfun_lecture.html#Lambda"><span class="id" title="constructor">Lambda</span></a> "x" <a class="idref" href="plir_tfun_lecture.html#t:38"><span class="id" title="variable">t</span></a> (<a class="idref" href="plir_tfun_lecture.html#App"><span class="id" title="constructor">App</span></a> (<a class="idref" href="plir_tfun_lecture.html#Id"><span class="id" title="constructor">Id</span></a> "x") (<a class="idref" href="plir_tfun_lecture.html#Id"><span class="id" title="constructor">Id</span></a> "x")).<br/>
+
+<br/>
+<span class="id" title="keyword">Example</span> <a id="ill_selfApp_num" class="idref" href="#ill_selfApp_num"><span class="id" title="definition">ill_selfApp_num</span></a> : <a class="idref" href="plir_tfun_lecture.html#typecheck"><span class="id" title="definition">typecheck</span></a> (<a class="idref" href="plir_tfun_lecture.html#selfApp"><span class="id" title="definition">selfApp</span></a> <a class="idref" href="plir_tfun_lecture.html#TNum"><span class="id" title="constructor">TNum</span></a>) <span class="id" title="notation">=</span> <span class="id" title="constructor">None</span>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="tactic">reflexivity</span>. <span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Example</span> <a id="ill_selfApp_fun" class="idref" href="#ill_selfApp_fun"><span class="id" title="definition">ill_selfApp_fun</span></a> : <a class="idref" href="plir_tfun_lecture.html#typecheck"><span class="id" title="definition">typecheck</span></a> (<a class="idref" href="plir_tfun_lecture.html#selfApp"><span class="id" title="definition">selfApp</span></a> (<a class="idref" href="plir_tfun_lecture.html#TArr"><span class="id" title="constructor">TArr</span></a> <a class="idref" href="plir_tfun_lecture.html#TNum"><span class="id" title="constructor">TNum</span></a> <a class="idref" href="plir_tfun_lecture.html#TNum"><span class="id" title="constructor">TNum</span></a>)) <span class="id" title="notation">=</span> <span class="id" title="constructor">None</span>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="tactic">reflexivity</span>. <span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab247"></a><h1 class="section">SECTION 7: TYPE SOUNDNESS (well-typed programs do not get stuck)</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+<i>Type soundness</i> is the payoff: a well-typed program never gets stuck -
+evaluated with enough fuel it produces a value, and that value has the
+type <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#typeof"><span class="id" title="definition">typeof</span></a></span> predicted.  Symbolically, the guarantee we are after is
+
+<div class="paragraph"> </div>
+
+    typecheck e = Some t  -&gt;  exists v, eval e = Some v /\ v : t.
+
+<div class="paragraph"> </div>
+
+A fully general machine-checked proof needs a logical-relations
+argument (a type-indexed notion of "value <span class="inlinecode"><span class="id" title="var">v</span></span> has type <span class="inlinecode"><span class="id" title="var">t</span></span>" that also
+constrains the environments captured inside closures); we set that up
+in the exercises and leave the full development as advanced material,
+exactly as PLIH states soundness informally at this point.
+
+<div class="paragraph"> </div>
+
+What we can check right now, concretely and completely, is soundness on
+whole programs: a well-typed term and its value, side by side, with the
+value's kind matching the predicted type.  Together with Section 6's
+rejections (bad programs never reach <span class="inlinecode"><span class="id" title="tactic">eval</span></span> at all) these witness the
+property directly.
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="comment">(*&nbsp;A&nbsp;base-type&nbsp;program:&nbsp;predicted&nbsp;<span class="inlinecode"><span class="id" title="var">TNum</span></span>,&nbsp;and&nbsp;indeed&nbsp;evaluates&nbsp;to&nbsp;a&nbsp;<span class="inlinecode"><span class="id" title="var">NumV</span></span>.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Example</span> <a id="sound_arith_ty" class="idref" href="#sound_arith_ty"><span class="id" title="definition">sound_arith_ty</span></a> : <a class="idref" href="plir_tfun_lecture.html#typecheck"><span class="id" title="definition">typecheck</span></a> (<a class="idref" href="plir_tfun_lecture.html#App"><span class="id" title="constructor">App</span></a> <a class="idref" href="plir_tfun_lecture.html#inc"><span class="id" title="definition">inc</span></a> (<a class="idref" href="plir_tfun_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 41)) <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> <a class="idref" href="plir_tfun_lecture.html#TNum"><span class="id" title="constructor">TNum</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="tactic">reflexivity</span>. <span class="id" title="keyword">Qed</span>.<br/>
+<span class="id" title="keyword">Example</span> <a id="sound_arith_val" class="idref" href="#sound_arith_val"><span class="id" title="definition">sound_arith_val</span></a> : <a class="idref" href="plir_tfun_lecture.html#eval"><span class="id" title="definition">eval</span></a> (<a class="idref" href="plir_tfun_lecture.html#App"><span class="id" title="constructor">App</span></a> <a class="idref" href="plir_tfun_lecture.html#inc"><span class="id" title="definition">inc</span></a> (<a class="idref" href="plir_tfun_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 41)) <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_tfun_lecture.html#NumV"><span class="id" title="constructor">NumV</span></a> 42).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="tactic">reflexivity</span>. <span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;A&nbsp;Boolean-type&nbsp;program:&nbsp;predicted&nbsp;<span class="inlinecode"><span class="id" title="var">TBool</span></span>,&nbsp;evaluates&nbsp;to&nbsp;a&nbsp;<span class="inlinecode"><span class="id" title="var">BoolV</span></span>.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Example</span> <a id="sound_bool_ty" class="idref" href="#sound_bool_ty"><span class="id" title="definition">sound_bool_ty</span></a> :<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_tfun_lecture.html#typecheck"><span class="id" title="definition">typecheck</span></a> (<a class="idref" href="plir_tfun_lecture.html#IsZero"><span class="id" title="constructor">IsZero</span></a> (<a class="idref" href="plir_tfun_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a> (<a class="idref" href="plir_tfun_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 3) (<a class="idref" href="plir_tfun_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 3))) <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> <a class="idref" href="plir_tfun_lecture.html#TBool"><span class="id" title="constructor">TBool</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="tactic">reflexivity</span>. <span class="id" title="keyword">Qed</span>.<br/>
+<span class="id" title="keyword">Example</span> <a id="sound_bool_val" class="idref" href="#sound_bool_val"><span class="id" title="definition">sound_bool_val</span></a> :<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_tfun_lecture.html#eval"><span class="id" title="definition">eval</span></a> (<a class="idref" href="plir_tfun_lecture.html#IsZero"><span class="id" title="constructor">IsZero</span></a> (<a class="idref" href="plir_tfun_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a> (<a class="idref" href="plir_tfun_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 3) (<a class="idref" href="plir_tfun_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 3))) <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_tfun_lecture.html#BoolV"><span class="id" title="constructor">BoolV</span></a> <span class="id" title="constructor">true</span>).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="tactic">reflexivity</span>. <span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;A&nbsp;function-type&nbsp;program:&nbsp;predicted&nbsp;<span class="inlinecode"><span class="id" title="var">TNum</span></span> <span class="inlinecode">→</span> <span class="inlinecode"><span class="id" title="var">TNum</span></span>,&nbsp;evaluates&nbsp;to&nbsp;a<br/>
+&nbsp;&nbsp;&nbsp;closure&nbsp;(the&nbsp;only&nbsp;kind&nbsp;of&nbsp;value&nbsp;with&nbsp;a&nbsp;function&nbsp;type).&nbsp;*)</span><br/>
+<span class="id" title="keyword">Example</span> <a id="sound_fun_ty" class="idref" href="#sound_fun_ty"><span class="id" title="definition">sound_fun_ty</span></a> : <a class="idref" href="plir_tfun_lecture.html#typecheck"><span class="id" title="definition">typecheck</span></a> <a class="idref" href="plir_tfun_lecture.html#inc"><span class="id" title="definition">inc</span></a> <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_tfun_lecture.html#TArr"><span class="id" title="constructor">TArr</span></a> <a class="idref" href="plir_tfun_lecture.html#TNum"><span class="id" title="constructor">TNum</span></a> <a class="idref" href="plir_tfun_lecture.html#TNum"><span class="id" title="constructor">TNum</span></a>).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="tactic">reflexivity</span>. <span class="id" title="keyword">Qed</span>.<br/>
+<span class="id" title="keyword">Example</span> <a id="sound_fun_val" class="idref" href="#sound_fun_val"><span class="id" title="definition">sound_fun_val</span></a> :<br/>
+&nbsp;&nbsp;<span class="id" title="notation">∃</span> <a id="i:39" class="idref" href="#i:39"><span class="id" title="binder">i</span></a> <a id="b:40" class="idref" href="#b:40"><span class="id" title="binder">b</span></a> <a id="env:41" class="idref" href="#env:41"><span class="id" title="binder">env</span></a><span class="id" title="notation">,</span> <a class="idref" href="plir_tfun_lecture.html#eval"><span class="id" title="definition">eval</span></a> <a class="idref" href="plir_tfun_lecture.html#inc"><span class="id" title="definition">inc</span></a> <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_tfun_lecture.html#ClosureV"><span class="id" title="constructor">ClosureV</span></a> <a class="idref" href="plir_tfun_lecture.html#i:39"><span class="id" title="variable">i</span></a> <a class="idref" href="plir_tfun_lecture.html#b:40"><span class="id" title="variable">b</span></a> <a class="idref" href="plir_tfun_lecture.html#env:41"><span class="id" title="variable">env</span></a>).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="tactic">eexists</span>. <span class="id" title="tactic">eexists</span>. <span class="id" title="tactic">eexists</span>. <span class="id" title="tactic">reflexivity</span>. <span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<i>Canonical forms</i>, provably: if a closed value has a base type, we know
+exactly which constructor it is.  This is the value-level half of
+soundness and is fully provable now.  We phrase "value <span class="inlinecode"><span class="id" title="var">v</span></span> has base
+type" directly by <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span>, since a value's number/Boolean nature is
+observable.  (The function-type case is the one needing the logical
+relation, hence its omission here.)
+ 
+</div>
+<div class="code">
+<span class="id" title="keyword">Definition</span> <a id="isNumV" class="idref" href="#isNumV"><span class="id" title="definition">isNumV</span></a> (<a id="v:42" class="idref" href="#v:42"><span class="id" title="binder">v</span></a> : <a class="idref" href="plir_tfun_lecture.html#TVal"><span class="id" title="inductive">TVal</span></a>) : <span class="id" title="inductive">bool</span> :=<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">match</span> <a class="idref" href="plir_tfun_lecture.html#v:42"><span class="id" title="variable">v</span></a> <span class="id" title="keyword">with</span> <a class="idref" href="plir_tfun_lecture.html#NumV"><span class="id" title="constructor">NumV</span></a> <span class="id" title="var">_</span> ⇒ <span class="id" title="constructor">true</span> | <span class="id" title="var">_</span> ⇒ <span class="id" title="constructor">false</span> <span class="id" title="keyword">end</span>.<br/>
+<span class="id" title="keyword">Definition</span> <a id="isBoolV" class="idref" href="#isBoolV"><span class="id" title="definition">isBoolV</span></a> (<a id="v:44" class="idref" href="#v:44"><span class="id" title="binder">v</span></a> : <a class="idref" href="plir_tfun_lecture.html#TVal"><span class="id" title="inductive">TVal</span></a>) : <span class="id" title="inductive">bool</span> :=<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">match</span> <a class="idref" href="plir_tfun_lecture.html#v:44"><span class="id" title="variable">v</span></a> <span class="id" title="keyword">with</span> <a class="idref" href="plir_tfun_lecture.html#BoolV"><span class="id" title="constructor">BoolV</span></a> <span class="id" title="var">_</span> ⇒ <span class="id" title="constructor">true</span> | <span class="id" title="var">_</span> ⇒ <span class="id" title="constructor">false</span> <span class="id" title="keyword">end</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;<span class="inlinecode"><span class="id" title="var">IsZero</span></span> <span class="inlinecode"><span class="id" title="var">e</span></span>&nbsp;always&nbsp;produces&nbsp;a&nbsp;Boolean&nbsp;value&nbsp;whenever&nbsp;it&nbsp;produces&nbsp;one&nbsp;-<br/>
+&nbsp;&nbsp;&nbsp;a&nbsp;small,&nbsp;general,&nbsp;machine-checked&nbsp;slice&nbsp;of&nbsp;preservation&nbsp;for&nbsp;<span class="inlinecode"><span class="id" title="var">TBool</span></span>.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Lemma</span> <a id="iszero_yields_bool" class="idref" href="#iszero_yields_bool"><span class="id" title="lemma">iszero_yields_bool</span></a> : <span class="id" title="keyword">∀</span> <a id="f:46" class="idref" href="#f:46"><span class="id" title="binder">f</span></a> <a id="env:47" class="idref" href="#env:47"><span class="id" title="binder">env</span></a> <a id="e:48" class="idref" href="#e:48"><span class="id" title="binder">e</span></a> <a id="v:49" class="idref" href="#v:49"><span class="id" title="binder">v</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_tfun_lecture.html#evalM"><span class="id" title="definition">evalM</span></a> <a class="idref" href="plir_tfun_lecture.html#f:46"><span class="id" title="variable">f</span></a> <a class="idref" href="plir_tfun_lecture.html#env:47"><span class="id" title="variable">env</span></a> (<a class="idref" href="plir_tfun_lecture.html#IsZero"><span class="id" title="constructor">IsZero</span></a> <a class="idref" href="plir_tfun_lecture.html#e:48"><span class="id" title="variable">e</span></a>) <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> <a class="idref" href="plir_tfun_lecture.html#v:49"><span class="id" title="variable">v</span></a> <span class="id" title="notation">→</span> <a class="idref" href="plir_tfun_lecture.html#isBoolV"><span class="id" title="definition">isBoolV</span></a> <a class="idref" href="plir_tfun_lecture.html#v:49"><span class="id" title="variable">v</span></a> <span class="id" title="notation">=</span> <span class="id" title="constructor">true</span>.<br/>
+<span class="id" title="keyword">Proof</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intros</span> [| <span class="id" title="var">k</span>] <span class="id" title="var">env</span> <span class="id" title="var">e</span> <span class="id" title="var">v</span> <span class="id" title="var">H</span>; <span class="id" title="tactic">simpl</span> <span class="id" title="tactic">in</span> <span class="id" title="var">H</span>; [<span class="id" title="tactic">discriminate</span> |].<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">destruct</span> (<a class="idref" href="plir_tfun_lecture.html#evalM"><span class="id" title="definition">evalM</span></a> <span class="id" title="var">k</span> <span class="id" title="var">env</span> <span class="id" title="var">e</span>) <span class="id" title="keyword">as</span> [[<span class="id" title="var">n</span> | <span class="id" title="var">b</span> | <span class="id" title="var">i</span> <span class="id" title="var">bd</span> <span class="id" title="var">ce</span>] |]; <span class="id" title="tactic">try</span> <span class="id" title="tactic">discriminate</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">injection</span> <span class="id" title="var">H</span> <span class="id" title="keyword">as</span> <span class="id" title="var">H</span>; <span class="id" title="tactic">subst</span> <span class="id" title="var">v</span>. <span class="id" title="tactic">reflexivity</span>.<br/>
+<span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;Likewise&nbsp;every&nbsp;arithmetic&nbsp;operator&nbsp;yields&nbsp;a&nbsp;number&nbsp;value.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Lemma</span> <a id="plus_yields_num" class="idref" href="#plus_yields_num"><span class="id" title="lemma">plus_yields_num</span></a> : <span class="id" title="keyword">∀</span> <a id="f:50" class="idref" href="#f:50"><span class="id" title="binder">f</span></a> <a id="env:51" class="idref" href="#env:51"><span class="id" title="binder">env</span></a> <a id="a:52" class="idref" href="#a:52"><span class="id" title="binder">a</span></a> <a id="b:53" class="idref" href="#b:53"><span class="id" title="binder">b</span></a> <a id="v:54" class="idref" href="#v:54"><span class="id" title="binder">v</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_tfun_lecture.html#evalM"><span class="id" title="definition">evalM</span></a> <a class="idref" href="plir_tfun_lecture.html#f:50"><span class="id" title="variable">f</span></a> <a class="idref" href="plir_tfun_lecture.html#env:51"><span class="id" title="variable">env</span></a> (<a class="idref" href="plir_tfun_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> <a class="idref" href="plir_tfun_lecture.html#a:52"><span class="id" title="variable">a</span></a> <a class="idref" href="plir_tfun_lecture.html#b:53"><span class="id" title="variable">b</span></a>) <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> <a class="idref" href="plir_tfun_lecture.html#v:54"><span class="id" title="variable">v</span></a> <span class="id" title="notation">→</span> <a class="idref" href="plir_tfun_lecture.html#isNumV"><span class="id" title="definition">isNumV</span></a> <a class="idref" href="plir_tfun_lecture.html#v:54"><span class="id" title="variable">v</span></a> <span class="id" title="notation">=</span> <span class="id" title="constructor">true</span>.<br/>
+<span class="id" title="keyword">Proof</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intros</span> [| <span class="id" title="var">k</span>] <span class="id" title="var">env</span> <span class="id" title="var">a</span> <span class="id" title="var">b</span> <span class="id" title="var">v</span> <span class="id" title="var">H</span>; <span class="id" title="tactic">simpl</span> <span class="id" title="tactic">in</span> <span class="id" title="var">H</span>; [<span class="id" title="tactic">discriminate</span> |].<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">destruct</span> (<a class="idref" href="plir_tfun_lecture.html#evalM"><span class="id" title="definition">evalM</span></a> <span class="id" title="var">k</span> <span class="id" title="var">env</span> <span class="id" title="var">a</span>) <span class="id" title="keyword">as</span> [[<span class="id" title="var">n</span> | <span class="id" title="var">bb</span> | <span class="id" title="var">i</span> <span class="id" title="var">bd</span> <span class="id" title="var">ce</span>] |]; <span class="id" title="tactic">try</span> <span class="id" title="tactic">discriminate</span>;<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">destruct</span> (<a class="idref" href="plir_tfun_lecture.html#evalM"><span class="id" title="definition">evalM</span></a> <span class="id" title="var">k</span> <span class="id" title="var">env</span> <span class="id" title="var">b</span>) <span class="id" title="keyword">as</span> [[<span class="id" title="var">m</span> | <span class="id" title="var">bb</span> | <span class="id" title="var">i</span> <span class="id" title="var">bd</span> <span class="id" title="var">ce</span>] |]; <span class="id" title="tactic">try</span> <span class="id" title="tactic">discriminate</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">injection</span> <span class="id" title="var">H</span> <span class="id" title="keyword">as</span> <span class="id" title="var">H</span>; <span class="id" title="tactic">subst</span> <span class="id" title="var">v</span>. <span class="id" title="tactic">reflexivity</span>.<br/>
+<span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<span class="inlinecode"><span class="id" title="tactic">intros</span></span> <span class="inlinecode">[|</span> <span class="inlinecode"><span class="id" title="var">k</span>]</span> (used in both lemmas above) destructs a hypothesis at
+introduction time, combining <span class="inlinecode"><span class="id" title="tactic">intros</span></span> with <span class="inlinecode"><span class="id" title="tactic">destruct</span></span>.  Writing
+<span class="inlinecode"><span class="id" title="tactic">intros</span></span> <span class="inlinecode">[|</span> <span class="inlinecode"><span class="id" title="var">k</span>]</span> <span class="inlinecode"><span class="id" title="var">env</span></span> <span class="inlinecode"><span class="id" title="var">e</span></span> <span class="inlinecode"><span class="id" title="var">v</span></span> <span class="inlinecode"><span class="id" title="var">H</span></span> instead of <span class="inlinecode"><span class="id" title="tactic">intros</span></span> <span class="inlinecode"><span class="id" title="var">f</span></span> <span class="inlinecode"><span class="id" title="var">env</span></span> <span class="inlinecode"><span class="id" title="var">e</span></span> <span class="inlinecode"><span class="id" title="var">v</span></span> <span class="inlinecode"><span class="id" title="var">H</span>;</span> <span class="inlinecode"><span class="id" title="tactic">destruct</span></span> <span class="inlinecode"><span class="id" title="var">f</span></span> <span class="inlinecode"><span class="id" title="keyword">as</span></span>
+<span class="inlinecode">[|</span> <span class="inlinecode"><span class="id" title="var">k</span>]</span> saves a step and keeps the goal tidy.  The pattern <span class="inlinecode">|</span> <span class="inlinecode"><span class="id" title="var">k</span></span> matches
+a <span class="inlinecode"><span class="id" title="inductive">nat</span></span>: the left branch is zero, the right branch binds the predecessor
+as <span class="inlinecode"><span class="id" title="var">k</span></span>.  After the intro the subgoal for zero is closed by <span class="inlinecode"><span class="id" title="tactic">discriminate</span></span>
+(evaluation under zero fuel is <span class="inlinecode"><span class="id" title="constructor">None</span></span>, not <span class="inlinecode"><span class="id" title="constructor">Some</span></span> <span class="inlinecode"><span class="id" title="var">v</span></span>) and the non-zero
+case proceeds.
+ 
+<div class="paragraph"> </div>
+
+<a id="lab248"></a><h1 class="section">SECTION 8: CONCRETE SYNTAX - TERMS AND TYPES</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+Typing adds one thing to the surface syntax: a type <i>ascription</i> on the
+lambda parameter, classically written <span class="inlinecode"><span class="id" title="var">v</span></span> <span class="inlinecode">:</span> <span class="inlinecode"><span class="id" title="var">T</span></span>.  This is the only place
+a type appears in a term - <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Lambda"><span class="id" title="constructor">Lambda</span></a></span> is the only constructor carrying a
+<span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#Ty"><span class="id" title="inductive">Ty</span></a></span> - so <span class="inlinecode"><span class="id" title="var">v</span></span> <span class="inlinecode">:</span> <span class="inlinecode"><span class="id" title="var">T</span></span> is needed exactly there.
+
+<div class="paragraph"> </div>
+
+To support it we build two notations: a small grammar for <i>types</i>, and
+the FBAEC term grammar from Rec with <span class="inlinecode"><span class="id" title="var">lambda</span></span> <span class="inlinecode"><span class="id" title="var">ID</span></span> <span class="inlinecode"><span class="id" title="tactic">in</span></span> <span class="inlinecode"><span class="id" title="var">body</span></span> replaced by
+<span class="inlinecode"><span class="id" title="var">lambda</span></span> <span class="inlinecode"><span class="id" title="var">ID</span></span> <span class="inlinecode">:</span> <span class="inlinecode"><span class="id" title="var">T</span></span> <span class="inlinecode"><span class="id" title="tactic">in</span></span> <span class="inlinecode"><span class="id" title="var">body</span></span>.
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Coercion</span> <a class="idref" href="plir_tfun_lecture.html#Num"><span class="id" title="constructor">Num</span></a> <a class="idref" href="plir_tfun_lecture.html#Num"><span class="id" title="constructor">:</span></a> <a class="idref" href="plir_tfun_lecture.html#Num"><span class="id" title="constructor">nat</span></a> <a class="idref" href="plir_tfun_lecture.html#Num"><span class="id" title="constructor">&gt;-&gt;</span></a> <a class="idref" href="plir_tfun_lecture.html#Num"><span class="id" title="constructor">TFBAEC</span></a>.<br/>
+<span class="id" title="keyword">Coercion</span> <a class="idref" href="plir_tfun_lecture.html#Id"><span class="id" title="constructor">Id</span></a>  <a class="idref" href="plir_tfun_lecture.html#Id"><span class="id" title="constructor">:</span></a> <a class="idref" href="plir_tfun_lecture.html#Id"><span class="id" title="constructor">string</span></a> <a class="idref" href="plir_tfun_lecture.html#Id"><span class="id" title="constructor">&gt;-&gt;</span></a> <a class="idref" href="plir_tfun_lecture.html#Id"><span class="id" title="constructor">TFBAEC</span></a>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<i>The type grammar</i>.  Types are written between <span class="inlinecode">&lt;[</span> <span class="inlinecode">...</span> <span class="inlinecode">]&gt;</span>: <span class="inlinecode"><span class="id" title="library">Nat</span></span> and
+<span class="inlinecode"><span class="id" title="library">Bool</span></span> are the base types, and <span class="inlinecode">→</span> is the function arrow,
+<i>right</i>-associative (so <span class="inlinecode"><span class="id" title="library">Nat</span></span> <span class="inlinecode">→</span> <span class="inlinecode"><span class="id" title="library">Nat</span></span> <span class="inlinecode">→</span> <span class="inlinecode"><span class="id" title="library">Nat</span></span> is <span class="inlinecode"><span class="id" title="library">Nat</span></span> <span class="inlinecode">→</span> <span class="inlinecode">(<span class="id" title="library">Nat</span></span> <span class="inlinecode">→</span> <span class="inlinecode"><span class="id" title="library">Nat</span>)</span>, a
+function returning a function), matching the usual convention.
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="var">Declare</span> <span class="id" title="var">Custom</span> <span class="id" title="var">Entry</span> <span class="id" title="var">ty</span>.<br/>
+<span class="id" title="keyword">Declare Scope</span> <span class="id" title="var">tfun_scope</span>.<br/>
+<span class="id" title="keyword">Delimit</span> <span class="id" title="keyword">Scope</span> <span class="id" title="var">tfun_scope</span> <span class="id" title="keyword">with</span> <span class="id" title="var">tfun</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Notation</span> <a id="32c8758c4800df5ebd30402b10d64e37" class="idref" href="#32c8758c4800df5ebd30402b10d64e37"><span class="id" title="notation">&quot;</span></a>&lt;[ t ]&gt;" := <span class="id" title="var">t</span> (<span class="id" title="var">t</span> <span class="id" title="var">custom</span> <span class="id" title="var">ty</span> <span class="id" title="tactic">at</span> <span class="id" title="keyword">level</span> 50) : <span class="id" title="var">tfun_scope</span>.<br/>
+<span class="id" title="keyword">Notation</span> <a id="728f36cb8528a090ff62290a15657f52" class="idref" href="#728f36cb8528a090ff62290a15657f52"><span class="id" title="notation">&quot;</span></a>( t )" := <span class="id" title="var">t</span> (<span class="id" title="tactic">in</span> <span class="id" title="var">custom</span> <span class="id" title="var">ty</span>, <span class="id" title="var">t</span> <span class="id" title="tactic">at</span> <span class="id" title="keyword">level</span> 50) : <span class="id" title="var">tfun_scope</span>.<br/>
+<span class="id" title="keyword">Notation</span> <a id=":ty:tfun_scope:'Nat'" class="idref" href="#:ty:tfun_scope:'Nat'"><span class="id" title="notation">&quot;</span></a>'Nat'"  := <a class="idref" href="plir_tfun_lecture.html#TNum"><span class="id" title="constructor">TNum</span></a>  (<span class="id" title="tactic">in</span> <span class="id" title="var">custom</span> <span class="id" title="var">ty</span> <span class="id" title="tactic">at</span> <span class="id" title="keyword">level</span> 0) : <span class="id" title="var">tfun_scope</span>.<br/>
+<span class="id" title="keyword">Notation</span> <a id=":ty:tfun_scope:'Bool'" class="idref" href="#:ty:tfun_scope:'Bool'"><span class="id" title="notation">&quot;</span></a>'Bool'" := <a class="idref" href="plir_tfun_lecture.html#TBool"><span class="id" title="constructor">TBool</span></a> (<span class="id" title="tactic">in</span> <span class="id" title="var">custom</span> <span class="id" title="var">ty</span> <span class="id" title="tactic">at</span> <span class="id" title="keyword">level</span> 0) : <span class="id" title="var">tfun_scope</span>.<br/>
+<span class="id" title="keyword">Notation</span> <a id=":ty:tfun_scope:x_'-&gt;'_x" class="idref" href="#:ty:tfun_scope:x_'-&gt;'_x"><span class="id" title="notation">&quot;</span></a>d -&gt; r" := (<a class="idref" href="plir_tfun_lecture.html#TArr"><span class="id" title="constructor">TArr</span></a> <span class="id" title="var">d</span> <span class="id" title="var">r</span>) (<span class="id" title="tactic">in</span> <span class="id" title="var">custom</span> <span class="id" title="var">ty</span> <span class="id" title="tactic">at</span> <span class="id" title="keyword">level</span> 50, <span class="id" title="tactic">right</span> <span class="id" title="keyword">associativity</span>) : <span class="id" title="var">tfun_scope</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<i>The term grammar</i>.  Exactly Rec's FBAEC grammar - numerals/identifiers
+via coercion, <span class="inlinecode">×</span>, <span class="inlinecode">+</span>, <span class="inlinecode">-</span>, <span class="inlinecode"><span class="id" title="var">iszero</span></span>, <span class="inlinecode"><span class="id" title="constructor">true</span></span>/<span class="inlinecode"><span class="id" title="constructor">false</span></span>, <span class="inlinecode"><span class="id" title="keyword">if</span></span>, <span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#bind"><span class="id" title="definition">bind</span></a></span>, and
+<i>juxtaposition</i> application - with the one change that a function value
+now carries its parameter type: <span class="inlinecode"><span class="id" title="var">lambda</span></span> <span class="inlinecode"><span class="id" title="var">ID</span></span> <span class="inlinecode">:</span> <span class="inlinecode"><span class="id" title="var">T</span></span> <span class="inlinecode"><span class="id" title="tactic">in</span></span> <span class="inlinecode"><span class="id" title="var">body</span></span>.
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="var">Declare</span> <span class="id" title="var">Custom</span> <span class="id" title="var">Entry</span> <span class="id" title="var">tfbaec</span>.<br/>
+<span class="id" title="keyword">Notation</span> <a id="e039e325d1774f27378499ec2f8b9392" class="idref" href="#e039e325d1774f27378499ec2f8b9392"><span class="id" title="notation">&quot;</span></a>&lt;{ e }&gt;" := <span class="id" title="var">e</span> (<span class="id" title="var">e</span> <span class="id" title="var">custom</span> <span class="id" title="var">tfbaec</span> <span class="id" title="tactic">at</span> <span class="id" title="keyword">level</span> 99) : <span class="id" title="var">tfun_scope</span>.<br/>
+<span class="id" title="keyword">Notation</span> <a id="139091480a60b8602858f41d04e49073" class="idref" href="#139091480a60b8602858f41d04e49073"><span class="id" title="notation">&quot;</span></a>( x )" := <span class="id" title="var">x</span> (<span class="id" title="tactic">in</span> <span class="id" title="var">custom</span> <span class="id" title="var">tfbaec</span>, <span class="id" title="var">x</span> <span class="id" title="tactic">at</span> <span class="id" title="keyword">level</span> 99) : <span class="id" title="var">tfun_scope</span>.<br/>
+<span class="id" title="keyword">Notation</span> <a id=":tfbaec:tfun_scope:x" class="idref" href="#:tfbaec:tfun_scope:x"><span class="id" title="notation">&quot;</span></a>x" := <span class="id" title="var">x</span> (<span class="id" title="tactic">in</span> <span class="id" title="var">custom</span> <span class="id" title="var">tfbaec</span> <span class="id" title="tactic">at</span> <span class="id" title="keyword">level</span> 0, <span class="id" title="var">x</span> <span class="id" title="keyword">constr</span> <span class="id" title="tactic">at</span> <span class="id" title="keyword">level</span> 0) : <span class="id" title="var">tfun_scope</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Notation</span> <a id=":tfbaec:tfun_scope:x_x" class="idref" href="#:tfbaec:tfun_scope:x_x"><span class="id" title="notation">&quot;</span></a>f x" := (<a class="idref" href="plir_tfun_lecture.html#App"><span class="id" title="constructor">App</span></a> <span class="id" title="var">f</span> <span class="id" title="var">x</span>) (<span class="id" title="tactic">in</span> <span class="id" title="var">custom</span> <span class="id" title="var">tfbaec</span> <span class="id" title="tactic">at</span> <span class="id" title="keyword">level</span> 1, <span class="id" title="tactic">left</span> <span class="id" title="keyword">associativity</span>) : <span class="id" title="var">tfun_scope</span>.<br/>
+<span class="id" title="keyword">Notation</span> <a id=":tfbaec:tfun_scope:'iszero'_x" class="idref" href="#:tfbaec:tfun_scope:'iszero'_x"><span class="id" title="notation">&quot;</span></a>'iszero' x" := (<a class="idref" href="plir_tfun_lecture.html#IsZero"><span class="id" title="constructor">IsZero</span></a> <span class="id" title="var">x</span>) (<span class="id" title="tactic">in</span> <span class="id" title="var">custom</span> <span class="id" title="var">tfbaec</span> <span class="id" title="tactic">at</span> <span class="id" title="keyword">level</span> 75, <span class="id" title="tactic">right</span> <span class="id" title="keyword">associativity</span>) : <span class="id" title="var">tfun_scope</span>.<br/>
+<span class="id" title="keyword">Notation</span> <a id="8a3ca5dad8c13200be13593f2deadef4" class="idref" href="#8a3ca5dad8c13200be13593f2deadef4"><span class="id" title="notation">&quot;</span></a>x * y" := (<a class="idref" href="plir_tfun_lecture.html#Mult"><span class="id" title="constructor">Mult</span></a> <span class="id" title="var">x</span> <span class="id" title="var">y</span>)  (<span class="id" title="tactic">in</span> <span class="id" title="var">custom</span> <span class="id" title="var">tfbaec</span> <span class="id" title="tactic">at</span> <span class="id" title="keyword">level</span> 40, <span class="id" title="tactic">left</span> <span class="id" title="keyword">associativity</span>) : <span class="id" title="var">tfun_scope</span>.<br/>
+<span class="id" title="keyword">Notation</span> <a id="374c4a6e67e59e232f6d64338fce1b71" class="idref" href="#374c4a6e67e59e232f6d64338fce1b71"><span class="id" title="notation">&quot;</span></a>x + y" := (<a class="idref" href="plir_tfun_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> <span class="id" title="var">x</span> <span class="id" title="var">y</span>)  (<span class="id" title="tactic">in</span> <span class="id" title="var">custom</span> <span class="id" title="var">tfbaec</span> <span class="id" title="tactic">at</span> <span class="id" title="keyword">level</span> 50, <span class="id" title="tactic">left</span> <span class="id" title="keyword">associativity</span>) : <span class="id" title="var">tfun_scope</span>.<br/>
+<span class="id" title="keyword">Notation</span> <a id=":tfbaec:tfun_scope:x_'-'_x" class="idref" href="#:tfbaec:tfun_scope:x_'-'_x"><span class="id" title="notation">&quot;</span></a>x - y" := (<a class="idref" href="plir_tfun_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a> <span class="id" title="var">x</span> <span class="id" title="var">y</span>) (<span class="id" title="tactic">in</span> <span class="id" title="var">custom</span> <span class="id" title="var">tfbaec</span> <span class="id" title="tactic">at</span> <span class="id" title="keyword">level</span> 50, <span class="id" title="tactic">left</span> <span class="id" title="keyword">associativity</span>) : <span class="id" title="var">tfun_scope</span>.<br/>
+<span class="id" title="keyword">Notation</span> <a id=":tfbaec:tfun_scope:'true'" class="idref" href="#:tfbaec:tfun_scope:'true'"><span class="id" title="notation">&quot;</span></a>'true'"  := (<a class="idref" href="plir_tfun_lecture.html#Boolean"><span class="id" title="constructor">Boolean</span></a> <span class="id" title="constructor">true</span>)  (<span class="id" title="tactic">in</span> <span class="id" title="var">custom</span> <span class="id" title="var">tfbaec</span> <span class="id" title="tactic">at</span> <span class="id" title="keyword">level</span> 0) : <span class="id" title="var">tfun_scope</span>.<br/>
+<span class="id" title="keyword">Notation</span> <a id=":tfbaec:tfun_scope:'false'" class="idref" href="#:tfbaec:tfun_scope:'false'"><span class="id" title="notation">&quot;</span></a>'false'" := (<a class="idref" href="plir_tfun_lecture.html#Boolean"><span class="id" title="constructor">Boolean</span></a> <span class="id" title="constructor">false</span>) (<span class="id" title="tactic">in</span> <span class="id" title="var">custom</span> <span class="id" title="var">tfbaec</span> <span class="id" title="tactic">at</span> <span class="id" title="keyword">level</span> 0) : <span class="id" title="var">tfun_scope</span>.<br/>
+<span class="id" title="keyword">Notation</span> <a id=":tfbaec:tfun_scope:'if'_x_'then'_x_'else'_x" class="idref" href="#:tfbaec:tfun_scope:'if'_x_'then'_x_'else'_x"><span class="id" title="notation">&quot;</span></a>'if' c 'then' t 'else' f" := (<a class="idref" href="plir_tfun_lecture.html#If"><span class="id" title="constructor">If</span></a> <span class="id" title="var">c</span> <span class="id" title="var">t</span> <span class="id" title="var">f</span>)<br/>
+&nbsp;&nbsp;(<span class="id" title="tactic">in</span> <span class="id" title="var">custom</span> <span class="id" title="var">tfbaec</span> <span class="id" title="tactic">at</span> <span class="id" title="keyword">level</span> 89, <span class="id" title="var">c</span> <span class="id" title="var">custom</span> <span class="id" title="var">tfbaec</span> <span class="id" title="tactic">at</span> <span class="id" title="keyword">level</span> 99,<br/>
+&nbsp;&nbsp;&nbsp;<span class="id" title="var">t</span> <span class="id" title="var">custom</span> <span class="id" title="var">tfbaec</span> <span class="id" title="tactic">at</span> <span class="id" title="keyword">level</span> 99, <span class="id" title="var">f</span> <span class="id" title="var">custom</span> <span class="id" title="var">tfbaec</span> <span class="id" title="tactic">at</span> <span class="id" title="keyword">level</span> 99) : <span class="id" title="var">tfun_scope</span>.<br/>
+<span class="id" title="keyword">Notation</span> <a id="7a9de04894b7839525a40397b60393c1" class="idref" href="#7a9de04894b7839525a40397b60393c1"><span class="id" title="notation">&quot;</span></a>'bind' v '=' e1 'in' e2" := (<a class="idref" href="plir_tfun_lecture.html#Bind"><span class="id" title="constructor">Bind</span></a> <span class="id" title="var">v</span> <span class="id" title="var">e1</span> <span class="id" title="var">e2</span>)<br/>
+&nbsp;&nbsp;(<span class="id" title="tactic">in</span> <span class="id" title="var">custom</span> <span class="id" title="var">tfbaec</span> <span class="id" title="tactic">at</span> <span class="id" title="keyword">level</span> 89, <span class="id" title="var">v</span> <span class="id" title="keyword">constr</span> <span class="id" title="tactic">at</span> <span class="id" title="keyword">level</span> 0,<br/>
+&nbsp;&nbsp;&nbsp;<span class="id" title="var">e1</span> <span class="id" title="var">custom</span> <span class="id" title="var">tfbaec</span> <span class="id" title="tactic">at</span> <span class="id" title="keyword">level</span> 99, <span class="id" title="var">e2</span> <span class="id" title="var">custom</span> <span class="id" title="var">tfbaec</span> <span class="id" title="tactic">at</span> <span class="id" title="keyword">level</span> 99) : <span class="id" title="var">tfun_scope</span>.<br/>
+<span class="id" title="keyword">Notation</span> <a id=":tfbaec:tfun_scope:'lambda'_x_':'_x_'in'_x" class="idref" href="#:tfbaec:tfun_scope:'lambda'_x_':'_x_'in'_x"><span class="id" title="notation">&quot;</span></a>'lambda' v ':' T 'in' e" := (<a class="idref" href="plir_tfun_lecture.html#Lambda"><span class="id" title="constructor">Lambda</span></a> <span class="id" title="var">v</span> <span class="id" title="var">T</span> <span class="id" title="var">e</span>)<br/>
+&nbsp;&nbsp;(<span class="id" title="tactic">in</span> <span class="id" title="var">custom</span> <span class="id" title="var">tfbaec</span> <span class="id" title="tactic">at</span> <span class="id" title="keyword">level</span> 90, <span class="id" title="var">v</span> <span class="id" title="keyword">constr</span> <span class="id" title="tactic">at</span> <span class="id" title="keyword">level</span> 0,<br/>
+&nbsp;&nbsp;&nbsp;<span class="id" title="var">T</span> <span class="id" title="var">custom</span> <span class="id" title="var">ty</span> <span class="id" title="tactic">at</span> <span class="id" title="keyword">level</span> 50, <span class="id" title="var">e</span> <span class="id" title="var">custom</span> <span class="id" title="var">tfbaec</span> <span class="id" title="tactic">at</span> <span class="id" title="keyword">level</span> 99) : <span class="id" title="var">tfun_scope</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Open</span> <span class="id" title="keyword">Scope</span> <span class="id" title="var">tfun_scope</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+Types parse as expected, including right-associative arrows.
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Example</span> <a id="parse_ty_base" class="idref" href="#parse_ty_base"><span class="id" title="definition">parse_ty_base</span></a> : <a class="idref" href="plir_tfun_lecture.html#32c8758c4800df5ebd30402b10d64e37"><span class="id" title="notation">&lt;[</span></a> <a class="idref" href="plir_tfun_lecture.html#:ty:tfun_scope:'Nat'"><span class="id" title="notation">Nat</span></a> <a class="idref" href="plir_tfun_lecture.html#32c8758c4800df5ebd30402b10d64e37"><span class="id" title="notation">]&gt;</span></a> <span class="id" title="notation">=</span> <a class="idref" href="plir_tfun_lecture.html#TNum"><span class="id" title="constructor">TNum</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="tactic">reflexivity</span>. <span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Example</span> <a id="parse_ty_arrow" class="idref" href="#parse_ty_arrow"><span class="id" title="definition">parse_ty_arrow</span></a> : <a class="idref" href="plir_tfun_lecture.html#32c8758c4800df5ebd30402b10d64e37"><span class="id" title="notation">&lt;[</span></a> <a class="idref" href="plir_tfun_lecture.html#:ty:tfun_scope:'Nat'"><span class="id" title="notation">Nat</span></a> <a class="idref" href="plir_tfun_lecture.html#:ty:tfun_scope:x_'-&gt;'_x"><span class="id" title="notation">→</span></a> <a class="idref" href="plir_tfun_lecture.html#:ty:tfun_scope:'Nat'"><span class="id" title="notation">Nat</span></a> <a class="idref" href="plir_tfun_lecture.html#32c8758c4800df5ebd30402b10d64e37"><span class="id" title="notation">]&gt;</span></a> <span class="id" title="notation">=</span> <a class="idref" href="plir_tfun_lecture.html#TArr"><span class="id" title="constructor">TArr</span></a> <a class="idref" href="plir_tfun_lecture.html#TNum"><span class="id" title="constructor">TNum</span></a> <a class="idref" href="plir_tfun_lecture.html#TNum"><span class="id" title="constructor">TNum</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="tactic">reflexivity</span>. <span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Example</span> <a id="parse_ty_right_assoc" class="idref" href="#parse_ty_right_assoc"><span class="id" title="definition">parse_ty_right_assoc</span></a> : <a class="idref" href="plir_tfun_lecture.html#32c8758c4800df5ebd30402b10d64e37"><span class="id" title="notation">&lt;[</span></a> <a class="idref" href="plir_tfun_lecture.html#:ty:tfun_scope:'Nat'"><span class="id" title="notation">Nat</span></a> <a class="idref" href="plir_tfun_lecture.html#:ty:tfun_scope:x_'-&gt;'_x"><span class="id" title="notation">→</span></a> <a class="idref" href="plir_tfun_lecture.html#:ty:tfun_scope:'Nat'"><span class="id" title="notation">Nat</span></a> <a class="idref" href="plir_tfun_lecture.html#:ty:tfun_scope:x_'-&gt;'_x"><span class="id" title="notation">→</span></a> <a class="idref" href="plir_tfun_lecture.html#:ty:tfun_scope:'Nat'"><span class="id" title="notation">Nat</span></a> <a class="idref" href="plir_tfun_lecture.html#32c8758c4800df5ebd30402b10d64e37"><span class="id" title="notation">]&gt;</span></a> <span class="id" title="notation">=</span> <a class="idref" href="plir_tfun_lecture.html#TArr"><span class="id" title="constructor">TArr</span></a> <a class="idref" href="plir_tfun_lecture.html#TNum"><span class="id" title="constructor">TNum</span></a> (<a class="idref" href="plir_tfun_lecture.html#TArr"><span class="id" title="constructor">TArr</span></a> <a class="idref" href="plir_tfun_lecture.html#TNum"><span class="id" title="constructor">TNum</span></a> <a class="idref" href="plir_tfun_lecture.html#TNum"><span class="id" title="constructor">TNum</span></a>).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="tactic">reflexivity</span>. <span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Example</span> <a id="parse_ty_higher" class="idref" href="#parse_ty_higher"><span class="id" title="definition">parse_ty_higher</span></a> : <a class="idref" href="plir_tfun_lecture.html#32c8758c4800df5ebd30402b10d64e37"><span class="id" title="notation">&lt;[</span></a> <a class="idref" href="plir_tfun_lecture.html#728f36cb8528a090ff62290a15657f52"><span class="id" title="notation">(</span></a><a class="idref" href="plir_tfun_lecture.html#:ty:tfun_scope:'Nat'"><span class="id" title="notation">Nat</span></a> <a class="idref" href="plir_tfun_lecture.html#:ty:tfun_scope:x_'-&gt;'_x"><span class="id" title="notation">→</span></a> <a class="idref" href="plir_tfun_lecture.html#:ty:tfun_scope:'Nat'"><span class="id" title="notation">Nat</span></a><a class="idref" href="plir_tfun_lecture.html#728f36cb8528a090ff62290a15657f52"><span class="id" title="notation">)</span></a> <a class="idref" href="plir_tfun_lecture.html#:ty:tfun_scope:x_'-&gt;'_x"><span class="id" title="notation">→</span></a> <a class="idref" href="plir_tfun_lecture.html#:ty:tfun_scope:'Bool'"><span class="id" title="notation">Bool</span></a> <a class="idref" href="plir_tfun_lecture.html#32c8758c4800df5ebd30402b10d64e37"><span class="id" title="notation">]&gt;</span></a> <span class="id" title="notation">=</span> <a class="idref" href="plir_tfun_lecture.html#TArr"><span class="id" title="constructor">TArr</span></a> (<a class="idref" href="plir_tfun_lecture.html#TArr"><span class="id" title="constructor">TArr</span></a> <a class="idref" href="plir_tfun_lecture.html#TNum"><span class="id" title="constructor">TNum</span></a> <a class="idref" href="plir_tfun_lecture.html#TNum"><span class="id" title="constructor">TNum</span></a>) <a class="idref" href="plir_tfun_lecture.html#TBool"><span class="id" title="constructor">TBool</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="tactic">reflexivity</span>. <span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+And terms, with the type ascription on the parameter.  The Section 6
+definitions, written concretely.
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Example</span> <a id="inc_concrete" class="idref" href="#inc_concrete"><span class="id" title="definition">inc_concrete</span></a> : <a class="idref" href="plir_tfun_lecture.html#e039e325d1774f27378499ec2f8b9392"><span class="id" title="notation">&lt;{</span></a> <a class="idref" href="plir_tfun_lecture.html#:tfbaec:tfun_scope:'lambda'_x_':'_x_'in'_x"><span class="id" title="notation">lambda</span></a> "x" <a class="idref" href="plir_tfun_lecture.html#:tfbaec:tfun_scope:'lambda'_x_':'_x_'in'_x"><span class="id" title="notation">:</span></a> <a class="idref" href="plir_tfun_lecture.html#:ty:tfun_scope:'Nat'"><span class="id" title="notation">Nat</span></a> <a class="idref" href="plir_tfun_lecture.html#:tfbaec:tfun_scope:'lambda'_x_':'_x_'in'_x"><span class="id" title="notation">in</span></a> "x" <a class="idref" href="plir_tfun_lecture.html#374c4a6e67e59e232f6d64338fce1b71"><span class="id" title="notation">+</span></a> 1 <a class="idref" href="plir_tfun_lecture.html#e039e325d1774f27378499ec2f8b9392"><span class="id" title="notation">}&gt;</span></a> <span class="id" title="notation">=</span> <a class="idref" href="plir_tfun_lecture.html#inc"><span class="id" title="definition">inc</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="tactic">reflexivity</span>. <span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Example</span> <a id="higher_order_concrete" class="idref" href="#higher_order_concrete"><span class="id" title="definition">higher_order_concrete</span></a> :<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_tfun_lecture.html#e039e325d1774f27378499ec2f8b9392"><span class="id" title="notation">&lt;{</span></a> <a class="idref" href="plir_tfun_lecture.html#:tfbaec:tfun_scope:'lambda'_x_':'_x_'in'_x"><span class="id" title="notation">lambda</span></a> "f" <a class="idref" href="plir_tfun_lecture.html#:tfbaec:tfun_scope:'lambda'_x_':'_x_'in'_x"><span class="id" title="notation">:</span></a> <a class="idref" href="plir_tfun_lecture.html#:ty:tfun_scope:'Nat'"><span class="id" title="notation">Nat</span></a> <a class="idref" href="plir_tfun_lecture.html#:ty:tfun_scope:x_'-&gt;'_x"><span class="id" title="notation">→</span></a> <a class="idref" href="plir_tfun_lecture.html#:ty:tfun_scope:'Nat'"><span class="id" title="notation">Nat</span></a> <a class="idref" href="plir_tfun_lecture.html#:tfbaec:tfun_scope:'lambda'_x_':'_x_'in'_x"><span class="id" title="notation">in</span></a> "f" 0 <a class="idref" href="plir_tfun_lecture.html#e039e325d1774f27378499ec2f8b9392"><span class="id" title="notation">}&gt;</span></a><br/>
+&nbsp;&nbsp;<span class="id" title="notation">=</span> <a class="idref" href="plir_tfun_lecture.html#Lambda"><span class="id" title="constructor">Lambda</span></a> "f" (<a class="idref" href="plir_tfun_lecture.html#TArr"><span class="id" title="constructor">TArr</span></a> <a class="idref" href="plir_tfun_lecture.html#TNum"><span class="id" title="constructor">TNum</span></a> <a class="idref" href="plir_tfun_lecture.html#TNum"><span class="id" title="constructor">TNum</span></a>) (<a class="idref" href="plir_tfun_lecture.html#App"><span class="id" title="constructor">App</span></a> (<a class="idref" href="plir_tfun_lecture.html#Id"><span class="id" title="constructor">Id</span></a> "f") (<a class="idref" href="plir_tfun_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 0)).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="tactic">reflexivity</span>. <span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+The type checker and the interpreter both read the same concrete terms;
+a well-typed program has the predicted type and runs.
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Example</span> <a id="typecheck_concrete" class="idref" href="#typecheck_concrete"><span class="id" title="definition">typecheck_concrete</span></a> :<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_tfun_lecture.html#typecheck"><span class="id" title="definition">typecheck</span></a> <a class="idref" href="plir_tfun_lecture.html#e039e325d1774f27378499ec2f8b9392"><span class="id" title="notation">&lt;{</span></a> <a class="idref" href="plir_tfun_lecture.html#:tfbaec:tfun_scope:'lambda'_x_':'_x_'in'_x"><span class="id" title="notation">lambda</span></a> "x" <a class="idref" href="plir_tfun_lecture.html#:tfbaec:tfun_scope:'lambda'_x_':'_x_'in'_x"><span class="id" title="notation">:</span></a> <a class="idref" href="plir_tfun_lecture.html#:ty:tfun_scope:'Nat'"><span class="id" title="notation">Nat</span></a> <a class="idref" href="plir_tfun_lecture.html#:tfbaec:tfun_scope:'lambda'_x_':'_x_'in'_x"><span class="id" title="notation">in</span></a> "x" <a class="idref" href="plir_tfun_lecture.html#374c4a6e67e59e232f6d64338fce1b71"><span class="id" title="notation">+</span></a> 1 <a class="idref" href="plir_tfun_lecture.html#e039e325d1774f27378499ec2f8b9392"><span class="id" title="notation">}&gt;</span></a> <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> <a class="idref" href="plir_tfun_lecture.html#32c8758c4800df5ebd30402b10d64e37"><span class="id" title="notation">&lt;[</span></a> <a class="idref" href="plir_tfun_lecture.html#:ty:tfun_scope:'Nat'"><span class="id" title="notation">Nat</span></a> <a class="idref" href="plir_tfun_lecture.html#:ty:tfun_scope:x_'-&gt;'_x"><span class="id" title="notation">→</span></a> <a class="idref" href="plir_tfun_lecture.html#:ty:tfun_scope:'Nat'"><span class="id" title="notation">Nat</span></a> <a class="idref" href="plir_tfun_lecture.html#32c8758c4800df5ebd30402b10d64e37"><span class="id" title="notation">]&gt;</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="tactic">reflexivity</span>. <span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Example</span> <a id="typecheck_app_concrete" class="idref" href="#typecheck_app_concrete"><span class="id" title="definition">typecheck_app_concrete</span></a> :<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_tfun_lecture.html#typecheck"><span class="id" title="definition">typecheck</span></a> <a class="idref" href="plir_tfun_lecture.html#e039e325d1774f27378499ec2f8b9392"><span class="id" title="notation">&lt;{</span></a> <a class="idref" href="plir_tfun_lecture.html#139091480a60b8602858f41d04e49073"><span class="id" title="notation">(</span></a><a class="idref" href="plir_tfun_lecture.html#:tfbaec:tfun_scope:'lambda'_x_':'_x_'in'_x"><span class="id" title="notation">lambda</span></a> "x" <a class="idref" href="plir_tfun_lecture.html#:tfbaec:tfun_scope:'lambda'_x_':'_x_'in'_x"><span class="id" title="notation">:</span></a> <a class="idref" href="plir_tfun_lecture.html#:ty:tfun_scope:'Nat'"><span class="id" title="notation">Nat</span></a> <a class="idref" href="plir_tfun_lecture.html#:tfbaec:tfun_scope:'lambda'_x_':'_x_'in'_x"><span class="id" title="notation">in</span></a> "x" <a class="idref" href="plir_tfun_lecture.html#374c4a6e67e59e232f6d64338fce1b71"><span class="id" title="notation">+</span></a> 1<a class="idref" href="plir_tfun_lecture.html#139091480a60b8602858f41d04e49073"><span class="id" title="notation">)</span></a> 4 <a class="idref" href="plir_tfun_lecture.html#e039e325d1774f27378499ec2f8b9392"><span class="id" title="notation">}&gt;</span></a> <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> <a class="idref" href="plir_tfun_lecture.html#32c8758c4800df5ebd30402b10d64e37"><span class="id" title="notation">&lt;[</span></a> <a class="idref" href="plir_tfun_lecture.html#:ty:tfun_scope:'Nat'"><span class="id" title="notation">Nat</span></a> <a class="idref" href="plir_tfun_lecture.html#32c8758c4800df5ebd30402b10d64e37"><span class="id" title="notation">]&gt;</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="tactic">reflexivity</span>. <span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Example</span> <a id="eval_concrete" class="idref" href="#eval_concrete"><span class="id" title="definition">eval_concrete</span></a> :<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_tfun_lecture.html#eval"><span class="id" title="definition">eval</span></a> <a class="idref" href="plir_tfun_lecture.html#e039e325d1774f27378499ec2f8b9392"><span class="id" title="notation">&lt;{</span></a> <a class="idref" href="plir_tfun_lecture.html#139091480a60b8602858f41d04e49073"><span class="id" title="notation">(</span></a><a class="idref" href="plir_tfun_lecture.html#:tfbaec:tfun_scope:'lambda'_x_':'_x_'in'_x"><span class="id" title="notation">lambda</span></a> "x" <a class="idref" href="plir_tfun_lecture.html#:tfbaec:tfun_scope:'lambda'_x_':'_x_'in'_x"><span class="id" title="notation">:</span></a> <a class="idref" href="plir_tfun_lecture.html#:ty:tfun_scope:'Nat'"><span class="id" title="notation">Nat</span></a> <a class="idref" href="plir_tfun_lecture.html#:tfbaec:tfun_scope:'lambda'_x_':'_x_'in'_x"><span class="id" title="notation">in</span></a> "x" <a class="idref" href="plir_tfun_lecture.html#374c4a6e67e59e232f6d64338fce1b71"><span class="id" title="notation">+</span></a> 1<a class="idref" href="plir_tfun_lecture.html#139091480a60b8602858f41d04e49073"><span class="id" title="notation">)</span></a> 4 <a class="idref" href="plir_tfun_lecture.html#e039e325d1774f27378499ec2f8b9392"><span class="id" title="notation">}&gt;</span></a> <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_tfun_lecture.html#NumV"><span class="id" title="constructor">NumV</span></a> 5).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="tactic">reflexivity</span>. <span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;And&nbsp;the&nbsp;classic&nbsp;stuck&nbsp;term&nbsp;is&nbsp;still&nbsp;rejected,&nbsp;concretely.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Example</span> <a id="ill_typed_concrete" class="idref" href="#ill_typed_concrete"><span class="id" title="definition">ill_typed_concrete</span></a> : <a class="idref" href="plir_tfun_lecture.html#typecheck"><span class="id" title="definition">typecheck</span></a> <a class="idref" href="plir_tfun_lecture.html#e039e325d1774f27378499ec2f8b9392"><span class="id" title="notation">&lt;{</span></a> <a class="idref" href="plir_tfun_lecture.html#:tfbaec:tfun_scope:'true'"><span class="id" title="notation">true</span></a> <a class="idref" href="plir_tfun_lecture.html#374c4a6e67e59e232f6d64338fce1b71"><span class="id" title="notation">+</span></a> 1 <a class="idref" href="plir_tfun_lecture.html#e039e325d1774f27378499ec2f8b9392"><span class="id" title="notation">}&gt;</span></a> <span class="id" title="notation">=</span> <span class="id" title="constructor">None</span>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="tactic">reflexivity</span>. <span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab249"></a><h1 class="section">SUMMARY</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+In this lecture we:
+<ol>
+<li>Added a <i>type language</i> <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#Ty"><span class="id" title="inductive">Ty</span></a></span> with numbers, Booleans, and <i>function</i> types, plus decidable type equality <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#Ty_eqb"><span class="id" title="definition">Ty_eqb</span></a></span> (proved correct).</li>
+<li>Typed the term language: <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Lambda"><span class="id" title="constructor">Lambda</span></a></span> now <i>ascribes</i> its parameter type, because a domain type cannot be inferred before application.</li>
+<li>Built the <i>type checker</i> <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#typeof"><span class="id" title="definition">typeof</span></a></span> - an "interpreter that returns <i>types_" - and saw it accept good programs and reject every classic stuck term, including self-application (<span class="inlinecode"><a class="idref" href="plir_rec_lecture.html#omega"><span class="id" title="definition">omega</span></a></span>'s core).</li>
+<li>Kept a single <i>strict</i> interpreter <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span> (no lazy <span class="inlinecode"><a class="idref" href="plir_rec_lecture.html#evalL"><span class="id" title="definition">evalL</span></a></span>) and re-proved <i>fuel monotonicity</i>.</li>
+<li>Stated <i>type soundness</i> and witnessed it: good programs run to a value of the predicted type; bad programs never type-check.  We proved the canonical-forms slices for the base types.</li>
+<li>Added concrete syntax in two parts: a type grammar <span class="inlinecode">&lt;[</span> <span class="inlinecode"><span class="id" title="library">Nat</span></span> <span class="inlinecode">→</span> <span class="inlinecode"><span class="id" title="library">Bool</span></span> <span class="inlinecode">]&gt;</span> and the term grammar with the classical ascription <span class="inlinecode"><span class="id" title="var">lambda</span></span> <span class="inlinecode"><span class="id" title="var">ID</span></span> <span class="inlinecode">:</span> <span class="inlinecode"><span class="id" title="var">T</span></span> <span class="inlinecode"><span class="id" title="tactic">in</span></span> <span class="inlinecode"><span class="id" title="var">body</span></span> - the one place a type is written.</li>
+</ol>
+
+<div class="paragraph"> </div>
+
+The catch: typing is now so strict that recursion is gone - the Y and Z
+combinators relied on self-application, which no longer type-checks.
+The next chapter, Typed Recursion, adds a typed <span class="inlinecode"><span class="id" title="keyword">fix</span></span> to put recursion
+back deliberately, and its payoff is normalization: every well-typed
+term terminates.
+ 
+<div class="paragraph"> </div>
+
+<a id="lab250"></a><h1 class="section">NEW PROOF TACTICS IN THIS CHAPTER</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+Two new patterns appear, both in the canonical-forms lemmas:
+
+<div class="paragraph"> </div>
+
+<ul>
+<li><span class="inlinecode"><span class="id" title="tactic">intros</span></span> <span class="inlinecode">[|</span> <span class="inlinecode"><span class="id" title="var">k</span>]</span> - destructs a value at introduction time by combining <span class="inlinecode"><span class="id" title="tactic">intros</span></span> with a match pattern.  Writing <span class="inlinecode"><span class="id" title="tactic">intros</span></span> <span class="inlinecode">[|</span> <span class="inlinecode"><span class="id" title="var">k</span>]</span> <span class="inlinecode"><span class="id" title="var">env</span></span> <span class="inlinecode"><span class="id" title="var">e</span></span> <span class="inlinecode"><span class="id" title="var">v</span></span> <span class="inlinecode"><span class="id" title="var">H</span></span> is sugar for <span class="inlinecode"><span class="id" title="tactic">intros</span></span> <span class="inlinecode"><span class="id" title="var">f</span></span> <span class="inlinecode"><span class="id" title="var">env</span></span> <span class="inlinecode"><span class="id" title="var">e</span></span> <span class="inlinecode"><span class="id" title="var">v</span></span> <span class="inlinecode"><span class="id" title="var">H</span>;</span> <span class="inlinecode"><span class="id" title="tactic">destruct</span></span> <span class="inlinecode"><span class="id" title="var">f</span></span> <span class="inlinecode"><span class="id" title="keyword">as</span></span> <span class="inlinecode">[|</span> <span class="inlinecode"><span class="id" title="var">k</span>]</span>.  Useful for types with just a few constructors (naturals, options, Booleans) where you want to case-split immediately.</li>
+<li><span class="inlinecode"><span class="id" title="tactic">eexists</span></span> - instantiates an existential goal with a fresh metavariable, deferring the choice of witness to later tactics.  Repeated <span class="inlinecode"><span class="id" title="tactic">eexists</span>.</span> <span class="inlinecode"><span class="id" title="tactic">eexists</span>.</span> <span class="inlinecode"><span class="id" title="tactic">eexists</span>.</span> peels off the three existentials in <span class="inlinecode"><span class="id" title="tactic">∃</span></span> <span class="inlinecode"><span class="id" title="var">i</span></span> <span class="inlinecode"><span class="id" title="var">b</span></span> <span class="inlinecode"><span class="id" title="var">env</span>,</span> <span class="inlinecode">...</span> before <span class="inlinecode"><span class="id" title="tactic">reflexivity</span></span> resolves them all at once.</li>
+</ul>
+ 
+</div>
+<div class="code">
+</div>
+</div><!-- #main -->
+<div id="sitefooter">
+A machine-checked development of programming languages in the Rocq&nbsp;prover
+(EECS&nbsp;662, University of Kansas). Generated from the Rocq sources with coqdoc.
+</div>
+</div><!-- #page -->
+</body>
+</html>

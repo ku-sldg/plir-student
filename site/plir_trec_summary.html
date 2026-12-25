@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="preconnect" href="https://rsms.me/"/>
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css"/>
+<link href="coqdoc.css" rel="stylesheet" type="text/css"/>
+<title>Programming Languages in Rocq</title>
+</head>
+<body>
+<div id="page">
+<div id="topnav"><div class="navwrap">
+<a class="brand" href="index.html">Programming Languages in Rocq</a>
+<a href="index.html">Home</a>
+<a href="toc.html">Contents</a>
+</div></div>
+<div id="main">
+<h1 class="libtitle">plir_trec_summary</h1>
+
+<div class="code">
+</div>
+
+<div class="doc">
+PLIH in Rocq: TRec (Typed Recursion) Module
+Complete Summary and Organization
+
+<div class="paragraph"> </div>
+
+Documentation only - no Rocq code, so this file compiles trivially.
+
+<div class="paragraph"> </div>
+
+FILES (in TRec/):
+<ol>
+<li>plir_rocq_trec_shared.v      -- shared infra (re-exports TFun)</li>
+<li>plir_trec_lecture.v          -- lecture: typed <span class="inlinecode"><span class="id" title="keyword">Fix</span></span>, recursion</li>
+<li>plir_trec_exercises.v        -- student problem set (Admitted stubs)</li>
+<li>plir_trec_summary.v          -- this file</li>
+</ol>
+
+<div class="paragraph"> </div>
+
+Source chapter (PLIH, Haskell):
+  https://ku-sldg.github.io/plih//types/3-Typed-Recursion.html
+ 
+<div class="paragraph"> </div>
+
+<a id="lab278"></a><h1 class="section">QUICK START</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+FOR STUDENTS:
+<ol>
+<li>Finish Typed Functions (TFun) first - this chapter is that typed language plus one new form, <span class="inlinecode"><span class="id" title="keyword">Fix</span></span>.</li>
+<li>Read plir_trec_lecture.v.</li>
+<li>Work plir_trec_exercises.v (<span class="inlinecode"><span class="id" title="var">Admitted</span></span> -&gt; <span class="inlinecode"><span class="id" title="keyword">Qed</span></span>).</li>
+</ol>
+ 
+<div class="paragraph"> </div>
+
+<a id="lab279"></a><h1 class="section">SUGGESTED LECTURE SCHEDULE (75-MINUTE TUE/THU)</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+Two meetings (one week of Tue/Thu).
+
+<div class="paragraph"> </div>
+
+Tue: Sections 1-5 (unchanged types, terms and substitution, the type
+  checker with <span class="inlinecode"><span class="id" title="keyword">Fix</span></span>, the strict interpreter, fuel monotonicity).
+  Assign exercise Parts 1-2.
+Thu: Sections 6-9 (typed recursion in action, the trade-off: safety
+  kept and normalization lost, soundness witnessed, concrete syntax).
+  Assign Parts 3-4.
+ 
+<div class="paragraph"> </div>
+
+<a id="lab280"></a><h1 class="section">THE BIG IDEA</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+Typing killed recursion: the Y/Z combinators of the Rec chapter relied
+on self-application <span class="inlinecode"><span class="id" title="var">x</span></span> <span class="inlinecode"><span class="id" title="var">x</span></span>, which does not type-check, so the simply
+typed language of TFun has <i>no</i> recursion at all - and in exchange it is
+<i>strongly normalizing</i> (every well-typed term terminates).
+
+<div class="paragraph"> </div>
+
+This chapter buys recursion back with a <i>primitive</i> typed <span class="inlinecode"><span class="id" title="keyword">Fix</span></span>:
+<ul class="doclist">
+<li> <i>Typing</i>: if <span class="inlinecode"><span class="id" title="var">f</span></span> <span class="inlinecode">:</span> <span class="inlinecode"><span class="id" title="var">T</span></span> <span class="inlinecode">→</span> <span class="inlinecode"><span class="id" title="var">T</span></span> then <span class="inlinecode"><span class="id" title="keyword">Fix</span></span> <span class="inlinecode"><span class="id" title="var">f</span></span> <span class="inlinecode">:</span> <span class="inlinecode"><span class="id" title="var">T</span></span>.
+
+</li>
+<li> <i>Evaluation</i>: <span class="inlinecode"><span class="id" title="keyword">Fix</span></span> <span class="inlinecode"><span class="id" title="var">f</span></span> unfolds by substituting the whole recursion
+    <span class="inlinecode"><span class="id" title="keyword">Fix</span></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Lambda"><span class="id" title="constructor">Lambda</span></a></span> <span class="inlinecode"><span class="id" title="var">i</span></span> <span class="inlinecode"><span class="id" title="var">t</span></span> <span class="inlinecode"><span class="id" title="var">b</span>)</span> back in for the recursive-call parameter <span class="inlinecode"><span class="id" title="var">i</span></span> -
+    "fix installs what the recursive call means", it does not step once.
+
+</li>
+<li> <i>Result</i>: factorial and summation are now well-typed and <i>run</i>.
+
+</li>
+</ul>
+
+<div class="paragraph"> </div>
+
+<i>The bargain</i>, stated honestly and machine-checked:
+<ul class="doclist">
+<li> type <i>safety</i> is <i>kept</i> - self-application is still rejected, <span class="inlinecode"><span class="id" title="keyword">Fix</span></span> is
+    the only loop and it is a deliberate, well-typed one;
+
+</li>
+<li> <i>normalization</i> is <i>given up</i> - <span class="inlinecode"><a class="idref" href="plir_trec_lecture.html#loopT"><span class="id" title="definition">loopT</span></a></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="keyword">Fix</span></span> <span class="inlinecode">(\<span class="id" title="var">x</span>:<span class="id" title="library">Nat</span>.</span> <span class="inlinecode"><span class="id" title="var">x</span>)</span> is well-typed
+    (<span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#TNum"><span class="id" title="constructor">TNum</span></a></span>) yet <i>diverges</i>, so <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span> is genuinely partial again and the
+    fuel is a necessity, not a convenience.
+
+</li>
+</ul>
+ 
+<div class="paragraph"> </div>
+
+<a id="lab281"></a><h1 class="section">THE ARC OF THE COURSE SO FAR</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+  Func / Rec (untyped)     : can get <i>stuck</i>   and can <i>diverge</i>
+  TFun (simply typed)      : neither - <i>total</i> and safe, but <i>no</i> recursion
+  TRec (typed + <span class="inlinecode"><span class="id" title="keyword">Fix</span></span>)     : <i>safe</i> (no stuck terms) but non-total again
+
+<div class="paragraph"> </div>
+
+<span class="inlinecode"><span class="id" title="keyword">Fix</span></span> trades the normalization guarantee for Turing power, while the
+type system still rules out every stuck (type-error) program.
+ 
+<div class="paragraph"> </div>
+
+<a id="lab282"></a><h1 class="section">KEY DEFINITIONS AND RESULTS</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+  <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#TFBAEC"><span class="id" title="inductive">TFBAEC</span></a></span>, <span class="inlinecode"><span class="id" title="tactic">subst</span></span>   -- typed syntax with <span class="inlinecode"><span class="id" title="keyword">Fix</span></span>; term substitution (S2)
+  <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#typeof"><span class="id" title="definition">typeof</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#typecheck"><span class="id" title="definition">typecheck</span></a></span>-- checker with the <span class="inlinecode"><span class="id" title="keyword">Fix</span></span> rule (S3)
+  <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span>/<span class="inlinecode"><span class="id" title="tactic">eval</span></span>      -- strict interpreter; <span class="inlinecode"><span class="id" title="keyword">Fix</span></span> via <span class="inlinecode"><span class="id" title="tactic">subst</span></span> (S4)
+  <span class="inlinecode"><a class="idref" href="plir_state_lecture.html#evalM_mono"><span class="id" title="lemma">evalM_mono</span></a></span>        -- fuel monotonicity, now with a <span class="inlinecode"><span class="id" title="keyword">Fix</span></span> case (S5)
+  <span class="inlinecode"><a class="idref" href="plir_rmon_lecture.html#factGen"><span class="id" title="definition">factGen</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#fact"><span class="id" title="definition">fact</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_trec_lecture.html#sumGen"><span class="id" title="definition">sumGen</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_trec_lecture.html#sum"><span class="id" title="definition">sum</span></a></span> -- typed recursive programs (S6)
+  <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#run_fact5"><span class="id" title="definition">run_fact5</span></a></span> : 5! = 120,  <span class="inlinecode"><a class="idref" href="plir_trec_lecture.html#run_sum5"><span class="id" title="definition">run_sum5</span></a></span> : 0..5 = 15
+  <span class="inlinecode"><a class="idref" href="plir_trec_lecture.html#ill_selfApp"><span class="id" title="definition">ill_selfApp</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_trec_lecture.html#ill_fix_mismatch"><span class="id" title="definition">ill_fix_mismatch</span></a></span> -- safety kept (S7)
+  <span class="inlinecode"><a class="idref" href="plir_trec_lecture.html#loopT"><span class="id" title="definition">loopT</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_trec_lecture.html#loopT_diverges"><span class="id" title="definition">loopT_diverges</span></a></span>         -- normalization lost (S7)
+  <span class="inlinecode"><a class="idref" href="plir_trec_lecture.html#iszero_yields_bool"><span class="id" title="lemma">iszero_yields_bool</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_trec_lecture.html#mult_yields_num"><span class="id" title="lemma">mult_yields_num</span></a></span> -- canonical-forms slices (S8)
+  concrete syntax     -- two notations (Section 9): TFun's type grammar
+    <span class="inlinecode">&lt;[</span> <span class="inlinecode"><span class="id" title="library">Nat</span></span> <span class="inlinecode">→</span> <span class="inlinecode"><span class="id" title="library">Bool</span></span> <span class="inlinecode">]&gt;</span> and term grammar <span class="inlinecode">&lt;{</span> <span class="inlinecode">...</span> <span class="inlinecode">}&gt;</span>, extended with the
+    prefix <span class="inlinecode"><span class="id" title="keyword">fix</span></span> <span class="inlinecode"><span class="id" title="var">f</span></span> (exercises 11-14)
+ 
+<div class="paragraph"> </div>
+
+<a id="lab283"></a><h1 class="section">WHERE THIS GOES NEXT</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+With a type-safe recursive language in hand, the course turns to
+structuring the interpreter itself as a <i>monad</i> (Reader/Either), and then
+to <i>state</i>.
+ 
+</div>
+<div class="code">
+</div>
+</div><!-- #main -->
+<div id="sitefooter">
+A machine-checked development of programming languages in the Rocq&nbsp;prover
+(EECS&nbsp;662, University of Kansas). Generated from the Rocq sources with coqdoc.
+</div>
+</div><!-- #page -->
+</body>
+</html>

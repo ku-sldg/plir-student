@@ -1,0 +1,3 @@
+Prove a lemma named and_true_right stating that for every ABE e, And e BTrue is abe_equiv to e.
+
+Put your work in Task.v in this directory. The lecture (plir_abe_lecture.v) and shared libraries (plir_rocq_abe_shared.v and plir_rocq_ae_shared.v) are here. Write files with your file tools and compile with this command on its own: coqc -Q . "" Task.v

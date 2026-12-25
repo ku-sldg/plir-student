@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="preconnect" href="https://rsms.me/"/>
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css"/>
+<link href="coqdoc.css" rel="stylesheet" type="text/css"/>
+<title>Programming Languages in Rocq</title>
+</head>
+<body>
+<div id="page">
+<div id="topnav"><div class="navwrap">
+<a class="brand" href="index.html">Programming Languages in Rocq</a>
+<a href="index.html">Home</a>
+<a href="toc.html">Contents</a>
+</div></div>
+<div id="main">
+<h1 class="libtitle">plir_rsmon_summary</h1>
+
+<div class="code">
+</div>
+
+<div class="doc">
+PLIH in Rocq: RSMon (Reader+State Monad) Module
+Complete Summary and Organization
+
+<div class="paragraph"> </div>
+
+Documentation only - no Rocq code, so this file compiles trivially.
+
+<div class="paragraph"> </div>
+
+FILES (in RSMon/):
+<ol>
+<li>plir_rocq_rsmon_shared.v      -- shared infra (re-exports SMon)</li>
+<li>plir_rsmon_lecture.v          -- lecture: combined Reader+State monad, evalRS, agreement theorem</li>
+<li>plir_rsmon_exercises.v        -- student problem set (Admitted stubs)</li>
+<li>plir_rsmon_summary.v          -- this file</li>
+</ol>
+
+<div class="paragraph"> </div>
+
+Source idea (PLIH, Haskell): combining effects / monad transformers
+  https://ku-sldg.github.io/plih//state/
+ 
+<div class="paragraph"> </div>
+
+<a id="lab408"></a><h1 class="section">QUICK START</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+FOR STUDENTS:
+<ol>
+<li>Finish RMon (Reader monad) and SMon (State monad) first - this chapter <i>combines</i> exactly those two effects in one monad.</li>
+<li>Read plir_rsmon_lecture.v.</li>
+<li>Work plir_rsmon_exercises.v (<span class="inlinecode"><span class="id" title="var">Admitted</span></span> -&gt; <span class="inlinecode"><span class="id" title="keyword">Qed</span></span>).</li>
+</ol>
+ 
+<div class="paragraph"> </div>
+
+<a id="lab409"></a><h1 class="section">SUGGESTED LECTURE SCHEDULE (75-MINUTE TUE/THU)</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+Two meetings (one week of Tue/Thu).
+
+<div class="paragraph"> </div>
+
+Tue: Sections 1-3 (the reference interpreter, the combined
+  Reader+State monad, the monadic interpreter).  Recall RMon and SMon
+  in the first 10 minutes.  Assign exercise Part 1.
+Thu: Sections 4-7 (running it, the agreement theorem, monad laws and
+  effect interaction, concrete syntax).  Assign Parts 2-4.
+ 
+<div class="paragraph"> </div>
+
+<a id="lab410"></a><h1 class="section">THE BIG IDEA</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+SMon hid the mutable <i>store</i> behind a State monad but left the <i>environment</i>
+an explicit argument.  RMon hid a read-only context behind a Reader
+monad.  This chapter puts <i>both</i> effects in one monad:
+
+<div class="paragraph"> </div>
+
+  RS E S A := E -&gt; S -&gt; option (A * S)
+
+<div class="paragraph"> </div>
+
+<ul class="doclist">
+<li> the <i>Reader</i> part (environment <span class="inlinecode"><span class="id" title="var">E</span></span>, read-only): <span class="inlinecode"><a class="idref" href="plir_rsmon_lecture.html#askRS"><span class="id" title="definition">askRS</span></a></span> reads it,
+  <span class="inlinecode"><a class="idref" href="plir_rsmon_lecture.html#localRS"><span class="id" title="definition">localRS</span></a></span> <span class="inlinecode"><span class="id" title="var">g</span></span> <span class="inlinecode"><span class="id" title="var">m</span></span> runs <span class="inlinecode"><span class="id" title="var">m</span></span> under <span class="inlinecode"><span class="id" title="var">g</span></span> <span class="inlinecode"><span class="id" title="var">e</span></span> (used to extend it);
+
+</li>
+<li> the <i>State</i> part (store <span class="inlinecode"><span class="id" title="constructor">S</span></span>, mutable): <span class="inlinecode"><a class="idref" href="plir_rsmon_lecture.html#getRS"><span class="id" title="definition">getRS</span></a></span> reads it, <span class="inlinecode"><a class="idref" href="plir_rsmon_lecture.html#putRS"><span class="id" title="definition">putRS</span></a></span> replaces
+  it - and only the store is returned, since the environment never
+  changes;
+
+</li>
+<li> <span class="inlinecode"><a class="idref" href="plir_rsmon_lecture.html#retRS"><span class="id" title="definition">retRS</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsmon_lecture.html#bindRS"><span class="id" title="definition">bindRS</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsmon_lecture.html#failRS"><span class="id" title="definition">failRS</span></a></span> are the monad core, and <span class="inlinecode"><a class="idref" href="plir_rsmon_lecture.html#bindRS"><span class="id" title="definition">bindRS</span></a></span> threads
+  <i>both</i> resources at once.
+
+</li>
+</ul>
+
+<div class="paragraph"> </div>
+
+The interpreter <span class="inlinecode"><a class="idref" href="plir_rsmon_lecture.html#evalRS"><span class="id" title="definition">evalRS</span></a></span> then carries <i>neither</i> the environment nor the
+store explicitly.  The headline is <i>agreement</i>:
+
+<div class="paragraph"> </div>
+
+  evalRS fuel e env s = evalM fuel env s e
+
+<div class="paragraph"> </div>
+
+one induction showing both hidden resources line up with <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span>'s hand
+plumbing.
+ 
+<div class="paragraph"> </div>
+
+<a id="lab411"></a><h1 class="section">WHAT CARRIES OVER, WHAT IS NEW</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+CARRIES OVER:
+<ul class="doclist">
+<li> the reference-cell language <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#FBAES"><span class="id" title="inductive">FBAES</span></a></span>, values <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#RVal"><span class="id" title="inductive">RVal</span></a></span>, the <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Store"><span class="id" title="definition">Store</span></a></span>, and
+    the explicit interpreter <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span>/<span class="inlinecode"><span class="id" title="tactic">eval</span></span> (from State);
+
+</li>
+<li> the store plumbing <span class="inlinecode"><a class="idref" href="plir_rocq_state_shared.html#update_at"><span class="id" title="definition">update_at</span></a></span> / <span class="inlinecode"><a class="idref" href="plir_rocq_state_shared.html#nth_error_snoc"><span class="id" title="lemma">nth_error_snoc</span></a></span>;
+
+</li>
+<li> the Reader ops idea from RMon and the State ops from SMon.
+
+</li>
+</ul>
+
+<div class="paragraph"> </div>
+
+NEW HERE:
+<ul class="doclist">
+<li> the <i>combined</i> monad <span class="inlinecode"><a class="idref" href="plir_rsmon_lecture.html#RS"><span class="id" title="definition">RS</span></a></span> with <span class="inlinecode"><a class="idref" href="plir_rsmon_lecture.html#askRS"><span class="id" title="definition">askRS</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsmon_lecture.html#localRS"><span class="id" title="definition">localRS</span></a></span> and <span class="inlinecode"><a class="idref" href="plir_rsmon_lecture.html#getRS"><span class="id" title="definition">getRS</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsmon_lecture.html#putRS"><span class="id" title="definition">putRS</span></a></span>
+    over one <span class="inlinecode"><a class="idref" href="plir_rsmon_lecture.html#bindRS"><span class="id" title="definition">bindRS</span></a></span>;
+
+</li>
+<li> the interpreter <span class="inlinecode"><a class="idref" href="plir_rsmon_lecture.html#evalRS"><span class="id" title="definition">evalRS</span></a></span> hiding <i>both</i> env and store, and its wrapper
+    <span class="inlinecode"><a class="idref" href="plir_rsmon_lecture.html#evalReaderState"><span class="id" title="definition">evalReaderState</span></a></span>;
+
+</li>
+<li> the single agreement theorem <span class="inlinecode"><a class="idref" href="plir_rsmon_lecture.html#evalRS_agrees"><span class="id" title="lemma">evalRS_agrees</span></a></span> (+ corollary
+    <span class="inlinecode"><a class="idref" href="plir_rsmon_lecture.html#evalReaderState_agrees"><span class="id" title="lemma">evalReaderState_agrees</span></a></span>) and effect-independence lemmas.
+
+</li>
+</ul>
+ 
+<div class="paragraph"> </div>
+
+<a id="lab412"></a><h1 class="section">KEY DEFINITIONS AND RESULTS</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+  <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#FBAES"><span class="id" title="inductive">FBAES</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#RVal"><span class="id" title="inductive">RVal</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Store"><span class="id" title="definition">Store</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span> -- reference language + interpreter (S1)
+  <span class="inlinecode"><a class="idref" href="plir_rsmon_lecture.html#RS"><span class="id" title="definition">RS</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsmon_lecture.html#retRS"><span class="id" title="definition">retRS</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsmon_lecture.html#bindRS"><span class="id" title="definition">bindRS</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsmon_lecture.html#askRS"><span class="id" title="definition">askRS</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsmon_lecture.html#localRS"><span class="id" title="definition">localRS</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsmon_lecture.html#getRS"><span class="id" title="definition">getRS</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsmon_lecture.html#putRS"><span class="id" title="definition">putRS</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsmon_lecture.html#failRS"><span class="id" title="definition">failRS</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsmon_lecture.html#runRS"><span class="id" title="definition">runRS</span></a></span>
+ the combined monad (Section 2)
+  <span class="inlinecode"><a class="idref" href="plir_rsmon_lecture.html#evalRS"><span class="id" title="definition">evalRS</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsmon_lecture.html#evalReaderState"><span class="id" title="definition">evalReaderState</span></a></span>     -- the monadic interpreter + wrapper (S3)
+  <span class="inlinecode"><a class="idref" href="plir_rsmon_lecture.html#evalRS_agrees"><span class="id" title="lemma">evalRS_agrees</span></a></span>                -- <i>headline</i>: monadic = explicit (S5)
+  <span class="inlinecode"><a class="idref" href="plir_rsmon_lecture.html#evalReaderState_agrees"><span class="id" title="lemma">evalReaderState_agrees</span></a></span>       -- lifted to the top-level wrappers
+  <span class="inlinecode"><a class="idref" href="plir_rsmon_lecture.html#left_id_RS"><span class="id" title="lemma">left_id_RS</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_rsmon_lecture.html#ask_get_comm"><span class="id" title="lemma">ask_get_comm</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_rsmon_lecture.html#local_scoped"><span class="id" title="lemma">local_scoped</span></a></span> -- laws / independence (S6)
+  concrete syntax     -- the State chapter's FBAES notation parser
+    (<span class="inlinecode"><span class="id" title="var">new</span></span> <span class="inlinecode"><span class="id" title="var">e</span></span>/<span class="inlinecode">!</span> <span class="inlinecode"><span class="id" title="var">e</span></span>/<span class="inlinecode"><span class="id" title="var">l</span></span> <span class="inlinecode">:=</span> <span class="inlinecode"><span class="id" title="var">e</span></span>/<span class="inlinecode"><span class="id" title="var">a</span></span> <span class="inlinecode">;</span> <span class="inlinecode"><span class="id" title="var">b</span></span>), read via <span class="inlinecode"><a class="idref" href="plir_rsmon_lecture.html#evalReaderState"><span class="id" title="definition">evalReaderState</span></a></span>
+    (Section 7, exercises 11-13)
+ 
+<div class="paragraph"> </div>
+
+<a id="lab413"></a><h1 class="section">WHERE THIS GOES NEXT</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+This closes the monad arc.  Students have now seen a Reader (RMon), an
+Either (EMon), a State (SMon), and finally two effects stacked together
+(RSMon) - the essence of <i>monad transformers</i>, where each effect
+contributes its own operations to a shared <span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#bind"><span class="id" title="definition">bind</span></a></span>.  A natural extension
+adds a third layer - Either for descriptive error messages - so the
+interpreter reads its environment, mutates its store, and reports typed
+failures, all through one monad.
+ 
+</div>
+<div class="code">
+</div>
+</div><!-- #main -->
+<div id="sitefooter">
+A machine-checked development of programming languages in the Rocq&nbsp;prover
+(EECS&nbsp;662, University of Kansas). Generated from the Rocq sources with coqdoc.
+</div>
+</div><!-- #page -->
+</body>
+</html>

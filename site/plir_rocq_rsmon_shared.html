@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="preconnect" href="https://rsms.me/"/>
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css"/>
+<link href="coqdoc.css" rel="stylesheet" type="text/css"/>
+<title>Programming Languages in Rocq</title>
+</head>
+<body>
+<div id="page">
+<div id="topnav"><div class="navwrap">
+<a class="brand" href="index.html">Programming Languages in Rocq</a>
+<a href="index.html">Home</a>
+<a href="toc.html">Contents</a>
+</div></div>
+<div id="main">
+<h1 class="libtitle">plir_rocq_rsmon_shared</h1>
+
+<div class="code">
+</div>
+
+<div class="doc">
+Programming Languages in Rocq - Reader+State Monad Shared Infrastructure
+Structuring the interpreter with a combined READER + STATE monad
+
+<div class="paragraph"> </div>
+
+This chapter mirrors the "monad transformers" idea of PLIH - combining
+the effects seen separately so far:
+  https://ku-sldg.github.io/plih//state/
+
+<div class="paragraph"> </div>
+
+Two chapters set up the pieces.  RMon used a READER monad to hide the
+read-only type CONTEXT in the checker.  SMon used a STATE monad to hide
+the mutable STORE in the evaluator - but there the ENVIRONMENT was still
+an explicit argument.  This chapter combines both: one monad that hides
+the (read-only) environment via Reader operations AND the (mutable)
+store via State operations, so the interpreter carries NEITHER by hand.
+
+<div class="paragraph"> </div>
+
+As with SMon, this is about HOW the interpreter is STRUCTURED, not what
+it computes: we keep the reference-cell language and its explicit
+interpreter <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span> (threading BOTH env and store by hand) as a
+reference, build the combined-monad interpreter <span class="inlinecode"><a class="idref" href="plir_rsmon_lecture.html#evalRS"><span class="id" title="definition">evalRS</span></a></span>, and PROVE they
+agree.
+
+<div class="paragraph"> </div>
+
+The language is defined fresh in the lecture; we reuse only the store
+plumbing (<span class="inlinecode"><a class="idref" href="plir_rocq_state_shared.html#update_at"><span class="id" title="definition">update_at</span></a></span> and its lemmas) by re-exporting the State-monad
+shared library (itself a chain back through State to AE).
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Require</span> <span class="id" title="keyword">Export</span> <a class="idref" href="plir_rocq_smon_shared.html#"><span class="id" title="library">plir_rocq_smon_shared</span></a>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;Inherited&nbsp;from&nbsp;the&nbsp;chain:&nbsp;<span class="inlinecode"><span class="id" title="var">Env</span></span> <span class="inlinecode"><span class="id" title="var">A</span></span>/<span class="inlinecode"><span class="id" title="var">extend</span></span>/<span class="inlinecode"><span class="id" title="var">lookup</span></span>&nbsp;with&nbsp;their&nbsp;lemmas,<br/>
+&nbsp;&nbsp;&nbsp;and&nbsp;the&nbsp;store&nbsp;plumbing&nbsp;<span class="inlinecode"><span class="id" title="var">update_at</span></span>&nbsp;/&nbsp;<span class="inlinecode"><span class="id" title="var">update_at_length</span></span>&nbsp;/<br/>
+&nbsp;&nbsp;&nbsp;<span class="inlinecode"><span class="id" title="var">update_at_read</span></span>&nbsp;/&nbsp;<span class="inlinecode"><span class="id" title="var">nth_error_snoc</span></span>.&nbsp;&nbsp;The&nbsp;combined&nbsp;monad&nbsp;below&nbsp;threads<br/>
+&nbsp;&nbsp;&nbsp;an&nbsp;environment&nbsp;of&nbsp;shape&nbsp;<span class="inlinecode"><span class="id" title="var">Env</span></span> <span class="inlinecode"><span class="id" title="var">RVal</span></span>&nbsp;and&nbsp;a&nbsp;store&nbsp;of&nbsp;shape&nbsp;<span class="inlinecode"><span class="id" title="var">Store</span></span>.&nbsp;*)</span><br/>
+</div>
+</div><!-- #main -->
+<div id="sitefooter">
+A machine-checked development of programming languages in the Rocq&nbsp;prover
+(EECS&nbsp;662, University of Kansas). Generated from the Rocq sources with coqdoc.
+</div>
+</div><!-- #page -->
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="preconnect" href="https://rsms.me/"/>
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css"/>
+<link href="coqdoc.css" rel="stylesheet" type="text/css"/>
+<title>Programming Languages in Rocq</title>
+</head>
+<body>
+<div id="page">
+<div id="topnav"><div class="navwrap">
+<a class="brand" href="index.html">Programming Languages in Rocq</a>
+<a href="index.html">Home</a>
+<a href="toc.html">Contents</a>
+</div></div>
+<div id="main">
+<h1 class="libtitle">plir_rocq_tfun_shared</h1>
+
+<div class="code">
+</div>
+
+<div class="doc">
+Programming Languages in Rocq - Typed Functions Shared Infrastructure
+Adding Types (the TFBAEC language: a TYPED version of Rec's FBAEC)
+
+<div class="paragraph"> </div>
+
+This chapter mirrors the "Typed Functions" unit of PLIH:
+  https://ku-sldg.github.io/plih//types/1-Function-Types.html
+  https://ku-sldg.github.io/plih//types/2-Adding-Booleans.html   (source stub)
+
+<div class="paragraph"> </div>
+
+The Func and Rec chapters built an UNTYPED language that is Turing
+powerful: <span class="inlinecode"><a class="idref" href="plir_rec_lecture.html#omega"><span class="id" title="definition">omega</span></a></span> loops, <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span> is inescapably partial, and nothing
+stops you from adding a Boolean to a number - that error is only
+discovered (as <span class="inlinecode"><span class="id" title="constructor">None</span></span>) at run time.  This chapter adds a STATIC TYPE
+SYSTEM so those errors are caught BEFORE evaluation.
+
+<div class="paragraph"> </div>
+
+As with every chapter, the language (types + terms + values) is defined
+fresh in the lecture.  What we reuse from earlier chapters is the
+general-purpose infrastructure: the option monad, the <span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#Env"><span class="id" title="definition">Env</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#lookup"><span class="id" title="definition">lookup</span></a></span>/
+<span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#extend"><span class="id" title="definition">extend</span></a></span> operations, and the <span class="inlinecode"><span class="id" title="var">String.eqb</span></span> name-comparison lemmas.  All
+of that reaches us by re-exporting the Func shared library (which itself
+re-exports the IDs and AE shared libraries).
+
+<div class="paragraph"> </div>
+
+DESIGN NOTE - STRICT EVALUATION ONLY.  Func and Rec each carried two
+interpreters (a strict <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span> and a lazy <span class="inlinecode"><a class="idref" href="plir_rec_lecture.html#evalL"><span class="id" title="definition">evalL</span></a></span>).  From this chapter
+on we keep ONLY the strict, call-by-value interpreter: the typed
+language pairs ONE evaluator with a TYPE CHECKER, and the headline
+metatheorem shifts from fuel monotonicity to TYPE SOUNDNESS.
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">String</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">List</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">Arith</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">Lia</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">Bool</span>.<br/>
+<span class="id" title="keyword">Require</span> <span class="id" title="keyword">Export</span> <a class="idref" href="plir_rocq_func_shared.html#"><span class="id" title="library">plir_rocq_func_shared</span></a>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;Everything&nbsp;we&nbsp;need&nbsp;is&nbsp;inherited:<br/>
+&nbsp;&nbsp;&nbsp;-&nbsp;<span class="inlinecode"><span class="id" title="var">Env</span></span> <span class="inlinecode"><span class="id" title="var">A</span></span> <span class="inlinecode">:=</span> <span class="inlinecode"><span class="id" title="var">list</span></span> <span class="inlinecode">(<span class="id" title="var">string</span></span> <span class="inlinecode">×</span> <span class="inlinecode"><span class="id" title="var">A</span>)</span>,&nbsp;<span class="inlinecode"><span class="id" title="var">extend</span></span> <span class="inlinecode"><span class="id" title="var">x</span></span> <span class="inlinecode"><span class="id" title="var">v</span></span> <span class="inlinecode"><span class="id" title="var">env</span></span> <span class="inlinecode">:=</span> <span class="inlinecode">(<span class="id" title="var">x</span>,<span class="id" title="var">v</span>)::<span class="id" title="var">env</span></span>,<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="inlinecode"><span class="id" title="var">lookup</span></span>,&nbsp;<span class="inlinecode"><span class="id" title="var">lookup_extend_eq</span></span>,&nbsp;<span class="inlinecode"><span class="id" title="var">lookup_extend_ne</span></span>&nbsp;from&nbsp;the&nbsp;AE<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;shared&nbsp;library;<br/>
+&nbsp;&nbsp;&nbsp;-&nbsp;<span class="inlinecode"><span class="id" title="var">string_eqb_refl</span></span>,&nbsp;<span class="inlinecode"><span class="id" title="var">string_eqb_sym</span></span>&nbsp;from&nbsp;the&nbsp;IDs&nbsp;shared&nbsp;library.<br/>
+&nbsp;&nbsp;&nbsp;The&nbsp;TYPE&nbsp;CONTEXT&nbsp;used&nbsp;by&nbsp;the&nbsp;type&nbsp;checker&nbsp;is&nbsp;just&nbsp;<span class="inlinecode"><span class="id" title="var">Env</span></span> <span class="inlinecode"><span class="id" title="var">Ty</span></span>&nbsp;-&nbsp;the&nbsp;very<br/>
+&nbsp;&nbsp;&nbsp;same&nbsp;association-list&nbsp;machinery,&nbsp;carrying&nbsp;types&nbsp;instead&nbsp;of&nbsp;values.&nbsp;*)</span><br/>
+</div>
+</div><!-- #main -->
+<div id="sitefooter">
+A machine-checked development of programming languages in the Rocq&nbsp;prover
+(EECS&nbsp;662, University of Kansas). Generated from the Rocq sources with coqdoc.
+</div>
+</div><!-- #page -->
+</body>
+</html>

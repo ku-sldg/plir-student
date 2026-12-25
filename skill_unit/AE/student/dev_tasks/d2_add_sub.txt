@@ -1,0 +1,3 @@
+Prove a lemma named add_sub stating that for every AE e, Minus (Plus e (Num 1)) (Num 1) is ae_equiv to e.
+
+Put your work in Task.v in this directory. The lecture (plir_ae_lecture.v) and shared library (plir_rocq_ae_shared.v) are here. Write files with your file tools and compile with this command on its own: coqc -Q . "" Task.v

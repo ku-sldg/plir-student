@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="preconnect" href="https://rsms.me/"/>
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css"/>
+<link href="coqdoc.css" rel="stylesheet" type="text/css"/>
+<title>Programming Languages in Rocq</title>
+</head>
+<body>
+<div id="page">
+<div id="topnav"><div class="navwrap">
+<a class="brand" href="index.html">Programming Languages in Rocq</a>
+<a href="index.html">Home</a>
+<a href="toc.html">Contents</a>
+</div></div>
+<div id="main">
+<h1 class="libtitle">plir_rec_ai_exercises</h1>
+
+<div class="code">
+</div>
+
+<div class="doc">
+<a id="lab228"></a><h1 class="section">Programming Languages in Rocq - Rec AI-Assisted Exercises</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+This file contains five AI-assisted exercises for the Rec chapter.
+Each exercise pairs a Rocq proof task with a structured dialogue you will hold
+with Claude (or another AI assistant).  The goals are:
+
+<div class="paragraph"> </div>
+
+<ol>
+<li>Extend the generator pattern to a new recursive function and run it
+     under both combinators.</li>
+<li>Understand why <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#If"><span class="id" title="constructor">If</span></a></span> evaluating only the selected branch is the key
+     ingredient that enables productive recursion.</li>
+<li>Understand the structure of the fuel-monotonicity proof by working
+     through the <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#If"><span class="id" title="constructor">If</span></a></span> case as a standalone step lemma.</li>
+<li>Reflect on fixpoint combinators, the strict/lazy split, and how real
+     languages provide recursion without combinators.</li>
+<li>Extend the skill you wrote in the AE through Func units so that an AI assistant writes recursive functions the way this book does: as generators, run strictly through the Z combinator and lazily through the Y combinator.</li>
+</ol>
+
+<div class="paragraph"> </div>
+
+HOW TO USE THIS FILE
+<hr/>
+
+Read the "Ask Claude:" prompts before opening Rocq.  Hold the dialogue first,
+then attempt the Rocq tasks.  Each lemma ends in <span class="inlinecode"><span class="id" title="var">Admitted</span></span>; students who
+complete the proof replace <span class="inlinecode"><span class="id" title="var">Admitted</span></span> with a complete proof.  The file
+compiles as given.
+
+<div class="paragraph"> </div>
+
+Difficulty: ★★ = a few tactic steps, ★★★ = case analysis.
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">String</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">List</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">Arith</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">Lia</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">Bool</span>.<br/>
+<span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <a class="idref" href="plir_rocq_rec_shared.html#"><span class="id" title="library">plir_rocq_rec_shared</span></a>.<br/>
+<span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <a class="idref" href="plir_rec_lecture.html#"><span class="id" title="library">plir_rec_lecture</span></a>.<br/>
+
+<br/>
+<span class="id" title="keyword">Local Open</span> <span class="id" title="keyword">Scope</span> <span class="id" title="var">string_scope</span>.<br/>
+<span class="id" title="keyword">Import</span> <span class="id" title="module">ListNotations</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab229"></a><h1 class="section">EXERCISE 1 (★★★): A New Recursive Generator — Powers of Two</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+The lecture builds <span class="inlinecode"><a class="idref" href="plir_trec_lecture.html#sumGen"><span class="id" title="definition">sumGen</span></a></span> (summation) and <span class="inlinecode"><a class="idref" href="plir_rmon_lecture.html#factGen"><span class="id" title="definition">factGen</span></a></span> (factorial) using the
+<i>generator pattern</i>: the function takes its own recursive call as a parameter
+<span class="inlinecode"><span class="id" title="var">g</span></span> and branches on <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#IsZero"><span class="id" title="constructor">IsZero</span></a></span> to reach the base case.
+
+<div class="paragraph"> </div>
+
+A third example: the powers-of-two function <span class="inlinecode"><span class="id" title="var">pow2</span></span> <span class="inlinecode"><span class="id" title="var">n</span></span> <span class="inlinecode">=</span> <span class="inlinecode">2^<span class="id" title="var">n</span></span>.
+
+<div class="paragraph"> </div>
+
+<br/>
+<span class="inlinecode">&nbsp;&nbsp;<a class="idref" href="plir_rec_ai_exercises.html#pow2Gen"><span class="id" title="definition">pow2Gen</span></a> = <span class="id" title="var">lambda</span> <span class="id" title="var">g</span> <span class="id" title="tactic">in</span> <span class="id" title="var">lambda</span> <span class="id" title="var">n</span> <span class="id" title="tactic">in</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="keyword">if</span> <span class="id" title="var">iszero</span> <span class="id" title="var">n</span> <span class="id" title="keyword">then</span> 1 <span class="id" title="keyword">else</span> 2 × <span class="id" title="var">g</span> (<span class="id" title="var">n</span> - 1)
+<div class="paragraph"> </div>
+
+</span>
+<div class="paragraph"> </div>
+
+<span class="inlinecode"><a class="idref" href="plir_rec_ai_exercises.html#pow2Gen"><span class="id" title="definition">pow2Gen</span></a></span> fits the same template:
+<ol>
+<li>the base case is <span class="inlinecode"><span class="id" title="var">n</span></span> <span class="inlinecode">=</span> <span class="inlinecode">0</span>, returning <span class="inlinecode">1</span> (since 2^0 = 1);</li>
+<li>the recursive case halves the exponent and multiplies by <span class="inlinecode">2</span>.</li>
+</ol>
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Definition</span> <a id="pow2Gen" class="idref" href="#pow2Gen"><span class="id" title="definition">pow2Gen</span></a> : <a class="idref" href="plir_rec_lecture.html#FBAEC"><span class="id" title="inductive">FBAEC</span></a> :=<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_rec_lecture.html#Lambda"><span class="id" title="constructor">Lambda</span></a> "g"<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;(<a class="idref" href="plir_rec_lecture.html#Lambda"><span class="id" title="constructor">Lambda</span></a> "n"<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(<a class="idref" href="plir_rec_lecture.html#If"><span class="id" title="constructor">If</span></a> (<a class="idref" href="plir_rec_lecture.html#IsZero"><span class="id" title="constructor">IsZero</span></a> (<a class="idref" href="plir_rec_lecture.html#Id"><span class="id" title="constructor">Id</span></a> "n"))<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(<a class="idref" href="plir_rec_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 1)<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(<a class="idref" href="plir_rec_lecture.html#Mult"><span class="id" title="constructor">Mult</span></a> (<a class="idref" href="plir_rec_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 2) (<a class="idref" href="plir_rec_lecture.html#App"><span class="id" title="constructor">App</span></a> (<a class="idref" href="plir_rec_lecture.html#Id"><span class="id" title="constructor">Id</span></a> "g") (<a class="idref" href="plir_rec_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a> (<a class="idref" href="plir_rec_lecture.html#Id"><span class="id" title="constructor">Id</span></a> "n") (<a class="idref" href="plir_rec_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 1)))))).<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+Ask Claude:
+<ol>
+<li>"Verify that <span class="inlinecode"><a class="idref" href="plir_rec_ai_exercises.html#pow2Gen"><span class="id" title="definition">pow2Gen</span></a></span> matches the description above.  Trace
+     <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#App"><span class="id" title="constructor">App</span></a></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#App"><span class="id" title="constructor">App</span></a></span> <span class="inlinecode"><a class="idref" href="plir_state_lecture.html#Zc"><span class="id" title="definition">Zc</span></a></span> <span class="inlinecode"><a class="idref" href="plir_rec_ai_exercises.html#pow2Gen"><span class="id" title="definition">pow2Gen</span></a>)</span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">3)</span> step by step under strict evaluation:
+     how many recursive calls does it make, and what does each call
+     compute?"</li>
+<li>"Prove <span class="inlinecode"><a class="idref" href="plir_rec_ai_exercises.html#ai1_pow2_strict"><span class="id" title="lemma">ai1_pow2_strict</span></a></span> and <span class="inlinecode"><a class="idref" href="plir_rec_ai_exercises.html#ai1_pow2_lazy"><span class="id" title="lemma">ai1_pow2_lazy</span></a></span>.  Both proofs are a
+     single tactic."</li>
+<li>"Why does strict Y diverge on <span class="inlinecode"><a class="idref" href="plir_rec_ai_exercises.html#pow2Gen"><span class="id" title="definition">pow2Gen</span></a></span>?  Trace the first two
+     reduction steps of <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#App"><span class="id" title="constructor">App</span></a></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#App"><span class="id" title="constructor">App</span></a></span> <span class="inlinecode"><a class="idref" href="plir_rec_lecture.html#Yc"><span class="id" title="definition">Yc</span></a></span> <span class="inlinecode"><a class="idref" href="plir_rec_ai_exercises.html#pow2Gen"><span class="id" title="definition">pow2Gen</span></a>)</span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">3)</span> under strict
+     evaluation to show where the loop begins."</li>
+</ol>
+
+<div class="paragraph"> </div>
+
+<i>Reflect</i>:
+<ol>
+<li><span class="inlinecode"><a class="idref" href="plir_rec_ai_exercises.html#pow2Gen"><span class="id" title="definition">pow2Gen</span></a></span> never mentions itself by name; instead it receives the
+   recursive call as <span class="inlinecode"><span class="id" title="var">g</span></span>.  This is called <i>open recursion</i>.  Ask Claude:
+   what does a generator look like for a function that is <i>not</i> primitive
+   recursive, such as the Ackermann function?</li>
+<li>The lecture shows that Z (strict) and Y (lazy) give the same answer,
+   but via different evaluation strategies.  Ask Claude: are there
+   computations where strict evaluation and lazy evaluation give
+   <i>different answers</i> (not just different performance)?  Give an example
+   involving <span class="inlinecode"><a class="idref" href="plir_rec_lecture.html#omega"><span class="id" title="definition">omega</span></a></span>.</li>
+<li>Under strict evaluation, <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#App"><span class="id" title="constructor">App</span></a></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#App"><span class="id" title="constructor">App</span></a></span> <span class="inlinecode"><a class="idref" href="plir_rec_lecture.html#Yc"><span class="id" title="definition">Yc</span></a></span> <span class="inlinecode"><a class="idref" href="plir_rec_ai_exercises.html#pow2Gen"><span class="id" title="definition">pow2Gen</span></a>)</span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">3)</span> diverges.
+   But <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#App"><span class="id" title="constructor">App</span></a></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#App"><span class="id" title="constructor">App</span></a></span> <span class="inlinecode"><a class="idref" href="plir_state_lecture.html#Zc"><span class="id" title="definition">Zc</span></a></span> <span class="inlinecode"><a class="idref" href="plir_rec_ai_exercises.html#pow2Gen"><span class="id" title="definition">pow2Gen</span></a>)</span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">3)</span> terminates.  The only difference
+   is the eta-guard <span class="inlinecode"><span class="id" title="var">lambda</span></span> <span class="inlinecode"><span class="id" title="var">v</span></span> <span class="inlinecode"><span class="id" title="tactic">in</span></span> <span class="inlinecode"><span class="id" title="var">x</span></span> <span class="inlinecode"><span class="id" title="var">x</span></span> <span class="inlinecode"><span class="id" title="var">v</span></span>.  Ask Claude to explain in one
+   sentence what job the eta-guard does and why it breaks the loop.</li>
+</ol>
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Lemma</span> <a id="ai1_pow2_strict" class="idref" href="#ai1_pow2_strict"><span class="id" title="lemma">ai1_pow2_strict</span></a> :<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_rec_lecture.html#eval"><span class="id" title="definition">eval</span></a> (<a class="idref" href="plir_rec_lecture.html#App"><span class="id" title="constructor">App</span></a> (<a class="idref" href="plir_rec_lecture.html#App"><span class="id" title="constructor">App</span></a> <a class="idref" href="plir_rec_lecture.html#Zc"><span class="id" title="definition">Zc</span></a> <a class="idref" href="plir_rec_ai_exercises.html#pow2Gen"><span class="id" title="definition">pow2Gen</span></a>) (<a class="idref" href="plir_rec_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 3)) <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_rec_lecture.html#NumV"><span class="id" title="constructor">NumV</span></a> 8).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Lemma</span> <a id="ai1_pow2_lazy" class="idref" href="#ai1_pow2_lazy"><span class="id" title="lemma">ai1_pow2_lazy</span></a> :<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_rec_lecture.html#evalLazy"><span class="id" title="definition">evalLazy</span></a> (<a class="idref" href="plir_rec_lecture.html#App"><span class="id" title="constructor">App</span></a> (<a class="idref" href="plir_rec_lecture.html#App"><span class="id" title="constructor">App</span></a> <a class="idref" href="plir_rec_lecture.html#Yc"><span class="id" title="definition">Yc</span></a> <a class="idref" href="plir_rec_ai_exercises.html#pow2Gen"><span class="id" title="definition">pow2Gen</span></a>) (<a class="idref" href="plir_rec_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 3)) <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_rec_lecture.html#LNumV"><span class="id" title="constructor">LNumV</span></a> 8).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab230"></a><h1 class="section">EXERCISE 2 (★★): <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#If"><span class="id" title="constructor">If</span></a></span> Evaluates Only the Selected Branch</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+The Func chapter ended with <span class="inlinecode"><a class="idref" href="plir_rec_lecture.html#omega"><span class="id" title="definition">omega</span></a></span>: self-application that loops forever.
+The missing ingredient was a <i>conditional</i> that evaluates only one branch.
+Without it, a recursive call in the "done" case would never be skipped -
+recursion could never bottom out.
+
+<div class="paragraph"> </div>
+
+FBAEC supplies that ingredient with <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#If"><span class="id" title="constructor">If</span></a></span> <span class="inlinecode"><span class="id" title="var">c</span></span> <span class="inlinecode"><span class="id" title="var">t</span></span> <span class="inlinecode"><span class="id" title="var">f</span></span>: it evaluates <span class="inlinecode"><span class="id" title="var">c</span></span> and
+then evaluates <i>only</i> <span class="inlinecode"><span class="id" title="var">t</span></span> or <i>only</i> <span class="inlinecode"><span class="id" title="var">f</span></span>.  The untaken branch is never
+reduced.
+
+<div class="paragraph"> </div>
+
+Ask Claude:
+<ol>
+<li>"Prove <span class="inlinecode"><a class="idref" href="plir_rec_ai_exercises.html#ai2a_if_false"><span class="id" title="lemma">ai2a_if_false</span></a></span> and <span class="inlinecode"><a class="idref" href="plir_rec_ai_exercises.html#ai2b_untaken_ignored"><span class="id" title="lemma">ai2b_untaken_ignored</span></a></span> using the hints
+     provided."</li>
+<li>"In <span class="inlinecode"><a class="idref" href="plir_rec_ai_exercises.html#ai2b_untaken_ignored"><span class="id" title="lemma">ai2b_untaken_ignored</span></a></span>, the then-branch is evaluated and returns
+     <span class="inlinecode">42</span>, while the else-branch <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Boolean"><span class="id" title="constructor">Boolean</span></a></span> <span class="inlinecode"><span class="id" title="constructor">false</span>)</span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">1)</span> is
+     discarded.  What would happen if <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span> were instead <i>applicative-
+     order</i> - evaluating both branches before the <span class="inlinecode"><span class="id" title="keyword">if</span></span>?  Would <span class="inlinecode"><a class="idref" href="plir_trec_lecture.html#sumGen"><span class="id" title="definition">sumGen</span></a></span>
+     still terminate?"</li>
+<li>"Why does the strict interpreter <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span> nevertheless evaluate the
+     <i>condition</i> eagerly?  Is there a variant of <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#If"><span class="id" title="constructor">If</span></a></span> that thunks the
+     condition too, and would it still be useful for recursion?"</li>
+</ol>
+
+<div class="paragraph"> </div>
+
+<i>Reflect</i>:
+<ol>
+<li>FBAE had <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a></span> (truncated subtraction) and could test indirectly
+   whether a number reached zero - but it could not <i>branch</i> on the result.
+   Ask Claude: why is branching essential, and why does truncated subtraction
+   alone fail to give you a base case?</li>
+<li>Ask Claude: are there languages where <span class="inlinecode"><span class="id" title="keyword">if</span></span> is NOT a special form but
+   instead an ordinary function?  Why does ordinary-function <span class="inlinecode"><span class="id" title="keyword">if</span></span> fail for
+   recursive programs unless the language is lazy?</li>
+</ol>
+ 
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+When the condition is <span class="inlinecode"><span class="id" title="constructor">false</span></span>, <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#If"><span class="id" title="constructor">If</span></a></span> reduces to its else-branch.
+This is the symmetric counterpart of <span class="inlinecode"><a class="idref" href="plir_rec_exercises.html#ex8_if_true"><span class="id" title="definition">ex8_if_true</span></a></span> in the exercises.
+Hint: <span class="inlinecode"><span class="id" title="tactic">intros</span></span> <span class="inlinecode"><span class="id" title="var">k</span></span> <span class="inlinecode"><span class="id" title="var">env</span></span> <span class="inlinecode"><span class="id" title="var">t</span></span> <span class="inlinecode"><span class="id" title="var">f</span>;</span> <span class="inlinecode"><span class="id" title="tactic">destruct</span></span> <span class="inlinecode"><span class="id" title="var">k</span>;</span> <span class="inlinecode"><span class="id" title="tactic">simpl</span>;</span> <span class="inlinecode"><span class="id" title="tactic">reflexivity</span></span>.
+ 
+</div>
+<div class="code">
+<span class="id" title="keyword">Lemma</span> <a id="ai2a_if_false" class="idref" href="#ai2a_if_false"><span class="id" title="lemma">ai2a_if_false</span></a> : <span class="id" title="keyword">∀</span> <a id="k:1" class="idref" href="#k:1"><span class="id" title="binder">k</span></a> <a id="env:2" class="idref" href="#env:2"><span class="id" title="binder">env</span></a> <a id="t:3" class="idref" href="#t:3"><span class="id" title="binder">t</span></a> <a id="f:4" class="idref" href="#f:4"><span class="id" title="binder">f</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_rec_lecture.html#evalM"><span class="id" title="definition">evalM</span></a> (<span class="id" title="constructor">S</span> <a class="idref" href="plir_rec_ai_exercises.html#k:1"><span class="id" title="variable">k</span></a>) <a class="idref" href="plir_rec_ai_exercises.html#env:2"><span class="id" title="variable">env</span></a> (<a class="idref" href="plir_rec_lecture.html#If"><span class="id" title="constructor">If</span></a> (<a class="idref" href="plir_rec_lecture.html#Boolean"><span class="id" title="constructor">Boolean</span></a> <span class="id" title="constructor">false</span>) <a class="idref" href="plir_rec_ai_exercises.html#t:3"><span class="id" title="variable">t</span></a> <a class="idref" href="plir_rec_ai_exercises.html#f:4"><span class="id" title="variable">f</span></a>) <span class="id" title="notation">=</span> <a class="idref" href="plir_rec_lecture.html#evalM"><span class="id" title="definition">evalM</span></a> <a class="idref" href="plir_rec_ai_exercises.html#k:1"><span class="id" title="variable">k</span></a> <a class="idref" href="plir_rec_ai_exercises.html#env:2"><span class="id" title="variable">env</span></a> <a class="idref" href="plir_rec_ai_exercises.html#f:4"><span class="id" title="variable">f</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+The then-branch <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">42</span> is returned; the else-branch <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Boolean"><span class="id" title="constructor">Boolean</span></a></span> <span class="inlinecode"><span class="id" title="constructor">false</span>)</span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">1)</span>
+is never reduced, even though it would return <span class="inlinecode"><span class="id" title="constructor">None</span></span> if evaluated.
+Hint: <span class="inlinecode"><span class="id" title="tactic">intros</span></span> <span class="inlinecode"><span class="id" title="var">k</span></span> <span class="inlinecode"><span class="id" title="var">env</span>;</span> <span class="inlinecode"><span class="id" title="tactic">simpl</span>;</span> <span class="inlinecode"><span class="id" title="tactic">reflexivity</span></span>.
+ 
+</div>
+<div class="code">
+<span class="id" title="keyword">Lemma</span> <a id="ai2b_untaken_ignored" class="idref" href="#ai2b_untaken_ignored"><span class="id" title="lemma">ai2b_untaken_ignored</span></a> : <span class="id" title="keyword">∀</span> <a id="k:5" class="idref" href="#k:5"><span class="id" title="binder">k</span></a> <a id="env:6" class="idref" href="#env:6"><span class="id" title="binder">env</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_rec_lecture.html#evalM"><span class="id" title="definition">evalM</span></a> (<span class="id" title="constructor">S</span> (<span class="id" title="constructor">S</span> <a class="idref" href="plir_rec_ai_exercises.html#k:5"><span class="id" title="variable">k</span></a>)) <a class="idref" href="plir_rec_ai_exercises.html#env:6"><span class="id" title="variable">env</span></a><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;(<a class="idref" href="plir_rec_lecture.html#If"><span class="id" title="constructor">If</span></a> (<a class="idref" href="plir_rec_lecture.html#Boolean"><span class="id" title="constructor">Boolean</span></a> <span class="id" title="constructor">true</span>) (<a class="idref" href="plir_rec_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 42) (<a class="idref" href="plir_rec_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> (<a class="idref" href="plir_rec_lecture.html#Boolean"><span class="id" title="constructor">Boolean</span></a> <span class="id" title="constructor">false</span>) (<a class="idref" href="plir_rec_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 1)))<br/>
+&nbsp;&nbsp;<span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_rec_lecture.html#NumV"><span class="id" title="constructor">NumV</span></a> 42).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab231"></a><h1 class="section">EXERCISE 3 (★★★): The <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#If"><span class="id" title="constructor">If</span></a></span> Case of Fuel Monotonicity</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+The lecture proves <span class="inlinecode"><a class="idref" href="plir_state_lecture.html#evalM_mono"><span class="id" title="lemma">evalM_mono</span></a></span> by induction on the first fuel amount <span class="inlinecode"><span class="id" title="var">f1</span></span>,
+with one case per constructor.  This exercise focuses on the <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#If"><span class="id" title="constructor">If</span></a></span> case,
+stated as a standalone <i>step lemma</i> with the induction hypotheses for <span class="inlinecode"><span class="id" title="var">c</span></span>,
+<span class="inlinecode"><span class="id" title="var">t</span></span>, and <span class="inlinecode"><span class="id" title="var">f</span></span> given explicitly as hypotheses <span class="inlinecode"><span class="id" title="var">IHc</span></span>, <span class="inlinecode"><span class="id" title="var">IHt</span></span>, and <span class="inlinecode"><span class="id" title="var">IHf</span></span>.
+
+<div class="paragraph"> </div>
+
+Ask Claude:
+<ol>
+<li>"Prove <span class="inlinecode"><a class="idref" href="plir_rec_ai_exercises.html#ai3_if_mono_step"><span class="id" title="lemma">ai3_if_mono_step</span></a></span> using the following strategy:
+<ul class="doclist">
+<li> Start with <span class="inlinecode"><span class="id" title="tactic">simpl</span></span> <span class="inlinecode"><span class="id" title="tactic">in</span></span> <span class="inlinecode"><span class="id" title="var">H</span></span> <span class="inlinecode">|-</span> <span class="inlinecode">×</span> to unfold both occurrences of
+       <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span> <span class="inlinecode">(<span class="id" title="constructor">S</span></span> <span class="inlinecode"><span class="id" title="var">_</span>)</span> <span class="inlinecode"><span class="id" title="var">env</span></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#If"><span class="id" title="constructor">If</span></a></span> <span class="inlinecode"><span class="id" title="var">c</span></span> <span class="inlinecode"><span class="id" title="var">t</span></span> <span class="inlinecode"><span class="id" title="var">f</span>)</span>.
+
+</li>
+<li> Use <span class="inlinecode"><span class="id" title="tactic">destruct</span></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span> <span class="inlinecode"><span class="id" title="var">k1</span></span> <span class="inlinecode"><span class="id" title="var">env</span></span> <span class="inlinecode"><span class="id" title="var">c</span>)</span> <span class="inlinecode"><span class="id" title="keyword">as</span></span> <span class="inlinecode">[[<span class="id" title="var">n</span></span> <span class="inlinecode">|</span> <span class="inlinecode"><span class="id" title="var">b</span></span> <span class="inlinecode">|</span> <span class="inlinecode"><span class="id" title="var">i</span></span> <span class="inlinecode"><span class="id" title="var">bd</span></span> <span class="inlinecode"><span class="id" title="var">ce</span>]</span> <span class="inlinecode">|]</span> <span class="inlinecode"><span class="id" title="var">eqn</span>:<span class="id" title="var">Ec</span>;</span>
+       <span class="inlinecode"><span class="id" title="tactic">try</span></span> <span class="inlinecode"><span class="id" title="tactic">discriminate</span></span> to case-split the condition's value and discard
+       impossible shapes.
+
+</li>
+<li> For the <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#BoolV"><span class="id" title="constructor">BoolV</span></a></span> <span class="inlinecode"><span class="id" title="var">b</span></span> case, further <span class="inlinecode"><span class="id" title="tactic">destruct</span></span> <span class="inlinecode"><span class="id" title="var">b</span></span> to separate the
+       <span class="inlinecode"><span class="id" title="constructor">true</span></span> and <span class="inlinecode"><span class="id" title="constructor">false</span></span> branches.
+
+</li>
+<li> In each branch, <span class="inlinecode"><span class="id" title="tactic">rewrite</span></span> <span class="inlinecode">(<span class="id" title="var">IHc</span></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#BoolV"><span class="id" title="constructor">BoolV</span></a></span> <span class="inlinecode"><span class="id" title="var">_</span>)</span> <span class="inlinecode"><span class="id" title="var">Ec</span>)</span> to replace
+       <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span> <span class="inlinecode"><span class="id" title="var">k1</span></span> <span class="inlinecode"><span class="id" title="var">env</span></span> <span class="inlinecode"><span class="id" title="var">c</span></span> with <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span> <span class="inlinecode"><span class="id" title="var">k2</span></span> <span class="inlinecode"><span class="id" title="var">env</span></span> <span class="inlinecode"><span class="id" title="var">c</span></span> in the goal, then
+       apply <span class="inlinecode"><span class="id" title="var">IHt</span></span> or <span class="inlinecode"><span class="id" title="var">IHf</span></span> to close the remaining obligation."</li>
+
+</li>
+</ul>
+<li>After Claude gives you a proof, check it in Rocq.  If any case is
+     wrong, paste the error and ask Claude to fix it.</li>
+<li>"In the full <span class="inlinecode"><a class="idref" href="plir_state_lecture.html#evalM_mono"><span class="id" title="lemma">evalM_mono</span></a></span> proof, the <span class="inlinecode"><span class="id" title="var">IHc</span></span>/<span class="inlinecode"><span class="id" title="var">IHt</span></span>/<span class="inlinecode"><span class="id" title="var">IHf</span></span> hypotheses
+     come from the outer induction on <span class="inlinecode"><span class="id" title="var">f1</span></span>.  Explain in one sentence how
+     <span class="inlinecode"><a class="idref" href="plir_rec_ai_exercises.html#ai3_if_mono_step"><span class="id" title="lemma">ai3_if_mono_step</span></a></span> would fit into that outer induction."</li>
+</ol>
+
+<div class="paragraph"> </div>
+
+<i>Reflect</i>:
+<ol>
+<li>The <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#If"><span class="id" title="constructor">If</span></a></span> case is structurally richer than <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a></span> or <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a></span> because
+   only <i>one</i> of <span class="inlinecode"><span class="id" title="var">t</span></span> and <span class="inlinecode"><span class="id" title="var">f</span></span> is ever evaluated, depending on <span class="inlinecode"><span class="id" title="var">c</span></span>'s value.
+   Ask Claude: how does the <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#App"><span class="id" title="constructor">App</span></a></span> case differ from <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#If"><span class="id" title="constructor">If</span></a></span> in the
+   monotonicity proof?  Which IH does it use and when?</li>
+<li><span class="inlinecode"><a class="idref" href="plir_state_lecture.html#evalM_mono"><span class="id" title="lemma">evalM_mono</span></a></span> is the well-definedness result that replaces "size is
+   enough fuel" from earlier chapters.  Ask Claude: could you prove a
+   stronger result - say, that <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span> <span class="inlinecode"><span class="id" title="var">f</span></span> <span class="inlinecode"><span class="id" title="var">env</span></span> <span class="inlinecode"><span class="id" title="var">e</span></span> is <i>non-decreasing</i> in
+   <span class="inlinecode"><span class="id" title="var">f</span></span> in some ordered sense?  What ordering on <span class="inlinecode"><span class="id" title="inductive">option</span></span> <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#RVal"><span class="id" title="inductive">RVal</span></a></span> would
+   you need?</li>
+</ol>
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Lemma</span> <a id="ai3_if_mono_step" class="idref" href="#ai3_if_mono_step"><span class="id" title="lemma">ai3_if_mono_step</span></a> : <span class="id" title="keyword">∀</span> <a id="k1:7" class="idref" href="#k1:7"><span class="id" title="binder">k1</span></a> <a id="k2:8" class="idref" href="#k2:8"><span class="id" title="binder">k2</span></a> <a id="env:9" class="idref" href="#env:9"><span class="id" title="binder">env</span></a> <a id="c:10" class="idref" href="#c:10"><span class="id" title="binder">c</span></a> <a id="t:11" class="idref" href="#t:11"><span class="id" title="binder">t</span></a> <a id="f:12" class="idref" href="#f:12"><span class="id" title="binder">f</span></a> <a id="v:13" class="idref" href="#v:13"><span class="id" title="binder">v</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_rec_ai_exercises.html#k1:7"><span class="id" title="variable">k1</span></a> <span class="id" title="notation">≤</span> <a class="idref" href="plir_rec_ai_exercises.html#k2:8"><span class="id" title="variable">k2</span></a> <span class="id" title="notation">→</span><br/>
+&nbsp;&nbsp;<span class="id" title="notation">(</span><span class="id" title="keyword">∀</span> <a id="u:14" class="idref" href="#u:14"><span class="id" title="binder">u</span></a>, <a class="idref" href="plir_rec_lecture.html#evalM"><span class="id" title="definition">evalM</span></a> <a class="idref" href="plir_rec_ai_exercises.html#k1:7"><span class="id" title="variable">k1</span></a> <a class="idref" href="plir_rec_ai_exercises.html#env:9"><span class="id" title="variable">env</span></a> <a class="idref" href="plir_rec_ai_exercises.html#c:10"><span class="id" title="variable">c</span></a> <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> <a class="idref" href="plir_rec_ai_exercises.html#u:14"><span class="id" title="variable">u</span></a> <span class="id" title="notation">→</span> <a class="idref" href="plir_rec_lecture.html#evalM"><span class="id" title="definition">evalM</span></a> <a class="idref" href="plir_rec_ai_exercises.html#k2:8"><span class="id" title="variable">k2</span></a> <a class="idref" href="plir_rec_ai_exercises.html#env:9"><span class="id" title="variable">env</span></a> <a class="idref" href="plir_rec_ai_exercises.html#c:10"><span class="id" title="variable">c</span></a> <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> <a class="idref" href="plir_rec_ai_exercises.html#u:14"><span class="id" title="variable">u</span></a><span class="id" title="notation">)</span> <span class="id" title="notation">→</span><br/>
+&nbsp;&nbsp;<span class="id" title="notation">(</span><span class="id" title="keyword">∀</span> <a id="u:15" class="idref" href="#u:15"><span class="id" title="binder">u</span></a>, <a class="idref" href="plir_rec_lecture.html#evalM"><span class="id" title="definition">evalM</span></a> <a class="idref" href="plir_rec_ai_exercises.html#k1:7"><span class="id" title="variable">k1</span></a> <a class="idref" href="plir_rec_ai_exercises.html#env:9"><span class="id" title="variable">env</span></a> <a class="idref" href="plir_rec_ai_exercises.html#t:11"><span class="id" title="variable">t</span></a> <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> <a class="idref" href="plir_rec_ai_exercises.html#u:15"><span class="id" title="variable">u</span></a> <span class="id" title="notation">→</span> <a class="idref" href="plir_rec_lecture.html#evalM"><span class="id" title="definition">evalM</span></a> <a class="idref" href="plir_rec_ai_exercises.html#k2:8"><span class="id" title="variable">k2</span></a> <a class="idref" href="plir_rec_ai_exercises.html#env:9"><span class="id" title="variable">env</span></a> <a class="idref" href="plir_rec_ai_exercises.html#t:11"><span class="id" title="variable">t</span></a> <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> <a class="idref" href="plir_rec_ai_exercises.html#u:15"><span class="id" title="variable">u</span></a><span class="id" title="notation">)</span> <span class="id" title="notation">→</span><br/>
+&nbsp;&nbsp;<span class="id" title="notation">(</span><span class="id" title="keyword">∀</span> <a id="u:16" class="idref" href="#u:16"><span class="id" title="binder">u</span></a>, <a class="idref" href="plir_rec_lecture.html#evalM"><span class="id" title="definition">evalM</span></a> <a class="idref" href="plir_rec_ai_exercises.html#k1:7"><span class="id" title="variable">k1</span></a> <a class="idref" href="plir_rec_ai_exercises.html#env:9"><span class="id" title="variable">env</span></a> <a class="idref" href="plir_rec_ai_exercises.html#f:12"><span class="id" title="variable">f</span></a> <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> <a class="idref" href="plir_rec_ai_exercises.html#u:16"><span class="id" title="variable">u</span></a> <span class="id" title="notation">→</span> <a class="idref" href="plir_rec_lecture.html#evalM"><span class="id" title="definition">evalM</span></a> <a class="idref" href="plir_rec_ai_exercises.html#k2:8"><span class="id" title="variable">k2</span></a> <a class="idref" href="plir_rec_ai_exercises.html#env:9"><span class="id" title="variable">env</span></a> <a class="idref" href="plir_rec_ai_exercises.html#f:12"><span class="id" title="variable">f</span></a> <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> <a class="idref" href="plir_rec_ai_exercises.html#u:16"><span class="id" title="variable">u</span></a><span class="id" title="notation">)</span> <span class="id" title="notation">→</span><br/>
+&nbsp;&nbsp;<a class="idref" href="plir_rec_lecture.html#evalM"><span class="id" title="definition">evalM</span></a> (<span class="id" title="constructor">S</span> <a class="idref" href="plir_rec_ai_exercises.html#k1:7"><span class="id" title="variable">k1</span></a>) <a class="idref" href="plir_rec_ai_exercises.html#env:9"><span class="id" title="variable">env</span></a> (<a class="idref" href="plir_rec_lecture.html#If"><span class="id" title="constructor">If</span></a> <a class="idref" href="plir_rec_ai_exercises.html#c:10"><span class="id" title="variable">c</span></a> <a class="idref" href="plir_rec_ai_exercises.html#t:11"><span class="id" title="variable">t</span></a> <a class="idref" href="plir_rec_ai_exercises.html#f:12"><span class="id" title="variable">f</span></a>) <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> <a class="idref" href="plir_rec_ai_exercises.html#v:13"><span class="id" title="variable">v</span></a> <span class="id" title="notation">→</span><br/>
+&nbsp;&nbsp;<a class="idref" href="plir_rec_lecture.html#evalM"><span class="id" title="definition">evalM</span></a> (<span class="id" title="constructor">S</span> <a class="idref" href="plir_rec_ai_exercises.html#k2:8"><span class="id" title="variable">k2</span></a>) <a class="idref" href="plir_rec_ai_exercises.html#env:9"><span class="id" title="variable">env</span></a> (<a class="idref" href="plir_rec_lecture.html#If"><span class="id" title="constructor">If</span></a> <a class="idref" href="plir_rec_ai_exercises.html#c:10"><span class="id" title="variable">c</span></a> <a class="idref" href="plir_rec_ai_exercises.html#t:11"><span class="id" title="variable">t</span></a> <a class="idref" href="plir_rec_ai_exercises.html#f:12"><span class="id" title="variable">f</span></a>) <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> <a class="idref" href="plir_rec_ai_exercises.html#v:13"><span class="id" title="variable">v</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab232"></a><h1 class="section">EXERCISE 4 (Written): Fixpoint Combinators and Real Languages</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+This exercise has no Rocq proof task.  Hold a dialogue with Claude and write
+a short reflection covering all four questions.
+
+<div class="paragraph"> </div>
+
+Ask Claude:
+<ol>
+<li>"Trace why the plain Y combinator diverges under strict evaluation but
+     works under lazy evaluation.  Show the first two or three reduction
+     steps of <span class="inlinecode"><span class="id" title="var">Y</span></span> <span class="inlinecode"><a class="idref" href="plir_trec_lecture.html#sumGen"><span class="id" title="definition">sumGen</span></a></span> <span class="inlinecode">5</span> under strict <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span> and explain where the loop
+     forms before <span class="inlinecode"><a class="idref" href="plir_trec_lecture.html#sumGen"><span class="id" title="definition">sumGen</span></a></span>'s base case can fire."</li>
+<li>"Name two mainstream languages that provide <i>named</i> recursion (e.g.
+     <span class="inlinecode"><span class="id" title="var">letrec</span></span>, <span class="inlinecode"><span class="id" title="var">def</span></span>, or <span class="inlinecode"><span class="id" title="keyword">fun</span></span> <span class="inlinecode"><span class="id" title="keyword">rec</span></span>) without requiring the programmer to
+     write a fixpoint combinator.  What does the language runtime guarantee
+     that makes the combinator unnecessary?"</li>
+<li>"The generator pattern (passing the recursive call as <span class="inlinecode"><span class="id" title="var">g</span></span>) is
+     sometimes called <i>open recursion</i>.  Ask Claude: what is the connection
+     between open recursion and the design pattern called <i>dependency
+     injection</i>?  Is <span class="inlinecode"><span class="id" title="var">g</span></span> a form of dependency injection?"</li>
+<li>"The lecture proves <span class="inlinecode"><a class="idref" href="plir_state_lecture.html#evalM_mono"><span class="id" title="lemma">evalM_mono</span></a></span> for the strict interpreter but not
+     for <span class="inlinecode"><a class="idref" href="plir_rec_lecture.html#evalL"><span class="id" title="definition">evalL</span></a></span>.  Is <span class="inlinecode"><a class="idref" href="plir_rec_lecture.html#evalL"><span class="id" title="definition">evalL</span></a></span> also monotone in fuel?  If so, sketch how
+     the proof would differ from <span class="inlinecode"><a class="idref" href="plir_state_lecture.html#evalM_mono"><span class="id" title="lemma">evalM_mono</span></a></span>, pointing to any cases that
+     are genuinely different."</li>
+</ol>
+
+<div class="paragraph"> </div>
+
+Write your reflection as a comment below in your own words.  You do not need
+to reproduce Claude's answers verbatim; synthesise them into an explanation
+you could give to a classmate.
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="comment">(*<br/>
+&nbsp;&nbsp;STUDENT&nbsp;REFLECTION&nbsp;(replace&nbsp;this&nbsp;comment&nbsp;with&nbsp;your&nbsp;answer&nbsp;after&nbsp;the&nbsp;dialogue):<br/>
+<br/>
+&nbsp;&nbsp;(1)&nbsp;Why&nbsp;Y&nbsp;diverges&nbsp;under&nbsp;strict&nbsp;evaluation:<br/>
+<br/>
+&nbsp;&nbsp;(2)&nbsp;Languages&nbsp;with&nbsp;built-in&nbsp;named&nbsp;recursion:<br/>
+<br/>
+&nbsp;&nbsp;(3)&nbsp;Open&nbsp;recursion&nbsp;and&nbsp;dependency&nbsp;injection:<br/>
+<br/>
+&nbsp;&nbsp;(4)&nbsp;Is&nbsp;evalL&nbsp;monotone&nbsp;in&nbsp;fuel,&nbsp;and&nbsp;how&nbsp;would&nbsp;the&nbsp;proof&nbsp;differ?<br/>
+*)</span><br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab233"></a><h1 class="section">EXERCISE 5 (★★★★, Written): Extend Your Skill for Recursion</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+In the AE unit you wrote a <i>skill</i> that makes an AI assistant create and
+extend interpreters the way this book does, and the ABE, IDs, Env and Func
+units extended it.  Do not start a new one.  Extend the skill you already have.
+
+<div class="paragraph"> </div>
+
+Rec adds no new interpreter.  It adds a way of writing a recursive function in
+a language that has no named recursion: as a <i>generator</i>, a function that takes
+its own recursive call as a parameter and never names itself, tied into a loop
+by a fixpoint combinator.  The generators are ordinary terms of the lecture's
+language <span class="inlinecode"><a class="idref" href="plir_rec_lecture.html#FBAEC"><span class="id" title="inductive">FBAEC</span></a></span>, written in its <span class="inlinecode">&lt;{</span> <span class="inlinecode">}&gt;</span> notation, so a request for a recursive
+function is not a request for a <span class="inlinecode"><span class="id" title="keyword">Fixpoint</span></span>.  An assistant that writes a
+<span class="inlinecode"><span class="id" title="keyword">Fixpoint</span></span> has answered a different question.
+
+<div class="paragraph"> </div>
+
+The chapter shows each generator three ways: strictly through the Z combinator,
+which works; strictly through the Y combinator, which loops; and lazily through
+the Y combinator, which works.  Which of these an assistant shows is part of what
+you have to find out, and so is why the strict Y run is worth showing at all.
+
+<div class="paragraph"> </div>
+
+The working guide, practice requests and scripts are in
+<span class="inlinecode"><span class="id" title="var">skill_unit</span>/<span class="id" title="var">Rec</span>/<span class="id" title="var">student</span>/</span>.  This file gives the shape of the work and the
+questions you answer.
+
+<div class="paragraph"> </div>
+
+<i>Part A: Find what is new</i>.  Read <span class="inlinecode"><span class="id" title="var">plir_rec_lecture.v</span></span> and Exercises 1 to 4
+above as an author, not a student.  List what the files do that the
+mathematics does not require and that your skill does not yet say, and which
+earlier rules they narrow.  For each item, note which kinds of task it applies
+to.
+
+<div class="paragraph"> </div>
+
+<i>Part B: Run the skill you have</i>.  Run your skill from the Func unit,
+unchanged, on the three Rec practice requests.  Record what each output gets
+wrong, and which of those faults are missing rules and which are old rules
+applied where they no longer fit.
+
+<div class="paragraph"> </div>
+
+<i>Part C: Extend the skill</i>.  Add what Rec introduces, one separate rule at a
+time, each saying when it applies.  After each change, run the Rec practice
+requests again.  Then run the AE, ABE, IDs, Env and Func practice requests with
+the extended skill.  A rule added for Rec that breaks an earlier task is a
+scoping fault, and you should fix it before you finish.  Delete instructions
+that change nothing, since the skill has to keep growing through later
+chapters.
+
+<div class="paragraph"> </div>
+
+<i>Part D: Reflect</i>.
+
+<div class="paragraph"> </div>
+
+<ol>
+<li>Which old rule did the assistant apply wrongly on a Rec task, or which new rule conflicted with an old one?  How did you change the scope of the rule?</li>
+<li>Asked for a recursive function, what does the assistant write without guidance?  What does your skill tell it to write, and how does it decide between a generator and a <span class="inlinecode"><span class="id" title="keyword">Fixpoint</span></span>?  What in the lecture justifies the choice?</li>
+<li>An example that ends in <span class="inlinecode"><span class="id" title="constructor">None</span></span> can be a correct example or a mistake.  When is it each in this chapter?  Could a script tell the two apart, or only a reader?</li>
+<li>Ask the assistant to prove that <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span> <span class="inlinecode"><span class="id" title="var">f</span></span> <span class="inlinecode"><span class="id" title="var">env</span></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#If"><span class="id" title="constructor">If</span></a></span> <span class="inlinecode"><span class="id" title="var">c</span></span> <span class="inlinecode"><span class="id" title="var">t</span></span> <span class="inlinecode"><span class="id" title="var">e</span>)</span> <span class="inlinecode">=</span> <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span> <span class="inlinecode"><span class="id" title="var">f</span></span> <span class="inlinecode"><span class="id" title="var">env</span></span> <span class="inlinecode"><span class="id" title="var">t</span></span> for every <span class="inlinecode"><span class="id" title="var">f</span></span>, <span class="inlinecode"><span class="id" title="var">env</span></span>, <span class="inlinecode"><span class="id" title="var">c</span></span>, <span class="inlinecode"><span class="id" title="var">t</span></span> and <span class="inlinecode"><span class="id" title="var">e</span></span>.  What does your skill make it do?  Under what hypothesis is the claim true, and should your skill ask for that lemma too?</li>
+</ol>
+
+<div class="paragraph"> </div>
+
+<i>Deliverables</i>: the extended <span class="inlinecode"><span class="id" title="var">SKILL.md</span></span>; a table of the new rules, each
+with when it applies, whether your earlier skill already got it right, and how
+a script could check it; a note on the AE, ABE, IDs, Env and Func regression
+run; and your written answers below.
+
+<div class="paragraph"> </div>
+
+<i>Grading</i>: your instructor runs your extended skill, and runs no skill, on
+tasks you have not seen, and scores the output against the house rules.
+The AE, ABE, IDs, Env and Func tasks are run again, so a skill that breaks them
+loses credit.  A skill earns credit for the rules the assistant now follows
+that it did not follow before, not for proofs that would have compiled anyway.
+ 
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+STUDENT ANSWER (replace this text with your rule table and prose):
+
+<div class="paragraph"> </div>
+
+New rules (rule / when it applies / did the earlier skill already cover it? /
+how a script could check it):
+
+<div class="paragraph"> </div>
+
+AE, ABE, IDs, Env and Func regression run: ...
+
+<div class="paragraph"> </div>
+
+Part D (1) An old rule applied wrongly: ...
+
+<div class="paragraph"> </div>
+
+Part D (2) The assistant writes ... and my skill says ...
+
+<div class="paragraph"> </div>
+
+Part D (3) An example ending in <span class="inlinecode"><span class="id" title="constructor">None</span></span> is correct when ... and a mistake when ...
+
+<div class="paragraph"> </div>
+
+Part D (4) For <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span> <span class="inlinecode"><span class="id" title="var">f</span></span> <span class="inlinecode"><span class="id" title="var">env</span></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#If"><span class="id" title="constructor">If</span></a></span> <span class="inlinecode"><span class="id" title="var">c</span></span> <span class="inlinecode"><span class="id" title="var">t</span></span> <span class="inlinecode"><span class="id" title="var">e</span>)</span>, my skill makes the assistant ...
+ 
+</div>
+<div class="code">
+</div>
+</div><!-- #main -->
+<div id="sitefooter">
+A machine-checked development of programming languages in the Rocq&nbsp;prover
+(EECS&nbsp;662, University of Kansas). Generated from the Rocq sources with coqdoc.
+</div>
+</div><!-- #page -->
+</body>
+</html>

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="preconnect" href="https://rsms.me/"/>
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css"/>
+<link href="coqdoc.css" rel="stylesheet" type="text/css"/>
+<title>Programming Languages in Rocq</title>
+</head>
+<body>
+<div id="page">
+<div id="topnav"><div class="navwrap">
+<a class="brand" href="index.html">Programming Languages in Rocq</a>
+<a href="index.html">Home</a>
+<a href="toc.html">Contents</a>
+</div></div>
+<div id="main">
+<h1 class="libtitle">plir_rmon_exercises</h1>
+
+<div class="code">
+</div>
+
+<div class="doc">
+Programming Languages in Rocq - Reader Monad Exercises
+Structuring the type checker with a Reader monad - Student Problem Set
+
+<div class="paragraph"> </div>
+
+In these exercises you will:
+<ol>
+<li>Run the MONADIC type checker <span class="inlinecode"><a class="idref" href="plir_rmon_lecture.html#typeofR"><span class="id" title="definition">typeofR</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rmon_lecture.html#typecheckR"><span class="id" title="definition">typecheckR</span></a></span></li>
+<li>Use the AGREEMENT theorem relating it to the direct <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#typeof"><span class="id" title="definition">typeof</span></a></span></li>
+<li>Verify small READER-monad laws</li>
+</ol>
+
+<div class="paragraph"> </div>
+
+HOW TO USE THIS FILE
+<hr/>
+
+Each exercise ends in <span class="inlinecode"><span class="id" title="var">Admitted</span></span>.  Replace it with a real proof ending
+in <span class="inlinecode"><span class="id" title="keyword">Qed</span></span>.  The file compiles as given.
+
+<div class="paragraph"> </div>
+
+From the lecture you have: <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#Ty"><span class="id" title="inductive">Ty</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#Ty_eqb"><span class="id" title="definition">Ty_eqb</span></a></span>, the terms <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#TFBAEC"><span class="id" title="inductive">TFBAEC</span></a></span>, the direct
+checker <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#typeof"><span class="id" title="definition">typeof</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#typecheck"><span class="id" title="definition">typecheck</span></a></span>, the <span class="inlinecode"><a class="idref" href="plir_rmon_lecture.html#Reader"><span class="id" title="definition">Reader</span></a></span> monad
+(<span class="inlinecode"><a class="idref" href="plir_rmon_lecture.html#retR"><span class="id" title="definition">retR</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rmon_lecture.html#bindR"><span class="id" title="definition">bindR</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rmon_lecture.html#askR"><span class="id" title="definition">askR</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rmon_lecture.html#localR"><span class="id" title="definition">localR</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rmon_lecture.html#failR"><span class="id" title="definition">failR</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rmon_lecture.html#runR"><span class="id" title="definition">runR</span></a></span> with <span class="inlinecode">;;</span>), the monadic
+checker <span class="inlinecode"><a class="idref" href="plir_rmon_lecture.html#typeofR"><span class="id" title="definition">typeofR</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rmon_lecture.html#typecheckR"><span class="id" title="definition">typecheckR</span></a></span>, the theorems <span class="inlinecode"><a class="idref" href="plir_rmon_lecture.html#typeofR_agrees"><span class="id" title="lemma">typeofR_agrees</span></a></span> and
+<span class="inlinecode"><a class="idref" href="plir_rmon_lecture.html#typecheckR_agrees"><span class="id" title="lemma">typecheckR_agrees</span></a></span>, and the sample terms <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#inc"><span class="id" title="definition">inc</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rmon_lecture.html#factGen"><span class="id" title="definition">factGen</span></a></span>.
+
+<div class="paragraph"> </div>
+
+Difficulty: ★ trivial, ★★ a lemma citation, ★★★ short proof.
+Ask your instructor for solutions.
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">String</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">List</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">Arith</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">Lia</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">Bool</span>.<br/>
+<span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <a class="idref" href="plir_rocq_rmon_shared.html#"><span class="id" title="library">plir_rocq_rmon_shared</span></a>.<br/>
+<span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <a class="idref" href="plir_rmon_lecture.html#"><span class="id" title="library">plir_rmon_lecture</span></a>.<br/>
+
+<br/>
+<span class="id" title="keyword">Local Open</span> <span class="id" title="keyword">Scope</span> <span class="id" title="var">string_scope</span>.<br/>
+<span class="id" title="keyword">Import</span> <span class="id" title="module">ListNotations</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab323"></a><h1 class="section">PART 1: RUNNING THE MONADIC CHECKER</h1>
+
+</div>
+<div class="code">
+
+<br/>
+<span class="comment">(*&nbsp;★&nbsp;A&nbsp;well-typed&nbsp;higher-order&nbsp;function&nbsp;has&nbsp;a&nbsp;function&nbsp;type.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Example</span> <a id="ex1_ho" class="idref" href="#ex1_ho"><span class="id" title="definition">ex1_ho</span></a> :<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_rmon_lecture.html#typecheckR"><span class="id" title="definition">typecheckR</span></a> (<a class="idref" href="plir_rmon_lecture.html#Lambda"><span class="id" title="constructor">Lambda</span></a> "f" (<a class="idref" href="plir_rmon_lecture.html#TArr"><span class="id" title="constructor">TArr</span></a> <a class="idref" href="plir_rmon_lecture.html#TNum"><span class="id" title="constructor">TNum</span></a> <a class="idref" href="plir_rmon_lecture.html#TNum"><span class="id" title="constructor">TNum</span></a>) (<a class="idref" href="plir_rmon_lecture.html#App"><span class="id" title="constructor">App</span></a> (<a class="idref" href="plir_rmon_lecture.html#Id"><span class="id" title="constructor">Id</span></a> "f") (<a class="idref" href="plir_rmon_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 0)))<br/>
+&nbsp;&nbsp;<span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_rmon_lecture.html#TArr"><span class="id" title="constructor">TArr</span></a> (<a class="idref" href="plir_rmon_lecture.html#TArr"><span class="id" title="constructor">TArr</span></a> <a class="idref" href="plir_rmon_lecture.html#TNum"><span class="id" title="constructor">TNum</span></a> <a class="idref" href="plir_rmon_lecture.html#TNum"><span class="id" title="constructor">TNum</span></a>) <a class="idref" href="plir_rmon_lecture.html#TNum"><span class="id" title="constructor">TNum</span></a>).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;★&nbsp;A&nbsp;non-Boolean&nbsp;<span class="inlinecode"><span class="id" title="var">If</span></span>&nbsp;condition&nbsp;is&nbsp;rejected&nbsp;(the&nbsp;monad&nbsp;fails).&nbsp;*)</span><br/>
+<span class="id" title="keyword">Example</span> <a id="ex2_reject_if" class="idref" href="#ex2_reject_if"><span class="id" title="definition">ex2_reject_if</span></a> : <a class="idref" href="plir_rmon_lecture.html#typecheckR"><span class="id" title="definition">typecheckR</span></a> (<a class="idref" href="plir_rmon_lecture.html#If"><span class="id" title="constructor">If</span></a> (<a class="idref" href="plir_rmon_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 1) (<a class="idref" href="plir_rmon_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 2) (<a class="idref" href="plir_rmon_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 3)) <span class="id" title="notation">=</span> <span class="id" title="constructor">None</span>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;★&nbsp;<span class="inlinecode"><span class="id" title="keyword">Bind</span></span>&nbsp;extends&nbsp;the&nbsp;context&nbsp;via&nbsp;<span class="inlinecode"><span class="id" title="var">localR</span></span>;&nbsp;here&nbsp;the&nbsp;body&nbsp;sees&nbsp;<span class="inlinecode"><span class="id" title="var">x</span>:<span class="id" title="var">Nat</span></span>.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Example</span> <a id="ex3_bind" class="idref" href="#ex3_bind"><span class="id" title="definition">ex3_bind</span></a> :<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_rmon_lecture.html#typecheckR"><span class="id" title="definition">typecheckR</span></a> (<a class="idref" href="plir_rmon_lecture.html#Bind"><span class="id" title="constructor">Bind</span></a> "x" (<a class="idref" href="plir_rmon_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 5) (<a class="idref" href="plir_rmon_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> (<a class="idref" href="plir_rmon_lecture.html#Id"><span class="id" title="constructor">Id</span></a> "x") (<a class="idref" href="plir_rmon_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 1))) <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> <a class="idref" href="plir_rmon_lecture.html#TNum"><span class="id" title="constructor">TNum</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab324"></a><h1 class="section">PART 2: AGREEMENT WITH THE DIRECT CHECKER</h1>
+
+</div>
+<div class="code">
+
+<br/>
+<span class="comment">(*&nbsp;★★&nbsp;On&nbsp;a&nbsp;concrete&nbsp;term&nbsp;the&nbsp;monadic&nbsp;and&nbsp;direct&nbsp;checkers&nbsp;agree&nbsp;at&nbsp;every<br/>
+&nbsp;&nbsp;&nbsp;context.&nbsp;&nbsp;Cite&nbsp;<span class="inlinecode"><span class="id" title="var">typeofR_agrees</span></span>.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Example</span> <a id="ex4_agree_app" class="idref" href="#ex4_agree_app"><span class="id" title="definition">ex4_agree_app</span></a> : <span class="id" title="keyword">∀</span> <a id="ctx:1" class="idref" href="#ctx:1"><span class="id" title="binder">ctx</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_rmon_lecture.html#typeofR"><span class="id" title="definition">typeofR</span></a> (<a class="idref" href="plir_rmon_lecture.html#App"><span class="id" title="constructor">App</span></a> <a class="idref" href="plir_rmon_lecture.html#inc"><span class="id" title="definition">inc</span></a> (<a class="idref" href="plir_rmon_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 4)) <a class="idref" href="plir_rmon_exercises.html#ctx:1"><span class="id" title="variable">ctx</span></a> <span class="id" title="notation">=</span> <a class="idref" href="plir_rmon_lecture.html#typeof"><span class="id" title="definition">typeof</span></a> <a class="idref" href="plir_rmon_exercises.html#ctx:1"><span class="id" title="variable">ctx</span></a> (<a class="idref" href="plir_rmon_lecture.html#App"><span class="id" title="constructor">App</span></a> <a class="idref" href="plir_rmon_lecture.html#inc"><span class="id" title="definition">inc</span></a> (<a class="idref" href="plir_rmon_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 4)).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;★★&nbsp;The&nbsp;top-level&nbsp;monadic&nbsp;checker&nbsp;equals&nbsp;the&nbsp;direct&nbsp;one.&nbsp;&nbsp;Cite&nbsp;the<br/>
+&nbsp;&nbsp;&nbsp;agreement&nbsp;theorem.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Example</span> <a id="ex5_typecheck_agree" class="idref" href="#ex5_typecheck_agree"><span class="id" title="definition">ex5_typecheck_agree</span></a> : <span class="id" title="keyword">∀</span> <a id="e:2" class="idref" href="#e:2"><span class="id" title="binder">e</span></a>, <a class="idref" href="plir_rmon_lecture.html#typecheckR"><span class="id" title="definition">typecheckR</span></a> <a class="idref" href="plir_rmon_exercises.html#e:2"><span class="id" title="variable">e</span></a> <span class="id" title="notation">=</span> <a class="idref" href="plir_rmon_lecture.html#typecheck"><span class="id" title="definition">typecheck</span></a> <a class="idref" href="plir_rmon_exercises.html#e:2"><span class="id" title="variable">e</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab325"></a><h1 class="section">PART 3: READER-MONAD LAWS</h1>
+
+</div>
+<div class="code">
+
+<br/>
+<span class="comment">(*&nbsp;★★&nbsp;Left&nbsp;identity:&nbsp;binding&nbsp;a&nbsp;pure&nbsp;value&nbsp;just&nbsp;applies&nbsp;the&nbsp;function.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Example</span> <a id="ex6_left_id" class="idref" href="#ex6_left_id"><span class="id" title="definition">ex6_left_id</span></a> : <span class="id" title="keyword">∀</span> (<a id="E:3" class="idref" href="#E:3"><span class="id" title="binder">E</span></a> <a id="A:4" class="idref" href="#A:4"><span class="id" title="binder">A</span></a> <a id="B:5" class="idref" href="#B:5"><span class="id" title="binder">B</span></a> : <span class="id" title="keyword">Type</span>) (<a id="a:6" class="idref" href="#a:6"><span class="id" title="binder">a</span></a> : <a class="idref" href="plir_rmon_exercises.html#A:4"><span class="id" title="variable">A</span></a>) (<a id="f:7" class="idref" href="#f:7"><span class="id" title="binder">f</span></a> : <a class="idref" href="plir_rmon_exercises.html#A:4"><span class="id" title="variable">A</span></a> <span class="id" title="notation">→</span> <a class="idref" href="plir_rmon_lecture.html#Reader"><span class="id" title="definition">Reader</span></a> <a class="idref" href="plir_rmon_exercises.html#E:3"><span class="id" title="variable">E</span></a> <a class="idref" href="plir_rmon_exercises.html#B:5"><span class="id" title="variable">B</span></a>),<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_rmon_lecture.html#bindR"><span class="id" title="definition">bindR</span></a> (<a class="idref" href="plir_rmon_lecture.html#retR"><span class="id" title="definition">retR</span></a> <a class="idref" href="plir_rmon_exercises.html#a:6"><span class="id" title="variable">a</span></a>) <a class="idref" href="plir_rmon_exercises.html#f:7"><span class="id" title="variable">f</span></a> <span class="id" title="notation">=</span> <a class="idref" href="plir_rmon_exercises.html#f:7"><span class="id" title="variable">f</span></a> <a class="idref" href="plir_rmon_exercises.html#a:6"><span class="id" title="variable">a</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;★&nbsp;<span class="inlinecode"><span class="id" title="var">askR</span></span>&nbsp;hands&nbsp;back&nbsp;exactly&nbsp;the&nbsp;environment&nbsp;it&nbsp;is&nbsp;run&nbsp;in.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Example</span> <a id="ex7_ask" class="idref" href="#ex7_ask"><span class="id" title="definition">ex7_ask</span></a> : <span class="id" title="keyword">∀</span> (<a id="E:8" class="idref" href="#E:8"><span class="id" title="binder">E</span></a> : <span class="id" title="keyword">Type</span>) (<a id="e:9" class="idref" href="#e:9"><span class="id" title="binder">e</span></a> : <a class="idref" href="plir_rmon_exercises.html#E:8"><span class="id" title="variable">E</span></a>), <a class="idref" href="plir_rmon_lecture.html#runR"><span class="id" title="definition">runR</span></a> <a class="idref" href="plir_rmon_lecture.html#askR"><span class="id" title="definition">askR</span></a> <a class="idref" href="plir_rmon_exercises.html#e:9"><span class="id" title="variable">e</span></a> <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> <a class="idref" href="plir_rmon_exercises.html#e:9"><span class="id" title="variable">e</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;★&nbsp;<span class="inlinecode"><span class="id" title="var">localR</span></span> <span class="inlinecode"><span class="id" title="var">g</span></span> <span class="inlinecode"><span class="id" title="var">m</span></span>&nbsp;runs&nbsp;<span class="inlinecode"><span class="id" title="var">m</span></span>&nbsp;in&nbsp;the&nbsp;transformed&nbsp;environment.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Example</span> <a id="ex8_local" class="idref" href="#ex8_local"><span class="id" title="definition">ex8_local</span></a> : <span class="id" title="keyword">∀</span> (<a id="E:10" class="idref" href="#E:10"><span class="id" title="binder">E</span></a> <a id="A:11" class="idref" href="#A:11"><span class="id" title="binder">A</span></a> : <span class="id" title="keyword">Type</span>) (<a id="g:12" class="idref" href="#g:12"><span class="id" title="binder">g</span></a> : <a class="idref" href="plir_rmon_exercises.html#E:10"><span class="id" title="variable">E</span></a> <span class="id" title="notation">→</span> <a class="idref" href="plir_rmon_exercises.html#E:10"><span class="id" title="variable">E</span></a>) (<a id="m:13" class="idref" href="#m:13"><span class="id" title="binder">m</span></a> : <a class="idref" href="plir_rmon_lecture.html#Reader"><span class="id" title="definition">Reader</span></a> <a class="idref" href="plir_rmon_exercises.html#E:10"><span class="id" title="variable">E</span></a> <a class="idref" href="plir_rmon_exercises.html#A:11"><span class="id" title="variable">A</span></a>) (<a id="e:14" class="idref" href="#e:14"><span class="id" title="binder">e</span></a> : <a class="idref" href="plir_rmon_exercises.html#E:10"><span class="id" title="variable">E</span></a>),<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_rmon_lecture.html#runR"><span class="id" title="definition">runR</span></a> (<a class="idref" href="plir_rmon_lecture.html#localR"><span class="id" title="definition">localR</span></a> <a class="idref" href="plir_rmon_exercises.html#g:12"><span class="id" title="variable">g</span></a> <a class="idref" href="plir_rmon_exercises.html#m:13"><span class="id" title="variable">m</span></a>) <a class="idref" href="plir_rmon_exercises.html#e:14"><span class="id" title="variable">e</span></a> <span class="id" title="notation">=</span> <a class="idref" href="plir_rmon_lecture.html#runR"><span class="id" title="definition">runR</span></a> <a class="idref" href="plir_rmon_exercises.html#m:13"><span class="id" title="variable">m</span></a> (<a class="idref" href="plir_rmon_exercises.html#g:12"><span class="id" title="variable">g</span></a> <a class="idref" href="plir_rmon_exercises.html#e:14"><span class="id" title="variable">e</span></a>).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab326"></a><h1 class="section">PART 4: CONCRETE SYNTAX</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+The typed language gets TRec's two notations: types between <span class="inlinecode">&lt;[</span> <span class="inlinecode">...</span> <span class="inlinecode">]&gt;</span>
+(<span class="inlinecode"><span class="id" title="library">Nat</span></span>, <span class="inlinecode"><span class="id" title="library">Bool</span></span>, the right-associative <span class="inlinecode">→</span>) and terms between
+<span class="inlinecode">&lt;{</span> <span class="inlinecode">...</span> <span class="inlinecode">}&gt;</span> with the ascribed lambda <span class="inlinecode"><span class="id" title="var">lambda</span></span> <span class="inlinecode"><span class="id" title="var">ID</span></span> <span class="inlinecode">:</span> <span class="inlinecode"><span class="id" title="var">T</span></span> <span class="inlinecode"><span class="id" title="tactic">in</span></span> <span class="inlinecode"><span class="id" title="var">body</span></span> and the
+prefix <span class="inlinecode"><span class="id" title="keyword">fix</span></span> <span class="inlinecode"><span class="id" title="var">f</span></span>.  Read the concrete terms through the MONADIC checker
+<span class="inlinecode"><a class="idref" href="plir_rmon_lecture.html#typecheckR"><span class="id" title="definition">typecheckR</span></a></span>.
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Open</span> <span class="id" title="keyword">Scope</span> <span class="id" title="var">rmon_scope</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;★&nbsp;the&nbsp;function&nbsp;arrow&nbsp;is&nbsp;right-associative.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Example</span> <a id="ex9_parse_ty" class="idref" href="#ex9_parse_ty"><span class="id" title="definition">ex9_parse_ty</span></a> :<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_rmon_lecture.html#b491b36aa34ca55b37032cbf9d1ab37a"><span class="id" title="notation">&lt;[</span></a> <a class="idref" href="plir_rmon_lecture.html#:ty:rmon_scope:'Nat'"><span class="id" title="notation">Nat</span></a> <a class="idref" href="plir_rmon_lecture.html#:ty:rmon_scope:x_'-&gt;'_x"><span class="id" title="notation">→</span></a> <a class="idref" href="plir_rmon_lecture.html#:ty:rmon_scope:'Nat'"><span class="id" title="notation">Nat</span></a> <a class="idref" href="plir_rmon_lecture.html#:ty:rmon_scope:x_'-&gt;'_x"><span class="id" title="notation">→</span></a> <a class="idref" href="plir_rmon_lecture.html#:ty:rmon_scope:'Nat'"><span class="id" title="notation">Nat</span></a> <a class="idref" href="plir_rmon_lecture.html#b491b36aa34ca55b37032cbf9d1ab37a"><span class="id" title="notation">]&gt;</span></a> <span class="id" title="notation">=</span> <a class="idref" href="plir_rmon_lecture.html#TArr"><span class="id" title="constructor">TArr</span></a> <a class="idref" href="plir_rmon_lecture.html#TNum"><span class="id" title="constructor">TNum</span></a> (<a class="idref" href="plir_rmon_lecture.html#TArr"><span class="id" title="constructor">TArr</span></a> <a class="idref" href="plir_rmon_lecture.html#TNum"><span class="id" title="constructor">TNum</span></a> <a class="idref" href="plir_rmon_lecture.html#TNum"><span class="id" title="constructor">TNum</span></a>).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;★★&nbsp;the&nbsp;monadic&nbsp;checker&nbsp;reads&nbsp;the&nbsp;concrete&nbsp;term&nbsp;and&nbsp;predicts&nbsp;its&nbsp;type.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Example</span> <a id="ex10_typecheck_concrete" class="idref" href="#ex10_typecheck_concrete"><span class="id" title="definition">ex10_typecheck_concrete</span></a> :<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_rmon_lecture.html#typecheckR"><span class="id" title="definition">typecheckR</span></a> <a class="idref" href="plir_rmon_lecture.html#cfe2a1d67b3d85231e096b4f3ad28e9d"><span class="id" title="notation">&lt;{</span></a> <a class="idref" href="plir_rmon_lecture.html#:tfbaec:rmon_scope:'lambda'_x_':'_x_'in'_x"><span class="id" title="notation">lambda</span></a> "f" <a class="idref" href="plir_rmon_lecture.html#:tfbaec:rmon_scope:'lambda'_x_':'_x_'in'_x"><span class="id" title="notation">:</span></a> <a class="idref" href="plir_rmon_lecture.html#:ty:rmon_scope:'Nat'"><span class="id" title="notation">Nat</span></a> <a class="idref" href="plir_rmon_lecture.html#:ty:rmon_scope:x_'-&gt;'_x"><span class="id" title="notation">→</span></a> <a class="idref" href="plir_rmon_lecture.html#:ty:rmon_scope:'Nat'"><span class="id" title="notation">Nat</span></a> <a class="idref" href="plir_rmon_lecture.html#:tfbaec:rmon_scope:'lambda'_x_':'_x_'in'_x"><span class="id" title="notation">in</span></a> "f" 0 <a class="idref" href="plir_rmon_lecture.html#cfe2a1d67b3d85231e096b4f3ad28e9d"><span class="id" title="notation">}&gt;</span></a><br/>
+&nbsp;&nbsp;<span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> <a class="idref" href="plir_rmon_lecture.html#b491b36aa34ca55b37032cbf9d1ab37a"><span class="id" title="notation">&lt;[</span></a> <a class="idref" href="plir_rmon_lecture.html#96b7e8747648f3454c1c7fae95da68dd"><span class="id" title="notation">(</span></a><a class="idref" href="plir_rmon_lecture.html#:ty:rmon_scope:'Nat'"><span class="id" title="notation">Nat</span></a> <a class="idref" href="plir_rmon_lecture.html#:ty:rmon_scope:x_'-&gt;'_x"><span class="id" title="notation">→</span></a> <a class="idref" href="plir_rmon_lecture.html#:ty:rmon_scope:'Nat'"><span class="id" title="notation">Nat</span></a><a class="idref" href="plir_rmon_lecture.html#96b7e8747648f3454c1c7fae95da68dd"><span class="id" title="notation">)</span></a> <a class="idref" href="plir_rmon_lecture.html#:ty:rmon_scope:x_'-&gt;'_x"><span class="id" title="notation">→</span></a> <a class="idref" href="plir_rmon_lecture.html#:ty:rmon_scope:'Nat'"><span class="id" title="notation">Nat</span></a> <a class="idref" href="plir_rmon_lecture.html#b491b36aa34ca55b37032cbf9d1ab37a"><span class="id" title="notation">]&gt;</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;★★&nbsp;<span class="inlinecode"><span class="id" title="keyword">fix</span></span>&nbsp;of&nbsp;the&nbsp;factorial&nbsp;generator&nbsp;checks&nbsp;at&nbsp;<span class="inlinecode"><span class="id" title="var">Nat</span></span> <span class="inlinecode">→</span> <span class="inlinecode"><span class="id" title="var">Nat</span></span>.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Example</span> <a id="ex11_typecheck_fix" class="idref" href="#ex11_typecheck_fix"><span class="id" title="definition">ex11_typecheck_fix</span></a> :<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_rmon_lecture.html#typecheckR"><span class="id" title="definition">typecheckR</span></a> <a class="idref" href="plir_rmon_lecture.html#cfe2a1d67b3d85231e096b4f3ad28e9d"><span class="id" title="notation">&lt;{</span></a> <a class="idref" href="plir_rmon_lecture.html#:tfbaec:rmon_scope:'fix'_x"><span class="id" title="notation">fix</span></a> <a class="idref" href="plir_rmon_lecture.html#a4f6bbdfb8fd3fcf6202f778cf6bfd0d"><span class="id" title="notation">(</span></a><a class="idref" href="plir_rmon_lecture.html#:tfbaec:rmon_scope:'lambda'_x_':'_x_'in'_x"><span class="id" title="notation">lambda</span></a> "g" <a class="idref" href="plir_rmon_lecture.html#:tfbaec:rmon_scope:'lambda'_x_':'_x_'in'_x"><span class="id" title="notation">:</span></a> <a class="idref" href="plir_rmon_lecture.html#:ty:rmon_scope:'Nat'"><span class="id" title="notation">Nat</span></a> <a class="idref" href="plir_rmon_lecture.html#:ty:rmon_scope:x_'-&gt;'_x"><span class="id" title="notation">→</span></a> <a class="idref" href="plir_rmon_lecture.html#:ty:rmon_scope:'Nat'"><span class="id" title="notation">Nat</span></a> <a class="idref" href="plir_rmon_lecture.html#:tfbaec:rmon_scope:'lambda'_x_':'_x_'in'_x"><span class="id" title="notation">in</span></a><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a class="idref" href="plir_rmon_lecture.html#:tfbaec:rmon_scope:'lambda'_x_':'_x_'in'_x"><span class="id" title="notation">lambda</span></a> "n" <a class="idref" href="plir_rmon_lecture.html#:tfbaec:rmon_scope:'lambda'_x_':'_x_'in'_x"><span class="id" title="notation">:</span></a> <a class="idref" href="plir_rmon_lecture.html#:ty:rmon_scope:'Nat'"><span class="id" title="notation">Nat</span></a> <a class="idref" href="plir_rmon_lecture.html#:tfbaec:rmon_scope:'lambda'_x_':'_x_'in'_x"><span class="id" title="notation">in</span></a><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a class="idref" href="plir_rmon_lecture.html#:tfbaec:rmon_scope:'if'_x_'then'_x_'else'_x"><span class="id" title="notation">if</span></a> <a class="idref" href="plir_rmon_lecture.html#:tfbaec:rmon_scope:'iszero'_x"><span class="id" title="notation">iszero</span></a> "n" <a class="idref" href="plir_rmon_lecture.html#:tfbaec:rmon_scope:'if'_x_'then'_x_'else'_x"><span class="id" title="notation">then</span></a> 1<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a class="idref" href="plir_rmon_lecture.html#:tfbaec:rmon_scope:'if'_x_'then'_x_'else'_x"><span class="id" title="notation">else</span></a> "n" <a class="idref" href="plir_rmon_lecture.html#ea926d5708b54682a95e208584f21d42"><span class="id" title="notation">×</span></a> <a class="idref" href="plir_rmon_lecture.html#a4f6bbdfb8fd3fcf6202f778cf6bfd0d"><span class="id" title="notation">(</span></a>"g" <a class="idref" href="plir_rmon_lecture.html#a4f6bbdfb8fd3fcf6202f778cf6bfd0d"><span class="id" title="notation">(</span></a>"n" <a class="idref" href="plir_rmon_lecture.html#:tfbaec:rmon_scope:x_'-'_x"><span class="id" title="notation">-</span></a> 1<a class="idref" href="plir_rmon_lecture.html#a4f6bbdfb8fd3fcf6202f778cf6bfd0d"><span class="id" title="notation">)))</span></a> <a class="idref" href="plir_rmon_lecture.html#cfe2a1d67b3d85231e096b4f3ad28e9d"><span class="id" title="notation">}&gt;</span></a><br/>
+&nbsp;&nbsp;<span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> <a class="idref" href="plir_rmon_lecture.html#b491b36aa34ca55b37032cbf9d1ab37a"><span class="id" title="notation">&lt;[</span></a> <a class="idref" href="plir_rmon_lecture.html#:ty:rmon_scope:'Nat'"><span class="id" title="notation">Nat</span></a> <a class="idref" href="plir_rmon_lecture.html#:ty:rmon_scope:x_'-&gt;'_x"><span class="id" title="notation">→</span></a> <a class="idref" href="plir_rmon_lecture.html#:ty:rmon_scope:'Nat'"><span class="id" title="notation">Nat</span></a> <a class="idref" href="plir_rmon_lecture.html#b491b36aa34ca55b37032cbf9d1ab37a"><span class="id" title="notation">]&gt;</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+</div>
+</div><!-- #main -->
+<div id="sitefooter">
+A machine-checked development of programming languages in the Rocq&nbsp;prover
+(EECS&nbsp;662, University of Kansas). Generated from the Rocq sources with coqdoc.
+</div>
+</div><!-- #page -->
+</body>
+</html>

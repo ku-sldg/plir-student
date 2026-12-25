@@ -1,0 +1,3 @@
+Extend AE with a squaring operation. Define a type AES with constructors SNum, SPlus, SMinus and SSquare and an interpreter evalS, and prove a lemma square_double: the square of an expression added to itself evaluates to four times the square of that expression.
+
+Put your work in Task.v in this directory. The lecture (plir_ae_lecture.v) and shared library (plir_rocq_ae_shared.v) are here. Write files with your file tools and compile with this command on its own: coqc -Q . "" Task.v

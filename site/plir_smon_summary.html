@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="preconnect" href="https://rsms.me/"/>
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css"/>
+<link href="coqdoc.css" rel="stylesheet" type="text/css"/>
+<title>Programming Languages in Rocq</title>
+</head>
+<body>
+<div id="page">
+<div id="topnav"><div class="navwrap">
+<a class="brand" href="index.html">Programming Languages in Rocq</a>
+<a href="index.html">Home</a>
+<a href="toc.html">Contents</a>
+</div></div>
+<div id="main">
+<h1 class="libtitle">plir_smon_summary</h1>
+
+<div class="code">
+</div>
+
+<div class="doc">
+PLIH in Rocq: SMon (State Monad) Module
+Complete Summary and Organization
+
+<div class="paragraph"> </div>
+
+Documentation only - no Rocq code, so this file compiles trivially.
+
+<div class="paragraph"> </div>
+
+FILES (in SMon/):
+<ol>
+<li>plir_rocq_smon_shared.v      -- shared infra (re-exports State)</li>
+<li>plir_smon_lecture.v          -- lecture: State monad, evalS, agreement theorem</li>
+<li>plir_smon_exercises.v        -- student problem set (Admitted stubs)</li>
+<li>plir_smon_summary.v          -- this file</li>
+</ol>
+
+<div class="paragraph"> </div>
+
+Source idea (PLIH, Haskell):
+  https://ku-sldg.github.io/plih//state/
+ 
+<div class="paragraph"> </div>
+
+<a id="lab388"></a><h1 class="section">QUICK START</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+FOR STUDENTS:
+<ol>
+<li>Finish the State chapter first - this chapter refactors that chapter's explicit store-threading interpreter <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span>, which it keeps as the reference to match.</li>
+<li>Read plir_smon_lecture.v.</li>
+<li>Work plir_smon_exercises.v (<span class="inlinecode"><span class="id" title="var">Admitted</span></span> -&gt; <span class="inlinecode"><span class="id" title="keyword">Qed</span></span>).</li>
+</ol>
+ 
+<div class="paragraph"> </div>
+
+<a id="lab389"></a><h1 class="section">SUGGESTED LECTURE SCHEDULE (75-MINUTE TUE/THU)</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+Two meetings (one week of Tue/Thu).
+
+<div class="paragraph"> </div>
+
+Tue: Sections 1-3 (the reference interpreter, the State monad, the
+  monadic interpreter).  Assign exercise Part 1.
+Thu: Sections 4-7 (running it, the agreement theorem as the headline,
+  monad laws, concrete syntax).  Work the agreement proof live.
+  Assign Parts 2-4.
+ 
+<div class="paragraph"> </div>
+
+<a id="lab390"></a><h1 class="section">THE BIG IDEA</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+The State chapter's interpreter returns a (value, store) pair and
+threads the store <i>by hand</i>: every case names <span class="inlinecode"><span class="id" title="var">s1</span></span>, <span class="inlinecode"><span class="id" title="var">s2</span></span>, ... and passes
+each subexpression the store its predecessor left.  A <i>state monad</i> names
+that pattern once and hides it:
+
+<div class="paragraph"> </div>
+
+  State S A := S -&gt; option (A * S)
+
+<div class="paragraph"> </div>
+
+with <span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#retS"><span class="id" title="definition">retS</span></a></span> (succeed, store untouched), <span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#bindS"><span class="id" title="definition">bindS</span></a></span> (run, then continue in
+the store left behind - the threading, in <i>one</i> place), <span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#getS"><span class="id" title="definition">getS</span></a></span> (read the
+store), <span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#putS"><span class="id" title="definition">putS</span></a></span> (replace it), and <span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#failS"><span class="id" title="definition">failS</span></a></span>.  The interpreter <span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#evalS"><span class="id" title="definition">evalS</span></a></span> is
+then the <i>same</i> interpreter with no store variable in sight: <span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#bindS"><span class="id" title="definition">bindS</span></a></span>
+threads it, and <span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#getS"><span class="id" title="definition">getS</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#putS"><span class="id" title="definition">putS</span></a></span> appear only at <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#New"><span class="id" title="constructor">New</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Deref"><span class="id" title="constructor">Deref</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Assign"><span class="id" title="constructor">Assign</span></a></span>.
+
+<div class="paragraph"> </div>
+
+The headline is <i>agreement</i>:
+
+<div class="paragraph"> </div>
+
+  evalS fuel env e s = evalM fuel env s e
+
+<div class="paragraph"> </div>
+
+The monadic refactor changes the <i>structure</i>, not the behavior - exactly
+the payoff the Reader monad (RMon) gave the type checker, now for the
+evaluator's store.
+ 
+<div class="paragraph"> </div>
+
+<a id="lab391"></a><h1 class="section">WHAT CARRIES OVER, WHAT IS NEW</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+CARRIES OVER FROM State:
+<ul class="doclist">
+<li> the reference-cell language <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#FBAES"><span class="id" title="inductive">FBAES</span></a></span>, values <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#RVal"><span class="id" title="inductive">RVal</span></a></span> (with <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#LocV"><span class="id" title="constructor">LocV</span></a></span>),
+    the <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Store"><span class="id" title="definition">Store</span></a></span>, and the explicit interpreter <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span>/<span class="inlinecode"><span class="id" title="tactic">eval</span></span>;
+
+</li>
+<li> the store plumbing <span class="inlinecode"><a class="idref" href="plir_rocq_state_shared.html#update_at"><span class="id" title="definition">update_at</span></a></span> / <span class="inlinecode"><a class="idref" href="plir_rocq_state_shared.html#nth_error_snoc"><span class="id" title="lemma">nth_error_snoc</span></a></span>.
+
+</li>
+</ul>
+
+<div class="paragraph"> </div>
+
+NEW HERE:
+<ul class="doclist">
+<li> the <i>state monad</i> <span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#State"><span class="id" title="definition">State</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#retS"><span class="id" title="definition">retS</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#bindS"><span class="id" title="definition">bindS</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#getS"><span class="id" title="definition">getS</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#putS"><span class="id" title="definition">putS</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#failS"><span class="id" title="definition">failS</span></a></span> with
+    <span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#runState"><span class="id" title="definition">runState</span></a></span> and <span class="inlinecode">;;</span> notation;
+
+</li>
+<li> the monadic interpreter <span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#evalS"><span class="id" title="definition">evalS</span></a></span> and its wrapper <span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#evalStore"><span class="id" title="definition">evalStore</span></a></span>;
+
+</li>
+<li> the <i>agreement</i> theorem <span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#evalS_agrees"><span class="id" title="lemma">evalS_agrees</span></a></span> (+ corollary
+    <span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#evalStore_agrees"><span class="id" title="lemma">evalStore_agrees</span></a></span>) and the definitional monad laws.
+
+</li>
+</ul>
+ 
+<div class="paragraph"> </div>
+
+<a id="lab392"></a><h1 class="section">KEY DEFINITIONS AND RESULTS</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+  <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#FBAES"><span class="id" title="inductive">FBAES</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#RVal"><span class="id" title="inductive">RVal</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Store"><span class="id" title="definition">Store</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span> -- the reference language and
+                                    interpreter (Section 1)
+  <span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#State"><span class="id" title="definition">State</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#retS"><span class="id" title="definition">retS</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#bindS"><span class="id" title="definition">bindS</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#getS"><span class="id" title="definition">getS</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#putS"><span class="id" title="definition">putS</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#failS"><span class="id" title="definition">failS</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#runState"><span class="id" title="definition">runState</span></a></span> -- the monad
+                                                             (Section 2)
+  <span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#evalS"><span class="id" title="definition">evalS</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#evalStore"><span class="id" title="definition">evalStore</span></a></span> -- the monadic interpreter + wrapper (Section 3)
+  <span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#evalS_agrees"><span class="id" title="lemma">evalS_agrees</span></a></span>      -- <i>headline</i>: monadic = explicit (Section 5)
+  <span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#evalStore_agrees"><span class="id" title="lemma">evalStore_agrees</span></a></span>  -- the same, lifted to the top-level wrappers
+  <span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#left_id_S"><span class="id" title="lemma">left_id_S</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#get_put_S"><span class="id" title="lemma">get_put_S</span></a></span> -- monad laws holding definitionally
+  concrete syntax     -- the State chapter's FBAES notation parser
+    (<span class="inlinecode"><span class="id" title="var">new</span></span> <span class="inlinecode"><span class="id" title="var">e</span></span>/<span class="inlinecode">!</span> <span class="inlinecode"><span class="id" title="var">e</span></span>/<span class="inlinecode"><span class="id" title="var">l</span></span> <span class="inlinecode">:=</span> <span class="inlinecode"><span class="id" title="var">e</span></span>/<span class="inlinecode"><span class="id" title="var">a</span></span> <span class="inlinecode">;</span> <span class="inlinecode"><span class="id" title="var">b</span></span>), read via <span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#evalStore"><span class="id" title="definition">evalStore</span></a></span> (Section 7,
+    exercises 11-13)
+ 
+<div class="paragraph"> </div>
+
+<a id="lab393"></a><h1 class="section">WHERE THIS GOES NEXT</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+This closes the mutable-state arc: State showed <i>what</i> mutation is (an
+explicitly threaded store); SMon shows how to <i>structure</i> the threading so
+the interpreter reads like the pure ones again.  A natural sequel
+combines the monads seen so far - a Reader for the (read-only)
+environment and a State for the store - into one interpreter, the way
+EMon combined Reader with Either for the checker.
+ 
+</div>
+<div class="code">
+</div>
+</div><!-- #main -->
+<div id="sitefooter">
+A machine-checked development of programming languages in the Rocq&nbsp;prover
+(EECS&nbsp;662, University of Kansas). Generated from the Rocq sources with coqdoc.
+</div>
+</div><!-- #page -->
+</body>
+</html>

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="preconnect" href="https://rsms.me/"/>
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css"/>
+<link href="coqdoc.css" rel="stylesheet" type="text/css"/>
+<title>Programming Languages in Rocq</title>
+</head>
+<body>
+<div id="page">
+<div id="topnav"><div class="navwrap">
+<a class="brand" href="index.html">Programming Languages in Rocq</a>
+<a href="index.html">Home</a>
+<a href="toc.html">Contents</a>
+</div></div>
+<div id="main">
+<h1 class="libtitle">plir_ids_summary</h1>
+
+<div class="code">
+</div>
+
+<div class="doc">
+PLIH in Rocq: IDs (Adding Identifiers) Module
+Complete Summary and Organization
+
+<div class="paragraph"> </div>
+
+Documentation only - no Rocq code, so this file compiles trivially.
+
+<div class="paragraph"> </div>
+
+FILES (in IDs/):
+<ol>
+<li>plir_rocq_ids_shared.v      -- shared infrastructure (re-exports AE)</li>
+<li>plir_ids_lecture.v          -- lecture with worked examples</li>
+<li>plir_ids_exercises.v        -- student problem set (Admitted stubs)</li>
+<li>plir_ids_summary.v          -- this file</li>
+</ol>
+
+<div class="paragraph"> </div>
+
+Source chapter (PLIH, Haskell):
+  https://ku-sldg.github.io/plih//ids/1-Adding-IDs.html
+ 
+<div class="paragraph"> </div>
+
+<a id="lab137"></a><h1 class="section">QUICK START</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+FOR STUDENTS:
+<ol>
+<li>Read plir_ids_lecture.v for concepts and worked examples.</li>
+<li>Work through plir_ids_exercises.v, replacing each <span class="inlinecode"><span class="id" title="var">Admitted</span></span> with a real proof ending in <span class="inlinecode"><span class="id" title="keyword">Qed</span></span>.</li>
+<li>Build with <span class="inlinecode"><span class="id" title="var">make</span></span> at the repo root to confirm everything compiles.</li>
+</ol>
+ 
+<div class="paragraph"> </div>
+
+<a id="lab138"></a><h1 class="section">SUGGESTED LECTURE SCHEDULE (75-MINUTE TUE/THU)</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+Three meetings (one and a half weeks of Tue/Thu).
+
+<div class="paragraph"> </div>
+
+Week 1, Tue: Sections 1-3 (the BAE language, free identifiers, closed
+  terms, substitution).  Trace substitution by hand on capture-free
+  examples.  Assign exercise Parts 1-2.
+Week 1, Thu: Sections 4-5 (size, the fuel-driven substitution
+  interpreter).  Explain why the naive <span class="inlinecode"><span class="id" title="keyword">Fixpoint</span></span> is rejected and how
+  fuel monotonicity repairs it.  Assign Part 3.
+Week 2, Tue: Sections 6-10 (testing, properties of substitution and
+  evaluation, equivalence, concrete syntax).  Workshop on Parts 4-6;
+  challenges are optional.
+ 
+<div class="paragraph"> </div>
+
+<a id="lab139"></a><h1 class="section">WHAT IS NEW RELATIVE TO AE / ABE</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+BAE = AE + identifiers.  Two new constructors:
+<ul class="doclist">
+<li> <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Id"><span class="id" title="constructor">Id</span></a></span> <span class="inlinecode"><span class="id" title="var">x</span></span>       : a use of an identifier.
+
+</li>
+<li> <span class="inlinecode"><span class="id" title="keyword">Bind</span></span> <span class="inlinecode"><span class="id" title="var">x</span></span> <span class="inlinecode"><span class="id" title="var">v</span></span> <span class="inlinecode"><span class="id" title="var">b</span></span> : bind <span class="inlinecode"><span class="id" title="var">x</span></span> to the value of <span class="inlinecode"><span class="id" title="var">v</span></span> in the body <span class="inlinecode"><span class="id" title="var">b</span></span>.
+
+</li>
+</ul>
+
+<div class="paragraph"> </div>
+
+The meaning of a binding is given by <i>substitution</i>:
+  <span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#bind"><span class="id" title="definition">bind</span></a></span> <span class="inlinecode"><span class="id" title="var">x</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="var">v</span></span> <span class="inlinecode"><span class="id" title="tactic">in</span></span> <span class="inlinecode"><span class="id" title="var">b</span></span> evaluates <span class="inlinecode"><span class="id" title="var">v</span></span> to a number, then replaces every
+  free <span class="inlinecode"><span class="id" title="var">x</span></span> in <span class="inlinecode"><span class="id" title="var">b</span></span> with that number.
+
+<div class="paragraph"> </div>
+
+Two ideas dominate this chapter:
+<ol>
+<li> <i>Binding structure</i> - free vs bound instances, scope, shadowing, and closed terms.</li>
+<li> <i>A Rocq-specific surprise</i> - a substitution interpreter is not structurally recursive (substitution builds a <i>new</i> term), so the naive <span class="inlinecode"><span class="id" title="keyword">Fixpoint</span></span> is rejected.  We drive evaluation with a <span class="inlinecode"><a class="idref" href="plir_func_lecture.html#size"><span class="id" title="definition">size</span></a></span>-bounded fuel and recover clean equations via a fuel monotonicity lemma.  This friction is precisely what the next chapter (Environments) removes.</li>
+</ol>
+ 
+<div class="paragraph"> </div>
+
+<a id="lab140"></a><h1 class="section">MODULE STRUCTURE</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+LAYER 1: Foundations (plir_rocq_ids_shared.v)
+<ul class="doclist">
+<li> re-exports the AE shared library (option monad, Env, lookup)
+
+</li>
+<li> <span class="inlinecode"><a class="idref" href="plir_rocq_ids_shared.html#string_eqb_refl"><span class="id" title="lemma">string_eqb_refl</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_rocq_ids_shared.html#string_eqb_sym"><span class="id" title="lemma">string_eqb_sym</span></a></span> for name comparison
+
+</li>
+</ul>
+
+<div class="paragraph"> </div>
+
+LAYER 2: Lecture (plir_ids_lecture.v)
+  Section 1: Syntax (Inductive BAE) and binding terminology
+  Section 2: Free identifiers (<span class="inlinecode"><a class="idref" href="plir_func_lecture.html#free_in"><span class="id" title="definition">free_in</span></a></span>) and closed terms
+  Section 3: Substitution (<span class="inlinecode"><span class="id" title="tactic">subst</span></span>)
+  Section 4: <span class="inlinecode"><a class="idref" href="plir_func_lecture.html#size"><span class="id" title="definition">size</span></a></span> and the invariant <span class="inlinecode"><a class="idref" href="plir_func_lecture.html#size"><span class="id" title="definition">size</span></a></span> <span class="inlinecode">(<span class="id" title="tactic">subst</span></span> <span class="inlinecode"><span class="id" title="var">i</span></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode"><span class="id" title="var">n</span>)</span> <span class="inlinecode"><span class="id" title="var">e</span>)</span> <span class="inlinecode">=</span> <span class="inlinecode"><a class="idref" href="plir_func_lecture.html#size"><span class="id" title="definition">size</span></a></span> <span class="inlinecode"><span class="id" title="var">e</span></span>
+  Section 5: The fuel interpreter (<span class="inlinecode"><a class="idref" href="plir_ids_lecture.html#evalF"><span class="id" title="definition">evalF</span></a></span>, <span class="inlinecode"><span class="id" title="tactic">eval</span></span>), monotonicity,
+             and the clean equations <span class="inlinecode"><a class="idref" href="plir_ids_lecture.html#eval_Num"><span class="id" title="lemma">eval_Num</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_ids_lecture.html#eval_Plus"><span class="id" title="lemma">eval_Plus</span></a></span>/...
+  Section 6: Testing
+  Section 7: Substitution properties (<span class="inlinecode"><a class="idref" href="plir_ids_lecture.html#subst_not_free"><span class="id" title="lemma">subst_not_free</span></a></span>,
+             <span class="inlinecode"><a class="idref" href="plir_ids_lecture.html#free_in_subst_num"><span class="id" title="lemma">free_in_subst_num</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_ids_lecture.html#closed_after_subst"><span class="id" title="lemma">closed_after_subst</span></a></span>)
+  Section 8: Evaluation properties (<span class="inlinecode"><a class="idref" href="plir_ids_lecture.html#bind_num_subst"><span class="id" title="lemma">bind_num_subst</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_ids_lecture.html#bind_unused"><span class="id" title="lemma">bind_unused</span></a></span>)
+  Section 9: Expression equivalence (<span class="inlinecode"><a class="idref" href="plir_ids_lecture.html#bae_equiv"><span class="id" title="definition">bae_equiv</span></a></span>)
+  Section 10: Concrete syntax - a notation-based parser where numerals
+    coerce to <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span>, strings to <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Id"><span class="id" title="constructor">Id</span></a></span>, and <span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#bind"><span class="id" title="definition">bind</span></a></span> <span class="inlinecode"><span class="id" title="var">ID</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="var">e1</span></span> <span class="inlinecode"><span class="id" title="tactic">in</span></span> <span class="inlinecode"><span class="id" title="var">e2</span></span> is
+    <span class="inlinecode"><span class="id" title="keyword">Bind</span></span>, so <span class="inlinecode">&lt;{</span> <span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#bind"><span class="id" title="definition">bind</span></a></span> <span class="inlinecode">&quot;<span class="id" title="var">x</span>&quot;</span> <span class="inlinecode">=</span> <span class="inlinecode">5</span> <span class="inlinecode">+</span> <span class="inlinecode">2</span> <span class="inlinecode"><span class="id" title="tactic">in</span></span> <span class="inlinecode">&quot;<span class="id" title="var">x</span>&quot;</span> <span class="inlinecode">+</span> <span class="inlinecode">&quot;<span class="id" title="var">x</span>&quot;</span> <span class="inlinecode">-</span> <span class="inlinecode">4</span> <span class="inlinecode">}&gt;</span> elaborates to
+    the abstract tree (after Software Foundations' Imp)
+
+<div class="paragraph"> </div>
+
+LAYER 3: Exercises (plir_ids_exercises.v)
+  24 exercises + 2 challenges (fuel independence; <i>progress</i> for
+  closed programs) + 4 concrete-syntax exercises, graduated in
+  difficulty, each an <span class="inlinecode"><span class="id" title="var">Admitted</span></span> stub.
+ 
+<div class="paragraph"> </div>
+
+<a id="lab141"></a><h1 class="section">KEY CONCEPTS TESTED BY EXERCISES</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+Exercises 1-5   (warm-up):    running <span class="inlinecode"><span class="id" title="tactic">eval</span></span>; proof by reflexivity.
+Exercises 6-9   (subst):      computing and reasoning about subst.
+Exercises 10-14 (free/closed):<span class="inlinecode"><a class="idref" href="plir_func_lecture.html#free_in"><span class="id" title="definition">free_in</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_func_lecture.html#closed"><span class="id" title="definition">closed</span></a></span>, shadowing.
+Exercises 15-19 (eval eqns):  using the lecture's equation lemmas.
+Exercises 20-22 (equiv):      <span class="inlinecode"><a class="idref" href="plir_ids_lecture.html#bae_equiv"><span class="id" title="definition">bae_equiv</span></a></span>; renaming; closed subst.
+Exercises 23-24 (subst/free): <span class="inlinecode"><a class="idref" href="plir_ids_lecture.html#free_in_subst_num"><span class="id" title="lemma">free_in_subst_num</span></a></span> consequences.
+Challenges:                   fuel independence; progress theorem.
+ 
+<div class="paragraph"> </div>
+
+<a id="lab142"></a><h1 class="section">TRANSITION TO NEXT SECTION</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+The next chapter, "Adding Environments" (Env/), keeps the <i>same</i> BAE
+language but replaces eager substitution with a deferred
+<i>environment</i> of identifier/value bindings.  Highlights:
+<ul class="doclist">
+<li> <span class="inlinecode"><a class="idref" href="plir_env_lecture.html#evalE"><span class="id" title="definition">evalE</span></a></span> <span class="inlinecode">:</span> <span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#Env"><span class="id" title="definition">Env</span></a></span> <span class="inlinecode"><span class="id" title="inductive">nat</span></span> <span class="inlinecode">→</span> <span class="inlinecode"><a class="idref" href="plir_ids_lecture.html#BAE"><span class="id" title="inductive">BAE</span></a></span> <span class="inlinecode">→</span> <span class="inlinecode"><span class="id" title="inductive">option</span></span> <span class="inlinecode"><span class="id" title="inductive">nat</span></span> is a clean structural
+    <span class="inlinecode"><span class="id" title="keyword">Fixpoint</span></span> (no fuel needed).
+
+</li>
+<li> We <i>prove</i> the two interpreters always agree:
+      <span class="inlinecode"><span class="id" title="keyword">∀</span></span> <span class="inlinecode"><span class="id" title="var">e</span>,</span> <span class="inlinecode"><a class="idref" href="plir_env_lecture.html#evalE"><span class="id" title="definition">evalE</span></a></span> <span class="inlinecode">[]</span> <span class="inlinecode"><span class="id" title="var">e</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode"><span class="id" title="var">e</span></span>.
+
+</li>
+</ul>
+  This makes precise the chapter's claim that environments do not
+  change <i>what</i> eval does - only <i>how</i> efficiently it does it.
+ 
+</div>
+<div class="code">
+</div>
+</div><!-- #main -->
+<div id="sitefooter">
+A machine-checked development of programming languages in the Rocq&nbsp;prover
+(EECS&nbsp;662, University of Kansas). Generated from the Rocq sources with coqdoc.
+</div>
+</div><!-- #page -->
+</body>
+</html>

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="preconnect" href="https://rsms.me/"/>
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css"/>
+<link href="coqdoc.css" rel="stylesheet" type="text/css"/>
+<title>Programming Languages in Rocq</title>
+</head>
+<body>
+<div id="page">
+<div id="topnav"><div class="navwrap">
+<a class="brand" href="index.html">Programming Languages in Rocq</a>
+<a href="index.html">Home</a>
+<a href="toc.html">Contents</a>
+</div></div>
+<div id="main">
+<h1 class="libtitle">plir_smon_exercises</h1>
+
+<div class="code">
+</div>
+
+<div class="doc">
+Programming Languages in Rocq - State Monad Exercises
+Structuring the interpreter with a State monad - Student Problem Set
+
+<div class="paragraph"> </div>
+
+In these exercises you will:
+<ol>
+<li>Run the monadic interpreter <span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#evalS"><span class="id" title="definition">evalS</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#evalStore"><span class="id" title="definition">evalStore</span></a></span> on cell programs</li>
+<li>Use the AGREEMENT theorem to transport results between the monadic
+and explicit interpreters</li>
+<li>Prove the State-monad laws that hold definitionally</li>
+</ol>
+
+<div class="paragraph"> </div>
+
+HOW TO USE THIS FILE
+<hr/>
+
+Each exercise ends in <span class="inlinecode"><span class="id" title="var">Admitted</span></span>.  Replace it with a real proof ending
+in <span class="inlinecode"><span class="id" title="keyword">Qed</span></span>.  The file compiles as given.
+
+<div class="paragraph"> </div>
+
+From the lecture you have: the language <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#FBAES"><span class="id" title="inductive">FBAES</span></a></span>; values <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#RVal"><span class="id" title="inductive">RVal</span></a></span>
+(<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#NumV"><span class="id" title="constructor">NumV</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#BoolV"><span class="id" title="constructor">BoolV</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#ClosureV"><span class="id" title="constructor">ClosureV</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#LocV"><span class="id" title="constructor">LocV</span></a></span>) and the <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Store"><span class="id" title="definition">Store</span></a></span>; the explicit
+interpreter <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span>/<span class="inlinecode"><span class="id" title="tactic">eval</span></span>; the State monad <span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#State"><span class="id" title="definition">State</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#retS"><span class="id" title="definition">retS</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#bindS"><span class="id" title="definition">bindS</span></a></span>/
+<span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#getS"><span class="id" title="definition">getS</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#putS"><span class="id" title="definition">putS</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#failS"><span class="id" title="definition">failS</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#runState"><span class="id" title="definition">runState</span></a></span> with <span class="inlinecode">;;</span>; the monadic interpreter
+<span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#evalS"><span class="id" title="definition">evalS</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#evalStore"><span class="id" title="definition">evalStore</span></a></span>; and the theorems <span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#evalS_agrees"><span class="id" title="lemma">evalS_agrees</span></a></span> and
+<span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#evalStore_agrees"><span class="id" title="lemma">evalStore_agrees</span></a></span>.
+
+<div class="paragraph"> </div>
+
+Difficulty: ★ trivial, ★★ a lemma citation, ★★★ short proof.
+Ask your instructor for solutions.
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">String</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">List</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">Arith</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">Lia</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">Bool</span>.<br/>
+<span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <a class="idref" href="plir_rocq_smon_shared.html#"><span class="id" title="library">plir_rocq_smon_shared</span></a>.<br/>
+<span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <a class="idref" href="plir_smon_lecture.html#"><span class="id" title="library">plir_smon_lecture</span></a>.<br/>
+
+<br/>
+<span class="id" title="keyword">Local Open</span> <span class="id" title="keyword">Scope</span> <span class="id" title="var">string_scope</span>.<br/>
+<span class="id" title="keyword">Import</span> <span class="id" title="module">ListNotations</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab384"></a><h1 class="section">PART 1: RUNNING THE MONADIC INTERPRETER</h1>
+
+</div>
+<div class="code">
+
+<br/>
+<span class="comment">(*&nbsp;★&nbsp;Pure&nbsp;arithmetic&nbsp;leaves&nbsp;the&nbsp;store&nbsp;empty.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Example</span> <a id="ex1_arith" class="idref" href="#ex1_arith"><span class="id" title="definition">ex1_arith</span></a> :<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_smon_lecture.html#evalStore"><span class="id" title="definition">evalStore</span></a> (<a class="idref" href="plir_smon_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a> (<a class="idref" href="plir_smon_lecture.html#Mult"><span class="id" title="constructor">Mult</span></a> (<a class="idref" href="plir_smon_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 3) (<a class="idref" href="plir_smon_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 4)) (<a class="idref" href="plir_smon_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 2)) <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> <span class="id" title="notation">(</span><a class="idref" href="plir_smon_lecture.html#NumV"><span class="id" title="constructor">NumV</span></a> 10<span class="id" title="notation">,</span> <span class="id" title="constructor">nil</span><span class="id" title="notation">)</span>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;★&nbsp;A&nbsp;cell&nbsp;round-trip:&nbsp;allocate&nbsp;0,&nbsp;write&nbsp;42,&nbsp;read&nbsp;it&nbsp;back.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Example</span> <a id="ex2_roundtrip" class="idref" href="#ex2_roundtrip"><span class="id" title="definition">ex2_roundtrip</span></a> :<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_smon_lecture.html#evalStore"><span class="id" title="definition">evalStore</span></a> (<a class="idref" href="plir_smon_lecture.html#Bind"><span class="id" title="constructor">Bind</span></a> "r" (<a class="idref" href="plir_smon_lecture.html#New"><span class="id" title="constructor">New</span></a> (<a class="idref" href="plir_smon_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 0))<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(<a class="idref" href="plir_smon_lecture.html#Seq"><span class="id" title="constructor">Seq</span></a> (<a class="idref" href="plir_smon_lecture.html#Assign"><span class="id" title="constructor">Assign</span></a> (<a class="idref" href="plir_smon_lecture.html#Id"><span class="id" title="constructor">Id</span></a> "r") (<a class="idref" href="plir_smon_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 42))<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(<a class="idref" href="plir_smon_lecture.html#Deref"><span class="id" title="constructor">Deref</span></a> (<a class="idref" href="plir_smon_lecture.html#Id"><span class="id" title="constructor">Id</span></a> "r"))))<br/>
+&nbsp;&nbsp;<span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> <span class="id" title="notation">(</span><a class="idref" href="plir_smon_lecture.html#NumV"><span class="id" title="constructor">NumV</span></a> 42<span class="id" title="notation">,</span> <span class="id" title="notation">[</span><a class="idref" href="plir_smon_lecture.html#NumV"><span class="id" title="constructor">NumV</span></a> 42<span class="id" title="notation">]</span><span class="id" title="notation">)</span>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;★&nbsp;Distinct&nbsp;cells&nbsp;are&nbsp;independent:&nbsp;writing&nbsp;<span class="inlinecode"><span class="id" title="var">p</span></span>&nbsp;does&nbsp;not&nbsp;disturb&nbsp;<span class="inlinecode"><span class="id" title="var">q</span></span>.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Example</span> <a id="ex3_two_cells" class="idref" href="#ex3_two_cells"><span class="id" title="definition">ex3_two_cells</span></a> :<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_smon_lecture.html#evalStore"><span class="id" title="definition">evalStore</span></a> (<a class="idref" href="plir_smon_lecture.html#Bind"><span class="id" title="constructor">Bind</span></a> "p" (<a class="idref" href="plir_smon_lecture.html#New"><span class="id" title="constructor">New</span></a> (<a class="idref" href="plir_smon_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 1))<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(<a class="idref" href="plir_smon_lecture.html#Bind"><span class="id" title="constructor">Bind</span></a> "q" (<a class="idref" href="plir_smon_lecture.html#New"><span class="id" title="constructor">New</span></a> (<a class="idref" href="plir_smon_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 2))<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(<a class="idref" href="plir_smon_lecture.html#Seq"><span class="id" title="constructor">Seq</span></a> (<a class="idref" href="plir_smon_lecture.html#Assign"><span class="id" title="constructor">Assign</span></a> (<a class="idref" href="plir_smon_lecture.html#Id"><span class="id" title="constructor">Id</span></a> "p") (<a class="idref" href="plir_smon_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 9))<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(<a class="idref" href="plir_smon_lecture.html#Deref"><span class="id" title="constructor">Deref</span></a> (<a class="idref" href="plir_smon_lecture.html#Id"><span class="id" title="constructor">Id</span></a> "q")))))<br/>
+&nbsp;&nbsp;<span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> <span class="id" title="notation">(</span><a class="idref" href="plir_smon_lecture.html#NumV"><span class="id" title="constructor">NumV</span></a> 2<span class="id" title="notation">,</span> <span class="id" title="notation">[</span><a class="idref" href="plir_smon_lecture.html#NumV"><span class="id" title="constructor">NumV</span></a> 9<span class="id" title="notation">;</span> <a class="idref" href="plir_smon_lecture.html#NumV"><span class="id" title="constructor">NumV</span></a> 2<span class="id" title="notation">]</span><span class="id" title="notation">)</span>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab385"></a><h1 class="section">PART 2: AGREEMENT IN ACTION</h1>
+
+</div>
+<div class="code">
+
+<br/>
+<span class="comment">(*&nbsp;★★&nbsp;The&nbsp;monadic&nbsp;wrapper&nbsp;agrees&nbsp;with&nbsp;the&nbsp;explicit&nbsp;one&nbsp;on&nbsp;this&nbsp;program.<br/>
+&nbsp;&nbsp;&nbsp;Cite&nbsp;<span class="inlinecode"><span class="id" title="var">evalStore_agrees</span></span>.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Example</span> <a id="ex4_wrapper_agrees" class="idref" href="#ex4_wrapper_agrees"><span class="id" title="definition">ex4_wrapper_agrees</span></a> :<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_smon_lecture.html#evalStore"><span class="id" title="definition">evalStore</span></a> (<a class="idref" href="plir_smon_lecture.html#New"><span class="id" title="constructor">New</span></a> (<a class="idref" href="plir_smon_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 5)) <span class="id" title="notation">=</span> <a class="idref" href="plir_smon_lecture.html#eval"><span class="id" title="definition">eval</span></a> (<a class="idref" href="plir_smon_lecture.html#New"><span class="id" title="constructor">New</span></a> (<a class="idref" href="plir_smon_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 5)).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;★★&nbsp;Agreement&nbsp;holds&nbsp;at&nbsp;ANY&nbsp;fuel,&nbsp;environment,&nbsp;and&nbsp;store.&nbsp;&nbsp;Cite<br/>
+&nbsp;&nbsp;&nbsp;<span class="inlinecode"><span class="id" title="var">evalS_agrees</span></span>.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Example</span> <a id="ex5_agrees_general" class="idref" href="#ex5_agrees_general"><span class="id" title="definition">ex5_agrees_general</span></a> : <span class="id" title="keyword">∀</span> <a id="env:1" class="idref" href="#env:1"><span class="id" title="binder">env</span></a> <a id="e:2" class="idref" href="#e:2"><span class="id" title="binder">e</span></a> <a id="s:3" class="idref" href="#s:3"><span class="id" title="binder">s</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_smon_lecture.html#evalS"><span class="id" title="definition">evalS</span></a> 7 <a class="idref" href="plir_smon_exercises.html#env:1"><span class="id" title="variable">env</span></a> <a class="idref" href="plir_smon_exercises.html#e:2"><span class="id" title="variable">e</span></a> <a class="idref" href="plir_smon_exercises.html#s:3"><span class="id" title="variable">s</span></a> <span class="id" title="notation">=</span> <a class="idref" href="plir_smon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a> 7 <a class="idref" href="plir_smon_exercises.html#env:1"><span class="id" title="variable">env</span></a> <a class="idref" href="plir_smon_exercises.html#s:3"><span class="id" title="variable">s</span></a> <a class="idref" href="plir_smon_exercises.html#e:2"><span class="id" title="variable">e</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;★★★&nbsp;Agreement&nbsp;transports&nbsp;a&nbsp;result&nbsp;from&nbsp;the&nbsp;monadic&nbsp;interpreter&nbsp;to&nbsp;the<br/>
+&nbsp;&nbsp;&nbsp;explicit&nbsp;one.&nbsp;&nbsp;Hint:&nbsp;<span class="inlinecode"><span class="id" title="tactic">rewrite</span></span> <span class="inlinecode">&lt;-</span> <span class="inlinecode"><span class="id" title="var">evalStore_agrees</span></span>.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Example</span> <a id="ex6_transport" class="idref" href="#ex6_transport"><span class="id" title="definition">ex6_transport</span></a> : <span class="id" title="keyword">∀</span> <a id="e:4" class="idref" href="#e:4"><span class="id" title="binder">e</span></a> <a id="v:5" class="idref" href="#v:5"><span class="id" title="binder">v</span></a> <a id="s':6" class="idref" href="#s':6"><span class="id" title="binder">s'</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_smon_lecture.html#evalStore"><span class="id" title="definition">evalStore</span></a> <a class="idref" href="plir_smon_exercises.html#e:4"><span class="id" title="variable">e</span></a> <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> <span class="id" title="notation">(</span><a class="idref" href="plir_smon_exercises.html#v:5"><span class="id" title="variable">v</span></a><span class="id" title="notation">,</span> <a class="idref" href="plir_smon_exercises.html#s':6"><span class="id" title="variable">s'</span></a><span class="id" title="notation">)</span> <span class="id" title="notation">→</span> <a class="idref" href="plir_smon_lecture.html#eval"><span class="id" title="definition">eval</span></a> <a class="idref" href="plir_smon_exercises.html#e:4"><span class="id" title="variable">e</span></a> <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> <span class="id" title="notation">(</span><a class="idref" href="plir_smon_exercises.html#v:5"><span class="id" title="variable">v</span></a><span class="id" title="notation">,</span> <a class="idref" href="plir_smon_exercises.html#s':6"><span class="id" title="variable">s'</span></a><span class="id" title="notation">)</span>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab386"></a><h1 class="section">PART 3: MONAD LAWS</h1>
+
+</div>
+<div class="code">
+
+<br/>
+<span class="comment">(*&nbsp;★&nbsp;LEFT&nbsp;IDENTITY:&nbsp;binding&nbsp;a&nbsp;pure&nbsp;value&nbsp;just&nbsp;runs&nbsp;the&nbsp;continuation.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Example</span> <a id="ex7_left_id" class="idref" href="#ex7_left_id"><span class="id" title="definition">ex7_left_id</span></a> : <span class="id" title="keyword">∀</span> (<a id="A:7" class="idref" href="#A:7"><span class="id" title="binder">A</span></a> <a id="B:8" class="idref" href="#B:8"><span class="id" title="binder">B</span></a> : <span class="id" title="keyword">Type</span>) (<a id="a:9" class="idref" href="#a:9"><span class="id" title="binder">a</span></a> : <a class="idref" href="plir_smon_exercises.html#A:7"><span class="id" title="variable">A</span></a>) (<a id="f:10" class="idref" href="#f:10"><span class="id" title="binder">f</span></a> : <a class="idref" href="plir_smon_exercises.html#A:7"><span class="id" title="variable">A</span></a> <span class="id" title="notation">→</span> <a class="idref" href="plir_smon_lecture.html#State"><span class="id" title="definition">State</span></a> <a class="idref" href="plir_smon_lecture.html#Store"><span class="id" title="definition">Store</span></a> <a class="idref" href="plir_smon_exercises.html#B:8"><span class="id" title="variable">B</span></a>),<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_smon_lecture.html#bindS"><span class="id" title="definition">bindS</span></a> (<a class="idref" href="plir_smon_lecture.html#retS"><span class="id" title="definition">retS</span></a> <a class="idref" href="plir_smon_exercises.html#a:9"><span class="id" title="variable">a</span></a>) <a class="idref" href="plir_smon_exercises.html#f:10"><span class="id" title="variable">f</span></a> <span class="id" title="notation">=</span> <a class="idref" href="plir_smon_exercises.html#f:10"><span class="id" title="variable">f</span></a> <a class="idref" href="plir_smon_exercises.html#a:9"><span class="id" title="variable">a</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;★★&nbsp;FAILURE&nbsp;SHORT-CIRCUITS:&nbsp;binding&nbsp;after&nbsp;a&nbsp;failure&nbsp;fails.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Example</span> <a id="ex8_fail_bind" class="idref" href="#ex8_fail_bind"><span class="id" title="definition">ex8_fail_bind</span></a> : <span class="id" title="keyword">∀</span> (<a id="f:11" class="idref" href="#f:11"><span class="id" title="binder">f</span></a> : <a class="idref" href="plir_smon_lecture.html#RVal"><span class="id" title="inductive">RVal</span></a> <span class="id" title="notation">→</span> <a class="idref" href="plir_smon_lecture.html#State"><span class="id" title="definition">State</span></a> <a class="idref" href="plir_smon_lecture.html#Store"><span class="id" title="definition">Store</span></a> <a class="idref" href="plir_smon_lecture.html#RVal"><span class="id" title="inductive">RVal</span></a>),<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_smon_lecture.html#bindS"><span class="id" title="definition">bindS</span></a> <a class="idref" href="plir_smon_lecture.html#failS"><span class="id" title="definition">failS</span></a> <a class="idref" href="plir_smon_exercises.html#f:11"><span class="id" title="variable">f</span></a> <span class="id" title="notation">=</span> <a class="idref" href="plir_smon_lecture.html#failS"><span class="id" title="definition">failS</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;★&nbsp;PUT-PUT:&nbsp;a&nbsp;second&nbsp;<span class="inlinecode"><span class="id" title="var">putS</span></span>&nbsp;overwrites&nbsp;the&nbsp;first.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Example</span> <a id="ex9_put_put" class="idref" href="#ex9_put_put"><span class="id" title="definition">ex9_put_put</span></a> : <span class="id" title="keyword">∀</span> (<a id="s1:12" class="idref" href="#s1:12"><span class="id" title="binder">s1</span></a> <a id="s2:13" class="idref" href="#s2:13"><span class="id" title="binder">s2</span></a> : <a class="idref" href="plir_smon_lecture.html#Store"><span class="id" title="definition">Store</span></a>),<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_smon_lecture.html#bindS"><span class="id" title="definition">bindS</span></a> (<a class="idref" href="plir_smon_lecture.html#putS"><span class="id" title="definition">putS</span></a> <a class="idref" href="plir_smon_exercises.html#s1:12"><span class="id" title="variable">s1</span></a>) (<span class="id" title="keyword">fun</span> <span class="id" title="var">_</span> ⇒ <a class="idref" href="plir_smon_lecture.html#putS"><span class="id" title="definition">putS</span></a> <a class="idref" href="plir_smon_exercises.html#s2:13"><span class="id" title="variable">s2</span></a>) <span class="id" title="notation">=</span> <a class="idref" href="plir_smon_lecture.html#putS"><span class="id" title="definition">putS</span></a> <a class="idref" href="plir_smon_exercises.html#s2:13"><span class="id" title="variable">s2</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;★★&nbsp;PUT-THEN-GET:&nbsp;reading&nbsp;right&nbsp;after&nbsp;a&nbsp;write&nbsp;returns&nbsp;what&nbsp;was&nbsp;written.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Example</span> <a id="ex10_put_get" class="idref" href="#ex10_put_get"><span class="id" title="definition">ex10_put_get</span></a> : <span class="id" title="keyword">∀</span> (<a id="s0:14" class="idref" href="#s0:14"><span class="id" title="binder">s0</span></a> <a id="s':15" class="idref" href="#s':15"><span class="id" title="binder">s'</span></a> : <a class="idref" href="plir_smon_lecture.html#Store"><span class="id" title="definition">Store</span></a>),<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_smon_lecture.html#runState"><span class="id" title="definition">runState</span></a> (<a class="idref" href="plir_smon_lecture.html#bindS"><span class="id" title="definition">bindS</span></a> (<a class="idref" href="plir_smon_lecture.html#putS"><span class="id" title="definition">putS</span></a> <a class="idref" href="plir_smon_exercises.html#s':15"><span class="id" title="variable">s'</span></a>) (<span class="id" title="keyword">fun</span> <span class="id" title="var">_</span> ⇒ <a class="idref" href="plir_smon_lecture.html#getS"><span class="id" title="definition">getS</span></a>)) <a class="idref" href="plir_smon_exercises.html#s0:14"><span class="id" title="variable">s0</span></a> <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> <span class="id" title="notation">(</span><a class="idref" href="plir_smon_exercises.html#s':15"><span class="id" title="variable">s'</span></a><span class="id" title="notation">,</span> <a class="idref" href="plir_smon_exercises.html#s':15"><span class="id" title="variable">s'</span></a><span class="id" title="notation">)</span>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab387"></a><h1 class="section">PART 4: CONCRETE SYNTAX</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#FBAES"><span class="id" title="inductive">FBAES</span></a></span> gets the same notation parser as the State chapter: Rec's
+grammar plus <span class="inlinecode"><span class="id" title="var">new</span></span> <span class="inlinecode"><span class="id" title="var">e</span></span>, <span class="inlinecode">!</span> <span class="inlinecode"><span class="id" title="var">e</span></span>, <span class="inlinecode"><span class="id" title="var">l</span></span> <span class="inlinecode">:=</span> <span class="inlinecode"><span class="id" title="var">e</span></span>, <span class="inlinecode"><span class="id" title="var">a</span></span> <span class="inlinecode">;</span> <span class="inlinecode"><span class="id" title="var">b</span></span>.  Read the concrete
+programs through the MONADIC interpreter <span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#evalStore"><span class="id" title="definition">evalStore</span></a></span>.  Recall <span class="inlinecode">!</span> binds
+tighter than <span class="inlinecode">+</span>, and <span class="inlinecode">;</span> is loosest and right-associative.
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Open</span> <span class="id" title="keyword">Scope</span> <span class="id" title="var">smon_scope</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;★&nbsp;dereference&nbsp;binds&nbsp;tighter&nbsp;than&nbsp;<span class="inlinecode">+</span>.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Example</span> <a id="ex11_deref_prec" class="idref" href="#ex11_deref_prec"><span class="id" title="definition">ex11_deref_prec</span></a> :<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_smon_lecture.html#ee8f1aa95c6b93b13b4ff71adc7f9bcb"><span class="id" title="notation">&lt;{</span></a> <a class="idref" href="plir_smon_lecture.html#8c2df26ef86e7a30f2bfb5ce5b44703a"><span class="id" title="notation">!</span></a> "r" <a class="idref" href="plir_smon_lecture.html#d0f1ac32bafe449ebde84ff489599cec"><span class="id" title="notation">+</span></a> 1 <a class="idref" href="plir_smon_lecture.html#ee8f1aa95c6b93b13b4ff71adc7f9bcb"><span class="id" title="notation">}&gt;</span></a> <span class="id" title="notation">=</span> <a class="idref" href="plir_smon_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> (<a class="idref" href="plir_smon_lecture.html#Deref"><span class="id" title="constructor">Deref</span></a> (<a class="idref" href="plir_smon_lecture.html#Id"><span class="id" title="constructor">Id</span></a> "r")) (<a class="idref" href="plir_smon_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 1).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;★★&nbsp;the&nbsp;concrete&nbsp;cell&nbsp;round-trip&nbsp;runs&nbsp;under&nbsp;the&nbsp;monadic&nbsp;interpreter.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Example</span> <a id="ex12_roundtrip" class="idref" href="#ex12_roundtrip"><span class="id" title="definition">ex12_roundtrip</span></a> :<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_smon_lecture.html#evalStore"><span class="id" title="definition">evalStore</span></a> <a class="idref" href="plir_smon_lecture.html#ee8f1aa95c6b93b13b4ff71adc7f9bcb"><span class="id" title="notation">&lt;{</span></a> <a class="idref" href="plir_smon_lecture.html#9bc610413dd9d54f397666bba9983cd1"><span class="id" title="notation">bind</span></a> "r" <a class="idref" href="plir_smon_lecture.html#9bc610413dd9d54f397666bba9983cd1"><span class="id" title="notation">=</span></a> <a class="idref" href="plir_smon_lecture.html#:fbaes:smon_scope:'new'_x"><span class="id" title="notation">new</span></a> 5 <a class="idref" href="plir_smon_lecture.html#9bc610413dd9d54f397666bba9983cd1"><span class="id" title="notation">in</span></a> "r" <a class="idref" href="plir_smon_lecture.html#6573db191b3a3eb413a3ac5f40cb1616"><span class="id" title="notation">:=</span></a> <a class="idref" href="plir_smon_lecture.html#8c2df26ef86e7a30f2bfb5ce5b44703a"><span class="id" title="notation">!</span></a>"r" <a class="idref" href="plir_smon_lecture.html#d0f1ac32bafe449ebde84ff489599cec"><span class="id" title="notation">+</span></a> 1 <a class="idref" href="plir_smon_lecture.html#fb7ed16cec1fb42180917baa8058bdf0"><span class="id" title="notation">;</span></a> <a class="idref" href="plir_smon_lecture.html#8c2df26ef86e7a30f2bfb5ce5b44703a"><span class="id" title="notation">!</span></a>"r" <a class="idref" href="plir_smon_lecture.html#ee8f1aa95c6b93b13b4ff71adc7f9bcb"><span class="id" title="notation">}&gt;</span></a><br/>
+&nbsp;&nbsp;<span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> <span class="id" title="notation">(</span><a class="idref" href="plir_smon_lecture.html#NumV"><span class="id" title="constructor">NumV</span></a> 6<span class="id" title="notation">,</span> <span class="id" title="notation">[</span><a class="idref" href="plir_smon_lecture.html#NumV"><span class="id" title="constructor">NumV</span></a> 6<span class="id" title="notation">]</span><span class="id" title="notation">)</span>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;★★&nbsp;a&nbsp;concrete&nbsp;counter&nbsp;under&nbsp;<span class="inlinecode"><span class="id" title="var">evalStore</span></span>:&nbsp;bump&nbsp;the&nbsp;same&nbsp;cell&nbsp;twice.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Example</span> <a id="ex13_counter" class="idref" href="#ex13_counter"><span class="id" title="definition">ex13_counter</span></a> :<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_smon_lecture.html#evalStore"><span class="id" title="definition">evalStore</span></a> <a class="idref" href="plir_smon_lecture.html#ee8f1aa95c6b93b13b4ff71adc7f9bcb"><span class="id" title="notation">&lt;{</span></a> <a class="idref" href="plir_smon_lecture.html#9bc610413dd9d54f397666bba9983cd1"><span class="id" title="notation">bind</span></a> "c" <a class="idref" href="plir_smon_lecture.html#9bc610413dd9d54f397666bba9983cd1"><span class="id" title="notation">=</span></a> <a class="idref" href="plir_smon_lecture.html#:fbaes:smon_scope:'new'_x"><span class="id" title="notation">new</span></a> 0 <a class="idref" href="plir_smon_lecture.html#9bc610413dd9d54f397666bba9983cd1"><span class="id" title="notation">in</span></a><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"c" <a class="idref" href="plir_smon_lecture.html#6573db191b3a3eb413a3ac5f40cb1616"><span class="id" title="notation">:=</span></a> <a class="idref" href="plir_smon_lecture.html#8c2df26ef86e7a30f2bfb5ce5b44703a"><span class="id" title="notation">!</span></a>"c" <a class="idref" href="plir_smon_lecture.html#d0f1ac32bafe449ebde84ff489599cec"><span class="id" title="notation">+</span></a> 1 <a class="idref" href="plir_smon_lecture.html#fb7ed16cec1fb42180917baa8058bdf0"><span class="id" title="notation">;</span></a> "c" <a class="idref" href="plir_smon_lecture.html#6573db191b3a3eb413a3ac5f40cb1616"><span class="id" title="notation">:=</span></a> <a class="idref" href="plir_smon_lecture.html#8c2df26ef86e7a30f2bfb5ce5b44703a"><span class="id" title="notation">!</span></a>"c" <a class="idref" href="plir_smon_lecture.html#d0f1ac32bafe449ebde84ff489599cec"><span class="id" title="notation">+</span></a> 1 <a class="idref" href="plir_smon_lecture.html#fb7ed16cec1fb42180917baa8058bdf0"><span class="id" title="notation">;</span></a> <a class="idref" href="plir_smon_lecture.html#8c2df26ef86e7a30f2bfb5ce5b44703a"><span class="id" title="notation">!</span></a>"c" <a class="idref" href="plir_smon_lecture.html#ee8f1aa95c6b93b13b4ff71adc7f9bcb"><span class="id" title="notation">}&gt;</span></a><br/>
+&nbsp;&nbsp;<span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> <span class="id" title="notation">(</span><a class="idref" href="plir_smon_lecture.html#NumV"><span class="id" title="constructor">NumV</span></a> 2<span class="id" title="notation">,</span> <span class="id" title="notation">[</span><a class="idref" href="plir_smon_lecture.html#NumV"><span class="id" title="constructor">NumV</span></a> 2<span class="id" title="notation">]</span><span class="id" title="notation">)</span>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+</div>
+</div><!-- #main -->
+<div id="sitefooter">
+A machine-checked development of programming languages in the Rocq&nbsp;prover
+(EECS&nbsp;662, University of Kansas). Generated from the Rocq sources with coqdoc.
+</div>
+</div><!-- #page -->
+</body>
+</html>

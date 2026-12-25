@@ -1,0 +1,1706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="preconnect" href="https://rsms.me/"/>
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css"/>
+<link href="coqdoc.css" rel="stylesheet" type="text/css"/>
+<title>Programming Languages in Rocq</title>
+</head>
+<body>
+<div id="page">
+<div id="topnav"><div class="navwrap">
+<a class="brand" href="index.html">Programming Languages in Rocq</a>
+<a href="index.html">Home</a>
+<a href="toc.html">Contents</a>
+</div></div>
+<div id="main">
+<h1 class="libtitle">plir_ae_lecture</h1>
+
+<div class="code">
+</div>
+
+<div class="doc">
+<a id="lab6"></a><h1 class="section">Programming Languages in Rocq - Arithmetic Expressions</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+This lecture covers:
+<ul class="doclist">
+<li> Defining a simple language of arithmetic expressions
+
+</li>
+<li> Writing an interpreter for the language
+
+</li>
+<li> Proving basic properties about the interpreter
+
+</li>
+</ul>
+
+<div class="paragraph"> </div>
+
+This mirrors the first section of PLIH but with added proofs.
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">List</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">Arith</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">Lia</span>.<br/>
+<span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <a class="idref" href="plir_rocq_ae_shared.html#"><span class="id" title="library">plir_rocq_ae_shared</span></a>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab7"></a><h1 class="section">SECTION 1: SYNTAX - Defining the Language</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+An arithmetic expression (AE) is one of:
+<ul class="doclist">
+<li> A number (literal)
+
+</li>
+<li> The sum of two expressions
+
+</li>
+<li> The difference of two expressions
+
+</li>
+</ul>
+
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Inductive</span> <a id="AE" class="idref" href="#AE"><span class="id" title="definition, inductive"><span id="AE_rect" class="id"><span id="AE_ind" class="id"><span id="AE_rec" class="id"><span id="AE_sind" class="id">AE</span></span></span></span></span></a> : <span class="id" title="keyword">Type</span> :=<br/>
+| <a id="Num" class="idref" href="#Num"><span class="id" title="constructor">Num</span></a> : <span class="id" title="inductive">nat</span> <span class="id" title="notation">→</span> <a class="idref" href="plir_ae_lecture.html#AE:1"><span class="id" title="inductive">AE</span></a><br/>
+| <a id="Plus" class="idref" href="#Plus"><span class="id" title="constructor">Plus</span></a> : <a class="idref" href="plir_ae_lecture.html#AE:1"><span class="id" title="inductive">AE</span></a> <span class="id" title="notation">→</span> <a class="idref" href="plir_ae_lecture.html#AE:1"><span class="id" title="inductive">AE</span></a> <span class="id" title="notation">→</span> <a class="idref" href="plir_ae_lecture.html#AE:1"><span class="id" title="inductive">AE</span></a><br/>
+| <a id="Minus" class="idref" href="#Minus"><span class="id" title="constructor">Minus</span></a> : <a class="idref" href="plir_ae_lecture.html#AE:1"><span class="id" title="inductive">AE</span></a> <span class="id" title="notation">→</span> <a class="idref" href="plir_ae_lecture.html#AE:1"><span class="id" title="inductive">AE</span></a> <span class="id" title="notation">→</span> <a class="idref" href="plir_ae_lecture.html#AE:1"><span class="id" title="inductive">AE</span></a>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab8"></a><h2 class="section">Inductive Types</h2>
+
+
+<div class="paragraph"> </div>
+
+<span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#AE"><span class="id" title="inductive">AE</span></a></span> defines an abstract syntax tree (AST) implemented using an inductive
+datatype.  <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#AE"><span class="id" title="inductive">AE</span></a></span> names the new type and <span class="inlinecode"><span class="id" title="keyword">Type</span></span> indicates what we're defining.  The body of the datatype defines constructors for every element of the
+type.  In this case <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a></span>, and <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a></span> construct elements of the type
+<span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#AE"><span class="id" title="inductive">AE</span></a></span>.  <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> takes a single parameter of type <span class="inlinecode"><span class="id" title="inductive">nat</span></span> and constructs a value.
+<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> is not a function in the sense that it does not evaluate to a simpler
+form.  <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a></span> and <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a></span> are also constructors for <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#AE"><span class="id" title="inductive">AE</span></a></span> whose arguments are
+also of type <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#AE"><span class="id" title="inductive">AE</span></a></span>.  That makes them recursive and allows construting arbitrarily
+large <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#AE"><span class="id" title="inductive">AE</span></a></span>s.  Viewed as a tree, <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> constructs leaves while <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a></span> and <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a></span>
+construct nodes.  We will implement concrete syntax and a parser that generates
+<span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#AE"><span class="id" title="inductive">AE</span></a></span> later in this lesson.
+
+<div class="paragraph"> </div>
+
+Examples:
+
+<div class="paragraph"> </div>
+
+<pre>
+Inductive Bool : Type :=
+| True : Bool
+| False : Bool.
+</pre>
+
+<div class="paragraph"> </div>
+
+<pre>
+Inductive NatTree : Type :=
+| Leaf : nat -&gt; NatTree
+| Node : NatTree -&gt; NatTree -&gt; NatTree.
+</pre>
+
+<div class="paragraph"> </div>
+
+Interesting things to consider:
+
+<div class="paragraph"> </div>
+
+<ul class="doclist">
+<li> All ements of <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#AE"><span class="id" title="inductive">AE</span></a></span> are constructed with <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a></span>, and <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a></span>.  There is
+  no other way to construct a value of type <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#AE"><span class="id" title="inductive">AE</span></a></span>.
+
+</li>
+<li> While <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#AE"><span class="id" title="inductive">AE</span></a></span> is infinite, every element of <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#AE"><span class="id" title="inductive">AE</span></a></span> is finite.  No matter how big an
+  <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#AE"><span class="id" title="inductive">AE</span></a></span> value gets, it can always be used to construct something bigger.
+
+</li>
+<li> The pieces of an <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#AE"><span class="id" title="inductive">AE</span></a></span> value are smaller than the value making the type
+  inductive.  We will start using induction as a proof technique shortly.
+
+</li>
+</ul>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+<a id="lab9"></a><h2 class="section">From an English expression to abstract syntax</h2>
+
+
+<div class="paragraph"> </div>
+
+We will use <span class="inlinecode"><span class="id" title="keyword">Inductive</span></span> types to define abstract syntax.  How do we turn an ordinary arithmetic expression, written the way you would
+say it out loud, into an <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#AE"><span class="id" title="inductive">AE</span></a></span> value? We translate it recursively, working
+from the <i>outside in</i>:
+
+<div class="paragraph"> </div>
+
+<ul class="doclist">
+<li> Find the <i>outermost</i> operation - the one that is performed <i>last</i> when you
+    evaluate the expression by hand. Ordinary precedence and parentheses
+    tell you which one that is.
+
+</li>
+<li> Choose the constructor for that operation: a sum becomes <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a></span>, a
+    difference becomes <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a></span>, and a bare number becomes <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode"><span class="id" title="var">n</span></span>.
+
+</li>
+<li> The operands of that operation become the constructor's two arguments.
+    Repeat these steps on each operand until every piece is a plain number.
+
+</li>
+</ul>
+
+<div class="paragraph"> </div>
+
+Worked example - "one plus the quantity two plus three", i.e. <span class="inlinecode">1</span> <span class="inlinecode">+</span> <span class="inlinecode">(2</span> <span class="inlinecode">+</span> <span class="inlinecode">3)</span>:
+
+<div class="paragraph"> </div>
+
+<ul class="doclist">
+<li> The outermost operation is the <i>first</i> <span class="inlinecode">+</span> (the parentheses force
+    <span class="inlinecode">2</span> <span class="inlinecode">+</span> <span class="inlinecode">3</span> to happen first, so the leftmost <span class="inlinecode">+</span> is performed last).
+    That gives <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a></span> <span class="inlinecode"><span class="id" title="var">_</span></span> <span class="inlinecode"><span class="id" title="var">_</span></span>.
+
+</li>
+<li> Its left operand is <span class="inlinecode">1</span>, a bare number: <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">1</span>.
+
+</li>
+<li> Its right operand is <span class="inlinecode">2</span> <span class="inlinecode">+</span> <span class="inlinecode">3</span>. Recurse: the outermost operation there is
+    <span class="inlinecode">+</span>, giving <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a></span> <span class="inlinecode"><span class="id" title="var">_</span></span> <span class="inlinecode"><span class="id" title="var">_</span></span>, with operands <span class="inlinecode">2</span> and <span class="inlinecode">3</span> becoming <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">2</span> and
+    <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">3</span>. So <span class="inlinecode">2</span> <span class="inlinecode">+</span> <span class="inlinecode">3</span> translates to <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">2)</span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">3)</span>.
+
+</li>
+<li> Assembling: <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">1)</span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">2)</span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">3))</span>, which is
+    <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#ae_example_4"><span class="id" title="definition">ae_example_4</span></a></span> below.
+
+</li>
+</ul>
+
+<div class="paragraph"> </div>
+
+Notice that the parenthesis disappear. The shape of the tree records
+the grouping. Writing <span class="inlinecode">(1</span> <span class="inlinecode">+</span> <span class="inlinecode">2)</span> <span class="inlinecode">+</span> <span class="inlinecode">3</span> instead would make the second <span class="inlinecode">+</span> the
+outermost operation and yield a different tree,
+<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">1)</span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">2))</span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">3)</span>. Abstract syntax is unambiguous for
+exactly this reason - there is nothing left to parenthesize. (Turning the
+English text back into a tree, precedence and all, is the job of the parser
+we write later; here we build the trees by hand.)
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+Examples of expressions written as AE terms (these are values of type <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#AE"><span class="id" title="inductive">AE</span></a></span>):
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Definition</span> <a id="ae_example_1" class="idref" href="#ae_example_1"><span class="id" title="definition">ae_example_1</span></a> : <a class="idref" href="plir_ae_lecture.html#AE"><span class="id" title="inductive">AE</span></a> := <a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 5. <span class="comment">(*&nbsp;5&nbsp;*)</span><br/>
+<span class="id" title="keyword">Definition</span> <a id="ae_example_2" class="idref" href="#ae_example_2"><span class="id" title="definition">ae_example_2</span></a> : <a class="idref" href="plir_ae_lecture.html#AE"><span class="id" title="inductive">AE</span></a> := <a class="idref" href="plir_ae_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> (<a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 3) (<a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 4). <span class="comment">(*&nbsp;3+4&nbsp;*)</span><br/>
+<span class="id" title="keyword">Definition</span> <a id="ae_example_3" class="idref" href="#ae_example_3"><span class="id" title="definition">ae_example_3</span></a> : <a class="idref" href="plir_ae_lecture.html#AE"><span class="id" title="inductive">AE</span></a> := <a class="idref" href="plir_ae_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a> (<a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 10) (<a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 2). <span class="comment">(*&nbsp;10-2&nbsp;*)</span><br/>
+<span class="id" title="keyword">Definition</span> <a id="ae_example_4" class="idref" href="#ae_example_4"><span class="id" title="definition">ae_example_4</span></a> : <a class="idref" href="plir_ae_lecture.html#AE"><span class="id" title="inductive">AE</span></a> := <a class="idref" href="plir_ae_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> (<a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 1) (<a class="idref" href="plir_ae_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> (<a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 2) (<a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 3)). <span class="comment">(*&nbsp;1+(2+3)&nbsp;*)</span><br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab10"></a><h2 class="section">How <span class="inlinecode"><span class="id" title="keyword">Definition</span></span> works</h2>
+
+
+<div class="paragraph"> </div>
+
+<span class="inlinecode"><span class="id" title="keyword">Definition</span></span> introduces a new named constant. Every definition follows
+the same three-part shape:
+
+<div class="paragraph"> </div>
+
+    Definition name : type := value.
+
+<div class="paragraph"> </div>
+
+read as "let <span class="inlinecode"><span class="id" title="var">name</span></span>, of type <span class="inlinecode"><span class="id" title="keyword">type</span></span>, stand for <span class="inlinecode"><span class="id" title="var">value</span></span>." Each part has a job:
+
+<div class="paragraph"> </div>
+
+<ul class="doclist">
+<li> <span class="inlinecode"><span class="id" title="var">name</span></span> is the fresh identifier being introduced. After this command it
+    is available everywhere below as a permanent, global binding.
+
+</li>
+<li> <span class="inlinecode">:</span> <span class="inlinecode"><span class="id" title="keyword">type</span></span> is a type ascription. Rocq checks that <span class="inlinecode"><span class="id" title="var">value</span></span> really does have
+    this type and rejects the definition otherwise, so the annotation doubles
+    as a machine-checked claim about <span class="inlinecode"><span class="id" title="var">value</span></span>. In <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#ae_example_2"><span class="id" title="definition">ae_example_2</span></a></span> <span class="inlinecode">:</span> <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#AE"><span class="id" title="inductive">AE</span></a></span> <span class="inlinecode">:=</span> <span class="inlinecode">...</span>
+    it promises the value is an <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#AE"><span class="id" title="inductive">AE</span></a></span>. The ascription is <i>optional</i> - Rocq can
+    usually infer the type from <span class="inlinecode"><span class="id" title="var">value</span></span> - but writing it documents intent and
+    catches mistakes early.
+
+</li>
+<li> <span class="inlinecode">:=</span> <span class="inlinecode"><span class="id" title="var">value</span></span> is the defining term. It is type-checked once, now, against
+    <span class="inlinecode"><span class="id" title="keyword">type</span></span>; from then on <span class="inlinecode"><span class="id" title="var">name</span></span> is just another way of writing it.
+
+</li>
+<li> The closing period ends the command and tells Rocq to process it.
+
+</li>
+</ul>
+
+<div class="paragraph"> </div>
+
+Definitions are <i>transparent</i>: <span class="inlinecode"><span class="id" title="var">name</span></span> and <span class="inlinecode"><span class="id" title="var">value</span></span> are interchangeable, and Rocq
+may <i>unfold</i> <span class="inlinecode"><span class="id" title="var">name</span></span> back into <span class="inlinecode"><span class="id" title="var">value</span></span> during computation. That is why a later
+proof can compute straight through a definition - e.g. <span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#ae_example_2"><span class="id" title="definition">ae_example_2</span></a></span>
+reduces by first replacing <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#ae_example_2"><span class="id" title="definition">ae_example_2</span></a></span> with <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">3)</span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">4)</span>. A
+<span class="inlinecode"><span class="id" title="keyword">Definition</span></span> is therefore not a copy or a runtime variable; it is a name for a
+term that Rocq can always see inside.
+
+<div class="paragraph"> </div>
+
+Note that <span class="inlinecode"><span class="id" title="keyword">Definition</span></span> cannot be used to define recursive constructions.
+<span class="inlinecode"><span class="id" title="var">value</span></span> may not refer to <span class="inlinecode"><span class="id" title="var">name</span></span> itself, because the name is not yet in scope
+while its own defining term is being checked. Self-reference needs the
+structural-recursion machinery of <span class="inlinecode"><span class="id" title="keyword">Fixpoint</span></span> which is exactly why <span class="inlinecode"><span class="id" title="tactic">eval</span></span>
+below is a <span class="inlinecode"><span class="id" title="keyword">Fixpoint</span></span> and not a <span class="inlinecode"><span class="id" title="keyword">Definition</span></span>.
+
+<div class="paragraph"> </div>
+
+<a id="lab11"></a><h1 class="section">SECTION 2: SEMANTICS - Defining Evaluation</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+Now we define what these expressions mean by writing an interpreter, <span class="inlinecode"><span class="id" title="tactic">eval</span></span>.
+The interpreter will take every value from <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#AE"><span class="id" title="inductive">AE</span></a></span> and map it to a <span class="inlinecode"><span class="id" title="inductive">nat</span></span> in Rocq.  
+Rocq requires that all functions be <i>total</i> implying <span class="inlinecode"><span class="id" title="tactic">eval</span></span> terminates on all
+inputs. This is enforced requiring structural recursion on the AE argument.
+
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Fixpoint</span> <a id="eval" class="idref" href="#eval"><span class="id" title="definition">eval</span></a> (<a id="e:3" class="idref" href="#e:3"><span class="id" title="binder">e</span></a> : <a class="idref" href="plir_ae_lecture.html#AE"><span class="id" title="inductive">AE</span></a>) : <span class="id" title="inductive">nat</span> :=<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">match</span> <a class="idref" href="plir_ae_lecture.html#e:3"><span class="id" title="variable">e</span></a> <span class="id" title="keyword">with</span><br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> <span class="id" title="var">x</span> ⇒ <span class="id" title="var">x</span><br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_ae_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> <span class="id" title="var">x</span> <span class="id" title="var">y</span> ⇒ <a class="idref" href="plir_ae_lecture.html#eval:4"><span class="id" title="definition">eval</span></a> <span class="id" title="var">x</span> <span class="id" title="notation">+</span> <a class="idref" href="plir_ae_lecture.html#eval:4"><span class="id" title="definition">eval</span></a> <span class="id" title="var">y</span><br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_ae_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a> <span class="id" title="var">x</span> <span class="id" title="var">y</span> ⇒ <a class="idref" href="plir_ae_lecture.html#eval:4"><span class="id" title="definition">eval</span></a> <span class="id" title="var">x</span> <span class="id" title="notation">-</span> <a class="idref" href="plir_ae_lecture.html#eval:4"><span class="id" title="definition">eval</span></a> <span class="id" title="var">y</span><br/>
+&nbsp;&nbsp;<span class="id" title="keyword">end</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+The <span class="inlinecode"><span class="id" title="keyword">match</span></span> expression is the heart of <span class="inlinecode"><span class="id" title="tactic">eval</span></span>: it inspects <span class="inlinecode"><span class="id" title="var">e</span></span>, asks <i>which
+constructor</i> built it, and runs the corresponding branch.  There is one branch
+per constructor of <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#AE"><span class="id" title="inductive">AE</span></a></span>, and each pattern to the left of <span class="inlinecode">⇒</span> names the
+arguments that constructor carried, so the expression on the right can use them:
+
+<div class="paragraph"> </div>
+
+<ul class="doclist">
+<li> <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode"><span class="id" title="var">x</span></span> <span class="inlinecode">⇒</span> <span class="inlinecode"><span class="id" title="var">x</span></span> - a numeric literal already <i>is</i> its value, so <span class="inlinecode"><span class="id" title="tactic">eval</span></span> hands
+    back the <span class="inlinecode"><span class="id" title="var">x</span></span> it holds;
+
+</li>
+<li> <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a></span> <span class="inlinecode"><span class="id" title="var">x</span></span> <span class="inlinecode"><span class="id" title="var">y</span></span> <span class="inlinecode">⇒</span> <span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode"><span class="id" title="var">x</span></span> <span class="inlinecode">+</span> <span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode"><span class="id" title="var">y</span></span> - evaluate the two subexpressions and add
+    their values;
+
+</li>
+<li> <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a></span> <span class="inlinecode"><span class="id" title="var">x</span></span> <span class="inlinecode"><span class="id" title="var">y</span></span> <span class="inlinecode">⇒</span> <span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode"><span class="id" title="var">x</span></span> <span class="inlinecode">-</span> <span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode"><span class="id" title="var">y</span></span> - likewise, but subtracting.  On <span class="inlinecode"><span class="id" title="inductive">nat</span></span> this
+    is <i>truncated</i> subtraction, so <span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">2)</span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">5))</span> <span class="inlinecode">=</span> <span class="inlinecode">0</span>, not a
+    negative number.
+
+</li>
+</ul>
+
+<div class="paragraph"> </div>
+
+Two properties make this a good definition.  It is <i>exhaustive</i> - every
+constructor of <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#AE"><span class="id" title="inductive">AE</span></a></span> has a branch, which Rocq checks - so <span class="inlinecode"><span class="id" title="tactic">eval</span></span> yields a value
+for every expression.  And it is <i>structurally recursive</i>: the recursive
+calls <span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode"><span class="id" title="var">x</span></span> and <span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode"><span class="id" title="var">y</span></span> are on strict subterms of <span class="inlinecode"><span class="id" title="var">e</span></span>, which is exactly
+why Rocq accepts the <span class="inlinecode"><span class="id" title="keyword">Fixpoint</span></span> as total.
+
+<div class="paragraph"> </div>
+
+<span class="inlinecode"><span class="id" title="tactic">eval</span></span> is two things in one.  First, it is an <i>interpreter</i> for <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#AE"><span class="id" title="inductive">AE</span></a></span>.  One can
+call <span class="inlinecode"><span class="id" title="tactic">eval</span></span> like any traditional function.  In Rocq we use <span class="inlinecode"><span class="id" title="keyword">Compute</span></span> to evaluate
+expressions:
+
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Compute</span> (<a class="idref" href="plir_ae_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> (<a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 2) (<a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 3)).<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+produces
+
+<div class="paragraph"> </div>
+
+<pre>
+  = Plus (Num 2) (Num 3)
+     : AE
+</pre>
+
+<div class="paragraph"> </div>
+
+giving us both a value and a type.
+
+<div class="paragraph"> </div>
+
+Second, the three branches are the meaning
+of the language - reading them top to bottom is reading the semantics of <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#AE"><span class="id" title="inductive">AE</span></a></span>.
+Because Rocq has well-defined semantics we are defining <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#AE"><span class="id" title="inductive">AE</span></a></span> by transforming
+<span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#AE"><span class="id" title="inductive">AE</span></a></span> values into Rocq.
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+Let's test eval on our examples:
+
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Example</span> <a id="test_eval_1" class="idref" href="#test_eval_1"><span class="id" title="definition">test_eval_1</span></a> : <a class="idref" href="plir_ae_lecture.html#eval"><span class="id" title="definition">eval</span></a> (<a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 5) <span class="id" title="notation">=</span> 5.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="tactic">simpl</span>. <span class="id" title="tactic">reflexivity</span>. <span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Example</span> <a id="test_eval_2" class="idref" href="#test_eval_2"><span class="id" title="definition">test_eval_2</span></a> : <a class="idref" href="plir_ae_lecture.html#eval"><span class="id" title="definition">eval</span></a> (<a class="idref" href="plir_ae_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> (<a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 3) (<a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 4)) <span class="id" title="notation">=</span> 7.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="tactic">simpl</span>. <span class="id" title="tactic">reflexivity</span>. <span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+Each <span class="inlinecode"><span class="id" title="keyword">Example</span></span> is a named claim or property that Rocq checks for us - a
+<i>machine-checked test</i>.  <span class="inlinecode"><a class="idref" href="plir_ids_lecture.html#test_eval_1"><span class="id" title="definition">test_eval_1</span></a></span> states <span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">5)</span> <span class="inlinecode">=</span> <span class="inlinecode">5</span>: evaluating
+<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">5</span> gives <span class="inlinecode">5</span>.  The period ends the statement and opens a <i>goal</i> we now have
+to prove.
+
+<div class="paragraph"> </div>
+
+<span class="inlinecode"><span class="id" title="keyword">Proof</span></span> enters proof mode where we use tactics to create a proof.  <span class="inlinecode"><span class="id" title="tactic">simpl</span></span> is
+our first tactic. <span class="inlinecode"><span class="id" title="tactic">simpl</span></span> attempts to simplify the proof goal.  In the case of
+<span class="inlinecode"><a class="idref" href="plir_ids_lecture.html#test_eval_1"><span class="id" title="definition">test_eval_1</span></a></span> it simplifies <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">5)</span> to <span class="inlinecode">5</span> using the definition of <span class="inlinecode"><span class="id" title="tactic">eval</span></span>.
+The result is <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">5)</span> <span class="inlinecode">=</span> <span class="inlinecode">5</span> reduces to <span class="inlinecode">5</span> <span class="inlinecode">=</span> <span class="inlinecode">5</span>.
+
+<div class="paragraph"> </div>
+
+<span class="inlinecode"><span class="id" title="tactic">reflexivity</span></span> is our second proof tactic.  It discharges any goal of the form <span class="inlinecode"><span class="id" title="var">X</span></span>
+<span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="var">X</span></span>.  Calling <span class="inlinecode"><span class="id" title="tactic">reflexivity</span></span> after <span class="inlinecode"><span class="id" title="tactic">simpl</span></span> discharges the goal <span class="inlinecode">5=5</span>.  Because
+therea are no goals left, the proof is done.
+
+<div class="paragraph"> </div>
+
+<span class="inlinecode"><span class="id" title="keyword">Qed</span></span> closes the proof and tells Rocq the <span class="inlinecode"><span class="id" title="keyword">Example</span></span> is true.  Quick, Eat Donuts.
+
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Example</span> <a id="test_eval_3" class="idref" href="#test_eval_3"><span class="id" title="definition">test_eval_3</span></a> : <a class="idref" href="plir_ae_lecture.html#eval"><span class="id" title="definition">eval</span></a> (<a class="idref" href="plir_ae_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a> (<a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 10) (<a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 2)) <span class="id" title="notation">=</span> 8.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="tactic">reflexivity</span>. <span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Example</span> <a id="test_eval_4" class="idref" href="#test_eval_4"><span class="id" title="definition">test_eval_4</span></a> : <a class="idref" href="plir_ae_lecture.html#eval"><span class="id" title="definition">eval</span></a> (<a class="idref" href="plir_ae_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> (<a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 1) (<a class="idref" href="plir_ae_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> (<a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 2) (<a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 3))) <span class="id" title="notation">=</span> 6.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="tactic">reflexivity</span>. <span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<span class="inlinecode"><span class="id" title="tactic">reflexivity</span></span> automatically calls <span class="inlinecode"><span class="id" title="tactic">simpl</span></span> as a part of its work allowing you to
+skip <span class="inlinecode"><span class="id" title="tactic">simpl</span></span> altogether.  In <span class="inlinecode"><a class="idref" href="plir_abe_lecture.html#test_eval_3"><span class="id" title="definition">test_eval_3</span></a></span> <span class="inlinecode"><span class="id" title="tactic">reflexivity</span></span> reduces both sides of
+the equality - here computing <span class="inlinecode"><span class="id" title="tactic">eval</span></span> - and succeeds immediately if they become
+the same term. Then <span class="inlinecode"><span class="id" title="keyword">Qed</span></span> closes and records the proof just like before.  If the
+two sides do not match, <span class="inlinecode"><span class="id" title="tactic">reflexivity</span></span> fails and the goal stays open waiting for
+a different tactic.
+
+<div class="paragraph"> </div>
+
+Why call <span class="inlinecode"><span class="id" title="tactic">simpl</span></span> if we don't need to?  When <span class="inlinecode"><span class="id" title="tactic">reflexivity</span></span> fails, it can be
+useful to see what's going on.  Calling <span class="inlinecode"><span class="id" title="tactic">simpl</span></span> will cause Rock to <i>show its
+work</i> giving you debugging information.
+
+<div class="paragraph"> </div>
+
+Finally, every command ends in a dot telling Rocq to run it.
+
+<div class="paragraph"> </div>
+
+<a id="lab12"></a><h1 class="section">SECTION 3: SIMPLE PROPERTIES</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+Now we begin proving properties about eval.  This is what differentiates Rocq
+from Haskell: we can prove that our interpreter has certain desirable
+properties.  This is why we use Rocq!
+ 
+<div class="paragraph"> </div>
+
+<a id="lab13"></a><h2 class="section">PROPERTY 1: Evaluation is deterministic</h2>
+
+
+<div class="paragraph"> </div>
+
+If we evaluate the same expression twice, we get the same result. This is obvious from the definition, but let's prove it formally.
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Lemma</span> <a id="eval_deterministic" class="idref" href="#eval_deterministic"><span class="id" title="lemma">eval_deterministic</span></a> : <span class="id" title="keyword">∀</span> <a id="e:6" class="idref" href="#e:6"><span class="id" title="binder">e</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_ae_lecture.html#eval"><span class="id" title="definition">eval</span></a> <a class="idref" href="plir_ae_lecture.html#e:6"><span class="id" title="variable">e</span></a> <span class="id" title="notation">=</span> <a class="idref" href="plir_ae_lecture.html#eval"><span class="id" title="definition">eval</span></a> <a class="idref" href="plir_ae_lecture.html#e:6"><span class="id" title="variable">e</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intro</span> <span class="id" title="var">e</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">reflexivity</span>.<br/>
+<span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<span class="inlinecode"><a class="idref" href="plir_ids_lecture.html#eval_deterministic"><span class="id" title="lemma">eval_deterministic</span></a></span> is our first goal with a <span class="inlinecode"><span class="id" title="keyword">∀</span></span>: <span class="inlinecode"><span class="id" title="keyword">∀</span></span> <span class="inlinecode"><span class="id" title="var">e</span>,</span> <span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode"><span class="id" title="var">e</span></span> <span class="inlinecode">=</span>
+<span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode"><span class="id" title="var">e</span></span> claims the equation holds for <i>every</i> AE <span class="inlinecode"><span class="id" title="var">e</span></span>.  We do not prove that by
+trying all expressions - instead <span class="inlinecode"><span class="id" title="tactic">intro</span></span> <span class="inlinecode"><span class="id" title="var">e</span></span> introduces the quantified variable,
+read as "let <span class="inlinecode"><span class="id" title="var">e</span></span> be an arbitrary AE".  It moves <span class="inlinecode"><span class="id" title="var">e</span></span> out of the goal and into
+the <i>context</i> (the facts and variables we may use), leaving the simpler goal
+<span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode"><span class="id" title="var">e</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode"><span class="id" title="var">e</span></span> for that fixed-but-arbitrary <span class="inlinecode"><span class="id" title="var">e</span></span>.  Proving it for an
+arbitrary <span class="inlinecode"><span class="id" title="var">e</span></span> proves it for all of them.
+
+<div class="paragraph"> </div>
+
+<span class="inlinecode"><span class="id" title="tactic">intros</span></span> just does several at once: <span class="inlinecode"><span class="id" title="tactic">intros</span></span> <span class="inlinecode"><span class="id" title="var">e1</span></span> <span class="inlinecode"><span class="id" title="var">e2</span></span> is two <span class="inlinecode"><span class="id" title="tactic">intro</span></span>s (see
+<span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#eval_plus"><span class="id" title="lemma">eval_plus</span></a></span> below).  The same tactic also introduces the <i>hypothesis</i> of an
+implication - on a goal <span class="inlinecode"><span class="id" title="var">P</span></span> <span class="inlinecode">→</span> <span class="inlinecode"><span class="id" title="var">Q</span></span>, <span class="inlinecode"><span class="id" title="tactic">intro</span></span> <span class="inlinecode"><span class="id" title="var">H</span></span> assumes <span class="inlinecode"><span class="id" title="var">P</span></span>, names it <span class="inlinecode"><span class="id" title="var">H</span></span>, and
+leaves <span class="inlinecode"><span class="id" title="var">Q</span></span> to prove.
+
+<div class="paragraph"> </div>
+
+A proof is a sequence of <i>tactics</i>, each transforming the goal (and context) a
+step at a time until nothing is left to prove, at which point <span class="inlinecode"><span class="id" title="keyword">Qed</span></span> rechecks
+and seals the result.  Besides <span class="inlinecode"><span class="id" title="tactic">intro</span></span>/<span class="inlinecode"><span class="id" title="tactic">intros</span></span> and <span class="inlinecode"><span class="id" title="tactic">reflexivity</span></span>, this chapter
+uses <span class="inlinecode"><span class="id" title="tactic">simpl</span></span> (compute/unfold a definition), <span class="inlinecode"><span class="id" title="tactic">rewrite</span></span> (replace a term using an
+equation), <span class="inlinecode"><span class="id" title="tactic">induction</span></span> (prove a property of <i>every</i> AE by cases on how it is
+built), and <span class="inlinecode"><span class="id" title="var">lia</span></span> (discharge linear-arithmetic goals) - each introduced where
+it first appears.
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+This is too trivial to justify all this work. Let's prove something more
+interesting.
+
+<div class="paragraph"> </div>
+
+<a id="lab14"></a><h2 class="section">PROPERTY 2: Eval distributes over Plus</h2>
+
+
+<div class="paragraph"> </div>
+
+This is obvious from the definition, but it's good practice to prove it.  Rocq
+will certainly not let you skip it if you need it later.
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Lemma</span> <a id="eval_plus" class="idref" href="#eval_plus"><span class="id" title="lemma">eval_plus</span></a> : <span class="id" title="keyword">∀</span> <a id="e1:7" class="idref" href="#e1:7"><span class="id" title="binder">e1</span></a> <a id="e2:8" class="idref" href="#e2:8"><span class="id" title="binder">e2</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_ae_lecture.html#eval"><span class="id" title="definition">eval</span></a> (<a class="idref" href="plir_ae_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> <a class="idref" href="plir_ae_lecture.html#e1:7"><span class="id" title="variable">e1</span></a> <a class="idref" href="plir_ae_lecture.html#e2:8"><span class="id" title="variable">e2</span></a>) <span class="id" title="notation">=</span> <a class="idref" href="plir_ae_lecture.html#eval"><span class="id" title="definition">eval</span></a> <a class="idref" href="plir_ae_lecture.html#e1:7"><span class="id" title="variable">e1</span></a> <span class="id" title="notation">+</span> <a class="idref" href="plir_ae_lecture.html#eval"><span class="id" title="definition">eval</span></a> <a class="idref" href="plir_ae_lecture.html#e2:8"><span class="id" title="variable">e2</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intro</span> <span class="id" title="var">e1</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intro</span> <span class="id" title="var">e2</span>.<br/>
+&nbsp;&nbsp;<span class="comment">(*&nbsp;After&nbsp;simplifying,&nbsp;this&nbsp;is&nbsp;just:&nbsp;eval&nbsp;e1&nbsp;+&nbsp;eval&nbsp;e2&nbsp;=&nbsp;eval&nbsp;e1&nbsp;+&nbsp;eval&nbsp;e2&nbsp;*)</span><br/>
+&nbsp;&nbsp;<span class="id" title="tactic">reflexivity</span>.<br/>
+<span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab15"></a><h2 class="section">PROPERTY 3: Plus is commutative on AE</h2>
+
+
+<div class="paragraph"> </div>
+
+Why? Because addition of natural numbers is commutative.
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Lemma</span> <a id="plus_commutative" class="idref" href="#plus_commutative"><span class="id" title="lemma">plus_commutative</span></a> : <span class="id" title="keyword">∀</span> <a id="e1:9" class="idref" href="#e1:9"><span class="id" title="binder">e1</span></a> <a id="e2:10" class="idref" href="#e2:10"><span class="id" title="binder">e2</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_ae_lecture.html#eval"><span class="id" title="definition">eval</span></a> (<a class="idref" href="plir_ae_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> <a class="idref" href="plir_ae_lecture.html#e1:9"><span class="id" title="variable">e1</span></a> <a class="idref" href="plir_ae_lecture.html#e2:10"><span class="id" title="variable">e2</span></a>) <span class="id" title="notation">=</span> <a class="idref" href="plir_ae_lecture.html#eval"><span class="id" title="definition">eval</span></a> (<a class="idref" href="plir_ae_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> <a class="idref" href="plir_ae_lecture.html#e2:10"><span class="id" title="variable">e2</span></a> <a class="idref" href="plir_ae_lecture.html#e1:9"><span class="id" title="variable">e1</span></a>).<br/>
+<span class="id" title="keyword">Proof</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intro</span> <span class="id" title="var">e1</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intro</span> <span class="id" title="var">e2</span>.<br/>
+&nbsp;&nbsp;<span class="comment">(*&nbsp;Simplify&nbsp;and&nbsp;unfold&nbsp;the&nbsp;definition&nbsp;of&nbsp;eval&nbsp;*)</span><br/>
+&nbsp;&nbsp;<span class="id" title="tactic">simpl</span>.<br/>
+&nbsp;&nbsp;<span class="comment">(*&nbsp;Now&nbsp;we&nbsp;have:&nbsp;eval&nbsp;e1&nbsp;+&nbsp;eval&nbsp;e2&nbsp;=&nbsp;eval&nbsp;e2&nbsp;+&nbsp;eval&nbsp;e1&nbsp;*)</span><br/>
+&nbsp;&nbsp;<span class="comment">(*&nbsp;This&nbsp;is&nbsp;Nat.add_comm&nbsp;*)</span><br/>
+&nbsp;&nbsp;<span class="id" title="tactic">rewrite</span> <span class="id" title="lemma">Nat.add_comm</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">reflexivity</span>.<br/>
+<span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<span class="inlinecode"><span class="id" title="tactic">simpl</span></span> simplifies the goal by <i>computing</i>: it unfolds definitions like <span class="inlinecode"><span class="id" title="tactic">eval</span></span>
+and reduces whatever it can.  Before <span class="inlinecode"><span class="id" title="tactic">simpl</span></span> the goal is <span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a></span> <span class="inlinecode"><span class="id" title="var">e1</span></span> <span class="inlinecode"><span class="id" title="var">e2</span>)</span> <span class="inlinecode">=</span>
+<span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a></span> <span class="inlinecode"><span class="id" title="var">e2</span></span> <span class="inlinecode"><span class="id" title="var">e1</span>)</span>; <span class="inlinecode"><span class="id" title="tactic">simpl</span></span> runs <span class="inlinecode"><span class="id" title="tactic">eval</span></span>'s <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a></span> branch on each side to leave
+<span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode"><span class="id" title="var">e1</span></span> <span class="inlinecode">+</span> <span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode"><span class="id" title="var">e2</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode"><span class="id" title="var">e2</span></span> <span class="inlinecode">+</span> <span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode"><span class="id" title="var">e1</span></span>.  It does not finish the proof - it just
+exposes the underlying <span class="inlinecode">+</span> so an arithmetic lemma can apply.  (Relatives: <span class="inlinecode"><span class="id" title="var">cbn</span></span>
+is a more controllable version, <span class="inlinecode"><span class="id" title="tactic">compute</span></span> reduces fully, and <span class="inlinecode"><span class="id" title="tactic">unfold</span></span> <span class="inlinecode"><span class="id" title="var">f</span></span> expands
+one definition by name.)
+
+<div class="paragraph"> </div>
+
+<span class="inlinecode"><span class="id" title="tactic">rewrite</span></span> uses an equation Rocq already knows to replace equals by equals in the
+goal.  Given a lemma <span class="inlinecode"><span class="id" title="var">L</span></span> <span class="inlinecode">:</span> <span class="inlinecode"><span class="id" title="var">a</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="var">b</span></span>, <span class="inlinecode"><span class="id" title="tactic">rewrite</span></span> <span class="inlinecode"><span class="id" title="var">L</span></span> finds <span class="inlinecode"><span class="id" title="var">a</span></span> and rewrites it to <span class="inlinecode"><span class="id" title="var">b</span></span>
+in the current goal.  Here <span class="inlinecode"><span class="id" title="tactic">rewrite</span></span> <span class="inlinecode"><span class="id" title="var">Nat.add_comm</span></span> (with <span class="inlinecode"><span class="id" title="var">Nat.add_comm</span></span> <span class="inlinecode">:</span> <span class="inlinecode"><span class="id" title="keyword">∀</span></span> <span class="inlinecode"><span class="id" title="var">a</span></span>
+<span class="inlinecode"><span class="id" title="var">b</span>,</span> <span class="inlinecode"><span class="id" title="var">a</span></span> <span class="inlinecode">+</span> <span class="inlinecode"><span class="id" title="var">b</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="var">b</span></span> <span class="inlinecode">+</span> <span class="inlinecode"><span class="id" title="var">a</span></span>) turns the left-hand <span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode"><span class="id" title="var">e1</span></span> <span class="inlinecode">+</span> <span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode"><span class="id" title="var">e2</span></span> into <span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode"><span class="id" title="var">e2</span></span> <span class="inlinecode">+</span> <span class="inlinecode"><span class="id" title="tactic">eval</span></span>
+<span class="inlinecode"><span class="id" title="var">e1</span></span>, leaving both sides identical, <span class="inlinecode"><span class="id" title="tactic">reflexivity</span></span> then closes the goal.  We call
+this process <i>rewriting</i> and it is foundational to theorem proving.  Later we
+will do rewriting automatically to make proofs less tedious.
+
+<div class="paragraph"> </div>
+
+Variants: <span class="inlinecode"><span class="id" title="tactic">rewrite</span></span> <span class="inlinecode">&lt;-</span> <span class="inlinecode"><span class="id" title="var">L</span></span> rewrites right-to-left (<span class="inlinecode"><span class="id" title="var">b</span></span> to <span class="inlinecode"><span class="id" title="var">a</span></span>), and <span class="inlinecode"><span class="id" title="tactic">rewrite</span></span> <span class="inlinecode"><span class="id" title="var">L</span></span> <span class="inlinecode"><span class="id" title="tactic">in</span></span>
+<span class="inlinecode"><span class="id" title="var">H</span></span> rewrites inside a hypothesis instead of the goal.
+
+<div class="paragraph"> </div>
+
+<a id="lab16"></a><h2 class="section">PROPERTY 4: Plus is associative on AE</h2>
+
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Lemma</span> <a id="plus_associative" class="idref" href="#plus_associative"><span class="id" title="lemma">plus_associative</span></a> : <span class="id" title="keyword">∀</span> <a id="e1:11" class="idref" href="#e1:11"><span class="id" title="binder">e1</span></a> <a id="e2:12" class="idref" href="#e2:12"><span class="id" title="binder">e2</span></a> <a id="e3:13" class="idref" href="#e3:13"><span class="id" title="binder">e3</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_ae_lecture.html#eval"><span class="id" title="definition">eval</span></a> (<a class="idref" href="plir_ae_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> (<a class="idref" href="plir_ae_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> <a class="idref" href="plir_ae_lecture.html#e1:11"><span class="id" title="variable">e1</span></a> <a class="idref" href="plir_ae_lecture.html#e2:12"><span class="id" title="variable">e2</span></a>) <a class="idref" href="plir_ae_lecture.html#e3:13"><span class="id" title="variable">e3</span></a>) <span class="id" title="notation">=</span> <a class="idref" href="plir_ae_lecture.html#eval"><span class="id" title="definition">eval</span></a> (<a class="idref" href="plir_ae_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> <a class="idref" href="plir_ae_lecture.html#e1:11"><span class="id" title="variable">e1</span></a> (<a class="idref" href="plir_ae_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> <a class="idref" href="plir_ae_lecture.html#e2:12"><span class="id" title="variable">e2</span></a> <a class="idref" href="plir_ae_lecture.html#e3:13"><span class="id" title="variable">e3</span></a>)).<br/>
+<span class="id" title="keyword">Proof</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intro</span> <span class="id" title="var">e1</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intro</span> <span class="id" title="var">e2</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intro</span> <span class="id" title="var">e3</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">simpl</span>.<br/>
+&nbsp;&nbsp;<span class="comment">(*&nbsp;Now&nbsp;we&nbsp;have:&nbsp;(eval&nbsp;e1&nbsp;+&nbsp;eval&nbsp;e2)&nbsp;+&nbsp;eval&nbsp;e3&nbsp;=&nbsp;eval&nbsp;e1&nbsp;+&nbsp;(eval&nbsp;e2&nbsp;+&nbsp;eval&nbsp;e3)&nbsp;*)</span><br/>
+&nbsp;&nbsp;<span class="id" title="tactic">symmetry</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">apply</span> <span class="id" title="lemma">Nat.add_assoc</span>.<br/>
+<span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<span class="inlinecode"><span class="id" title="tactic">symmetry</span></span> swaps the two sides of an equality goal: it turns <span class="inlinecode"><span class="id" title="var">a</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="var">b</span></span> into
+<span class="inlinecode"><span class="id" title="var">b</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="var">a</span></span>.  It proves nothing on its own - it just flips the goal so a
+lemma lines up.  Here the goal after <span class="inlinecode"><span class="id" title="tactic">simpl</span></span> is
+<span class="inlinecode">(<span class="id" title="tactic">eval</span></span> <span class="inlinecode"><span class="id" title="var">e1</span></span> <span class="inlinecode">+</span> <span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode"><span class="id" title="var">e2</span>)</span> <span class="inlinecode">+</span> <span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode"><span class="id" title="var">e3</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode"><span class="id" title="var">e1</span></span> <span class="inlinecode">+</span> <span class="inlinecode">(<span class="id" title="tactic">eval</span></span> <span class="inlinecode"><span class="id" title="var">e2</span></span> <span class="inlinecode">+</span> <span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode"><span class="id" title="var">e3</span>)</span>, but the
+library states associativity the other way round
+(<span class="inlinecode"><span class="id" title="var">Nat.add_assoc</span></span> <span class="inlinecode">:</span> <span class="inlinecode"><span class="id" title="keyword">∀</span></span> <span class="inlinecode"><span class="id" title="var">a</span></span> <span class="inlinecode"><span class="id" title="var">b</span></span> <span class="inlinecode"><span class="id" title="var">c</span>,</span> <span class="inlinecode"><span class="id" title="var">a</span></span> <span class="inlinecode">+</span> <span class="inlinecode">(<span class="id" title="var">b</span></span> <span class="inlinecode">+</span> <span class="inlinecode"><span class="id" title="var">c</span>)</span> <span class="inlinecode">=</span> <span class="inlinecode">(<span class="id" title="var">a</span></span> <span class="inlinecode">+</span> <span class="inlinecode"><span class="id" title="var">b</span>)</span> <span class="inlinecode">+</span> <span class="inlinecode"><span class="id" title="var">c</span></span>).  <span class="inlinecode"><span class="id" title="tactic">symmetry</span></span> flips
+the goal so it matches <span class="inlinecode"><span class="id" title="var">Nat.add_assoc</span></span> exactly, and then <span class="inlinecode"><span class="id" title="tactic">apply</span></span> <span class="inlinecode"><span class="id" title="var">Nat.add_assoc</span></span>
+finishes.
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+<a id="lab17"></a><h2 class="section">PROPERTY 5: Minus is not commutative (obviously).</h2>
+
+
+<div class="paragraph"> </div>
+
+All our proofs thus far have been positive.  Here we will disprove a property by
+finding a <i>witness</i> that makes the Lemma false.
+
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Lemma</span> <a id="minus_not_commutative" class="idref" href="#minus_not_commutative"><span class="id" title="lemma">minus_not_commutative</span></a> : <span class="id" title="notation">∃</span> <a id="e1:14" class="idref" href="#e1:14"><span class="id" title="binder">e1</span></a> <a id="e2:15" class="idref" href="#e2:15"><span class="id" title="binder">e2</span></a><span class="id" title="notation">,</span><br/>
+&nbsp;&nbsp;<a class="idref" href="plir_ae_lecture.html#eval"><span class="id" title="definition">eval</span></a> (<a class="idref" href="plir_ae_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a> <a class="idref" href="plir_ae_lecture.html#e1:14"><span class="id" title="variable">e1</span></a> <a class="idref" href="plir_ae_lecture.html#e2:15"><span class="id" title="variable">e2</span></a>) <span class="id" title="notation">≠</span> <a class="idref" href="plir_ae_lecture.html#eval"><span class="id" title="definition">eval</span></a> (<a class="idref" href="plir_ae_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a> <a class="idref" href="plir_ae_lecture.html#e2:15"><span class="id" title="variable">e2</span></a> <a class="idref" href="plir_ae_lecture.html#e1:14"><span class="id" title="variable">e1</span></a>).<br/>
+<span class="id" title="keyword">Proof</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">∃</span> (<a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 5).<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">∃</span> (<a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 3).<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intro</span> <span class="id" title="var">H</span>.<br/>
+&nbsp;&nbsp;<span class="comment">(*&nbsp;Simplify&nbsp;the&nbsp;expressions&nbsp;*)</span><br/>
+&nbsp;&nbsp;<span class="id" title="tactic">simpl</span> <span class="id" title="tactic">in</span> <span class="id" title="var">H</span>.<br/>
+&nbsp;&nbsp;<span class="comment">(*&nbsp;Now&nbsp;H&nbsp;:&nbsp;5&nbsp;-&nbsp;3&nbsp;=&nbsp;3&nbsp;-&nbsp;5,&nbsp;which&nbsp;simplifies&nbsp;to&nbsp;2&nbsp;=&nbsp;0&nbsp;*)</span><br/>
+&nbsp;&nbsp;<span class="id" title="tactic">discriminate</span>.<br/>
+<span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+A note on <span class="inlinecode"><span class="id" title="tactic">∃</span></span> - in the statement and as a tactic.
+
+<div class="paragraph"> </div>
+
+In a claim, <span class="inlinecode"><span class="id" title="tactic">∃</span></span> <span class="inlinecode"><span class="id" title="var">x</span>,</span> <span class="inlinecode"><span class="id" title="var">P</span></span> <span class="inlinecode"><span class="id" title="var">x</span></span> is an <i>existential</i>: it asserts that <i>some</i> <span class="inlinecode"><span class="id" title="var">x</span></span>
+makes <span class="inlinecode"><span class="id" title="var">P</span></span> <span class="inlinecode"><span class="id" title="var">x</span></span> hold.  It is the dual of <span class="inlinecode"><span class="id" title="keyword">∀</span></span> (which asserts <span class="inlinecode"><span class="id" title="var">P</span></span> <span class="inlinecode"><span class="id" title="var">x</span></span> for <i>every</i>
+<span class="inlinecode"><span class="id" title="var">x</span></span>).  <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#minus_not_commutative"><span class="id" title="lemma">minus_not_commutative</span></a></span> <span class="inlinecode">:</span> <span class="inlinecode"><span class="id" title="tactic">∃</span></span> <span class="inlinecode"><span class="id" title="var">e1</span></span> <span class="inlinecode"><span class="id" title="var">e2</span>,</span> <span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a></span> <span class="inlinecode"><span class="id" title="var">e1</span></span> <span class="inlinecode"><span class="id" title="var">e2</span>)</span> <span class="inlinecode">≠</span>
+<span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a></span> <span class="inlinecode"><span class="id" title="var">e2</span></span> <span class="inlinecode"><span class="id" title="var">e1</span>)</span> says only that there is <i>at least one</i> pair of expressions
+for which subtraction is not commutative - not that it fails for all of them.
+
+<div class="paragraph"> </div>
+
+To <i>prove</i> an existential you must exhibit a <i>witness</i>.  The <span class="inlinecode"><span class="id" title="tactic">∃</span></span> <span class="inlinecode"><span class="id" title="var">t</span></span> tactic
+supplies the concrete <span class="inlinecode"><span class="id" title="var">t</span></span> and leaves you to prove <span class="inlinecode"><span class="id" title="var">P</span></span> <span class="inlinecode"><span class="id" title="var">t</span></span>.  Here <span class="inlinecode"><span class="id" title="tactic">∃</span></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">5)</span>
+then <span class="inlinecode"><span class="id" title="tactic">∃</span></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">3)</span> pick the two witnesses, reducing the goal to
+<span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">5)</span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">3))</span> <span class="inlinecode">≠</span> <span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">3)</span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">5))</span> - that is
+<span class="inlinecode">5</span> <span class="inlinecode">-</span> <span class="inlinecode">3</span> <span class="inlinecode">≠</span> <span class="inlinecode">3</span> <span class="inlinecode">-</span> <span class="inlinecode">5</span>, i.e. <span class="inlinecode">2</span> <span class="inlinecode">≠</span> <span class="inlinecode">0</span>.  (The rest finishes it: <span class="inlinecode">≠</span> is
+<span class="inlinecode"><span class="id" title="var">_</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="var">_</span></span> <span class="inlinecode">→</span> <span class="inlinecode"><span class="id" title="var">False</span></span>, so <span class="inlinecode"><span class="id" title="tactic">intro</span></span> <span class="inlinecode"><span class="id" title="var">H</span></span> assumes the equality, <span class="inlinecode"><span class="id" title="tactic">simpl</span></span> <span class="inlinecode"><span class="id" title="tactic">in</span></span> <span class="inlinecode"><span class="id" title="var">H</span></span> reduces it to
+<span class="inlinecode">2</span> <span class="inlinecode">=</span> <span class="inlinecode">0</span>, and <span class="inlinecode"><span class="id" title="tactic">discriminate</span></span> closes the goal because <span class="inlinecode">2</span> and <span class="inlinecode">0</span> are different
+constructors of <span class="inlinecode"><span class="id" title="inductive">nat</span></span> and can never be equal.  Generally, <span class="inlinecode"><span class="id" title="tactic">discriminate</span></span>
+discharges a goal when the context contains an equality between
+two structurally different values creating a contradiction.
+
+<div class="paragraph"> </div>
+
+Note the neat opposition with <span class="inlinecode"><span class="id" title="keyword">∀</span></span>/<span class="inlinecode"><span class="id" title="tactic">intro</span></span>: to prove a <span class="inlinecode"><span class="id" title="keyword">∀</span></span> you <span class="inlinecode"><span class="id" title="tactic">intro</span></span>
+an <i>arbitrary</i> element; to prove an <span class="inlinecode"><span class="id" title="tactic">∃</span></span> you <span class="inlinecode"><span class="id" title="tactic">∃</span></span> a <i>specific</i> one you
+choose.  <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#eval_produces_nat"><span class="id" title="lemma">eval_produces_nat</span></a></span> below combines both - <span class="inlinecode"><span class="id" title="keyword">∀</span></span> <span class="inlinecode"><span class="id" title="var">e</span>,</span> <span class="inlinecode"><span class="id" title="tactic">∃</span></span> <span class="inlinecode"><span class="id" title="var">n</span>,</span>
+<span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode"><span class="id" title="var">e</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="var">n</span></span> - and its proof, <span class="inlinecode"><span class="id" title="tactic">intro</span></span> <span class="inlinecode"><span class="id" title="var">e</span></span> then <span class="inlinecode"><span class="id" title="tactic">∃</span></span> <span class="inlinecode">(<span class="id" title="tactic">eval</span></span> <span class="inlinecode"><span class="id" title="var">e</span>)</span>, does exactly
+that, choosing the witness <span class="inlinecode"><span class="id" title="var">n</span></span> <span class="inlinecode">:=</span> <span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode"><span class="id" title="var">e</span></span>.
+
+<div class="paragraph"> </div>
+
+<a id="lab18"></a><h2 class="section">PROPERTY 6: Every AE evaluates to some natural number</h2>
+
+
+<div class="paragraph"> </div>
+
+This property is trivial because <span class="inlinecode"><span class="id" title="tactic">eval</span></span> always produces a <span class="inlinecode"><span class="id" title="inductive">nat</span></span>, but it's good
+to state explicitly.  Once again <span class="inlinecode"><span class="id" title="tactic">∃</span></span> plays a central role.
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Lemma</span> <a id="eval_produces_nat" class="idref" href="#eval_produces_nat"><span class="id" title="lemma">eval_produces_nat</span></a> : <span class="id" title="keyword">∀</span> <a id="e:16" class="idref" href="#e:16"><span class="id" title="binder">e</span></a>,<br/>
+&nbsp;&nbsp;<span class="id" title="notation">∃</span> <a id="n:17" class="idref" href="#n:17"><span class="id" title="binder">n</span></a><span class="id" title="notation">,</span> <a class="idref" href="plir_ae_lecture.html#eval"><span class="id" title="definition">eval</span></a> <a class="idref" href="plir_ae_lecture.html#e:16"><span class="id" title="variable">e</span></a> <span class="id" title="notation">=</span> <a class="idref" href="plir_ae_lecture.html#n:17"><span class="id" title="variable">n</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intro</span> <span class="id" title="var">e</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">∃</span> (<a class="idref" href="plir_ae_lecture.html#eval"><span class="id" title="definition">eval</span></a> <span class="id" title="var">e</span>).<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">reflexivity</span>.<br/>
+<span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab19"></a><h1 class="section">SECTION 4: INDUCTION OVER AE</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+The power of formal verification shows up using <i>induction</i>.  The <span class="inlinecode"><span class="id" title="keyword">Example</span></span>
+tests above each check <i>one</i> concrete expression. Induction lets us prove a
+property of <i>every</i> AE at once, with finitely many cases.
+
+<div class="paragraph"> </div>
+
+The key is that <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#AE"><span class="id" title="inductive">AE</span></a></span> is an <i>inductively defined</i> type. Every value is constructed by
+finitely many applications of its constructors, from a base case (<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode"><span class="id" title="var">n</span></span>) and
+combinations of smaller expressions (<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a></span> <span class="inlinecode"><span class="id" title="var">e1</span></span> <span class="inlinecode"><span class="id" title="var">e2</span></span>, <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a></span> <span class="inlinecode"><span class="id" title="var">e1</span></span> <span class="inlinecode"><span class="id" title="var">e2</span></span>).  Structural
+induction is the proof principle that comes with such a definition - to show a
+property <span class="inlinecode"><span class="id" title="var">P</span></span> holds for <i>all</i> <span class="inlinecode"><span class="id" title="var">e</span></span> <span class="inlinecode">:</span> <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#AE"><span class="id" title="inductive">AE</span></a></span> it suffices to show:
+
+<div class="paragraph"> </div>
+
+<ul class="doclist">
+<li> <span class="inlinecode"><span class="id" title="var">P</span></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode"><span class="id" title="var">n</span>)</span> for every <span class="inlinecode"><span class="id" title="var">n</span></span> (the base case); and
+
+</li>
+<li> <span class="inlinecode"><span class="id" title="var">P</span></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a></span> <span class="inlinecode"><span class="id" title="var">e1</span></span> <span class="inlinecode"><span class="id" title="var">e2</span>)</span> and <span class="inlinecode"><span class="id" title="var">P</span></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a></span> <span class="inlinecode"><span class="id" title="var">e1</span></span> <span class="inlinecode"><span class="id" title="var">e2</span>)</span> <i>given</i> that <span class="inlinecode"><span class="id" title="var">P</span></span> already holds of
+    the subexpressions <span class="inlinecode"><span class="id" title="var">e1</span></span> and <span class="inlinecode"><span class="id" title="var">e2</span></span> (the inductive cases).
+
+</li>
+</ul>
+
+<div class="paragraph"> </div>
+
+Those assumptions about the parts are the <i>induction hypotheses</i>.  Since any AE
+is assembled from smaller AEs down to <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> leaves, covering the base and
+inductive cases covers every expression.
+
+<div class="paragraph"> </div>
+
+This is the proof-level mirror of <i>recursion</i>.  <span class="inlinecode"><span class="id" title="tactic">eval</span></span> computes on an
+expression by calling itself on the subexpressions (<span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode"><span class="id" title="var">x</span></span>, <span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode"><span class="id" title="var">y</span></span>);
+induction <i>reasons</i> about an expression by assuming the property of those same
+subexpressions.  Definition recurses on the structure; proof inducts on the
+same structure.  In Rocq the tactic is
+<span class="inlinecode"><span class="id" title="tactic">induction</span></span> <span class="inlinecode"><span class="id" title="var">e</span></span> <span class="inlinecode"><span class="id" title="keyword">as</span></span> <span class="inlinecode">[<span class="id" title="var">n</span></span> <span class="inlinecode">|</span> <span class="inlinecode"><span class="id" title="var">e1</span></span> <span class="inlinecode"><span class="id" title="var">IHe1</span></span> <span class="inlinecode"><span class="id" title="var">e2</span></span> <span class="inlinecode"><span class="id" title="var">IHe2</span></span> <span class="inlinecode">|</span> <span class="inlinecode"><span class="id" title="var">e1</span></span> <span class="inlinecode"><span class="id" title="var">IHe1</span></span> <span class="inlinecode"><span class="id" title="var">e2</span></span> <span class="inlinecode"><span class="id" title="var">IHe2</span>]</span>: it splits the goal
+into one subgoal per constructor and, in the <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a></span> cases, hands you
+the induction hypotheses <span class="inlinecode"><span class="id" title="var">IHe1</span></span> and <span class="inlinecode"><span class="id" title="var">IHe2</span></span> for the subterms.
+ 
+<div class="paragraph"> </div>
+
+<a id="lab20"></a><h2 class="section">PROPERTY 7: Every AE is &gt;= 0 (when interpreted)</h2>
+
+
+<div class="paragraph"> </div>
+
+This is our first proof by induction on the structure of AE.
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Lemma</span> <a id="eval_nonnegative" class="idref" href="#eval_nonnegative"><span class="id" title="lemma">eval_nonnegative</span></a> : <span class="id" title="keyword">∀</span> <a id="e:18" class="idref" href="#e:18"><span class="id" title="binder">e</span></a>,<br/>
+&nbsp;&nbsp;0 <span class="id" title="notation">≤</span> <a class="idref" href="plir_ae_lecture.html#eval"><span class="id" title="definition">eval</span></a> <a class="idref" href="plir_ae_lecture.html#e:18"><span class="id" title="variable">e</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intro</span> <span class="id" title="var">e</span>.<br/>
+&nbsp;&nbsp;<span class="comment">(*&nbsp;Use&nbsp;induction&nbsp;on&nbsp;the&nbsp;structure&nbsp;of&nbsp;e&nbsp;*)</span><br/>
+&nbsp;&nbsp;<span class="id" title="tactic">induction</span> <span class="id" title="var">e</span> <span class="id" title="keyword">as</span> [<span class="id" title="var">n</span> | <span class="id" title="var">e1</span> <span class="id" title="var">IHe1</span> <span class="id" title="var">e2</span> <span class="id" title="var">IHe2</span> | <span class="id" title="var">e1</span> <span class="id" title="var">IHe1</span> <span class="id" title="var">e2</span> <span class="id" title="var">IHe2</span>].<br/>
+
+<br/>
+&nbsp;&nbsp;<span class="comment">(*&nbsp;Case&nbsp;1:&nbsp;e&nbsp;=&nbsp;Num&nbsp;n&nbsp;*)</span><br/>
+&nbsp;&nbsp;- <span class="id" title="tactic">simpl</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">(*&nbsp;Goal:&nbsp;0&nbsp;&lt;=&nbsp;n&nbsp;*)</span><br/>
+&nbsp;&nbsp;<span class="id" title="var">lia</span>.<br/>
+
+<br/>
+&nbsp;&nbsp;<span class="comment">(*&nbsp;Case&nbsp;2:&nbsp;e&nbsp;=&nbsp;Plus&nbsp;e1&nbsp;e2&nbsp;*)</span><br/>
+&nbsp;&nbsp;- <span class="id" title="tactic">simpl</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">(*&nbsp;Goal:&nbsp;0&nbsp;&lt;=&nbsp;eval&nbsp;e1&nbsp;+&nbsp;eval&nbsp;e2&nbsp;*)</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">(*&nbsp;We&nbsp;have&nbsp;IHe1&nbsp;:&nbsp;0&nbsp;&lt;=&nbsp;eval&nbsp;e1&nbsp;and&nbsp;IHe2&nbsp;:&nbsp;0&nbsp;&lt;=&nbsp;eval&nbsp;e2&nbsp;*)</span><br/>
+&nbsp;&nbsp;<span class="id" title="var">lia</span>.<br/>
+
+<br/>
+&nbsp;&nbsp;<span class="comment">(*&nbsp;Case&nbsp;3:&nbsp;e&nbsp;=&nbsp;Minus&nbsp;e1&nbsp;e2&nbsp;*)</span><br/>
+&nbsp;&nbsp;- <span class="id" title="tactic">simpl</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">(*&nbsp;Goal:&nbsp;0&nbsp;&lt;=&nbsp;eval&nbsp;e1&nbsp;-&nbsp;eval&nbsp;e2&nbsp;*)</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">(*&nbsp;In&nbsp;Rocq,&nbsp;nat&nbsp;subtraction&nbsp;is&nbsp;truncated,&nbsp;so&nbsp;this&nbsp;is&nbsp;always&nbsp;true&nbsp;*)</span><br/>
+&nbsp;&nbsp;<span class="id" title="var">lia</span>.<br/>
+<span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+A note on <span class="inlinecode"><span class="id" title="tactic">induction</span></span>, the bullets <span class="inlinecode">-</span>, and <span class="inlinecode"><span class="id" title="var">lia</span></span> are all first used here.
+
+<div class="paragraph"> </div>
+
+<span class="inlinecode"><span class="id" title="tactic">induction</span></span> <span class="inlinecode"><span class="id" title="var">e</span></span> <span class="inlinecode"><span class="id" title="keyword">as</span></span> <span class="inlinecode">[<span class="id" title="var">n</span></span> <span class="inlinecode">|</span> <span class="inlinecode"><span class="id" title="var">e1</span></span> <span class="inlinecode"><span class="id" title="var">IHe1</span></span> <span class="inlinecode"><span class="id" title="var">e2</span></span> <span class="inlinecode"><span class="id" title="var">IHe2</span></span> <span class="inlinecode">|</span> <span class="inlinecode"><span class="id" title="var">e1</span></span> <span class="inlinecode"><span class="id" title="var">IHe1</span></span> <span class="inlinecode"><span class="id" title="var">e2</span></span> <span class="inlinecode"><span class="id" title="var">IHe2</span>]</span> applies the structural
+induction principle for <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#AE"><span class="id" title="inductive">AE</span></a></span>.  It replaces the single goal with <i>one subgoal
+per constructor</i>, in declaration order, and the bracketed pattern names what
+each case gets: the <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> case binds its number <span class="inlinecode"><span class="id" title="var">n</span></span>; the <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a></span> case binds the
+two subexpressions <span class="inlinecode"><span class="id" title="var">e1</span></span> <span class="inlinecode"><span class="id" title="var">e2</span></span> together with the <i>induction hypotheses</i> <span class="inlinecode"><span class="id" title="var">IHe1</span></span>
+and <span class="inlinecode"><span class="id" title="var">IHe2</span></span> (the property, already assumed to hold of <span class="inlinecode"><span class="id" title="var">e1</span></span> and <span class="inlinecode"><span class="id" title="var">e2</span></span>); the <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a></span>
+case likewise.  Those <span class="inlinecode"><span class="id" title="var">IH</span>...</span> names are the whole point of induction.
+
+<div class="paragraph"> </div>
+
+The <span class="inlinecode">-</span> are <i>bullets</i>: focusing markers that structure a multi-goal proof.
+After <span class="inlinecode"><span class="id" title="tactic">induction</span></span> there are three subgoals; each <span class="inlinecode">-</span> focuses the next one, so
+you prove them one at a time, in order.  They are not decoration - Rocq
+enforces them: you cannot start the second case until the first is closed, and
+it complains if a bulleted case is left unfinished.  Nested case splits use the
+next bullet levels, <span class="inlinecode">+</span> then <span class="inlinecode">×</span>, and braces <span class="inlinecode">{</span> <span class="inlinecode">...</span> <span class="inlinecode">}</span> group a subproof.
+
+<div class="paragraph"> </div>
+
+<span class="inlinecode"><span class="id" title="var">lia</span></span> ("Linear Integer Arithmetic") is a <i>decision procedure</i>: it automatically
+proves goals that follow from linear arithmetic over integers and naturals -
+things built from <span class="inlinecode">+</span>, <span class="inlinecode">-</span>, constants, and the relations <span class="inlinecode">&lt;</span>, <span class="inlinecode">≤</span>, <span class="inlinecode">=</span>, <span class="inlinecode">≠</span>,
+plus the logical connectives - and it draws on the hypotheses in context.  That
+is why each case here needs nothing more: in the <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a></span> case <span class="inlinecode"><span class="id" title="var">lia</span></span> finds
+<span class="inlinecode"><span class="id" title="var">IHe1</span></span>/<span class="inlinecode"><span class="id" title="var">IHe2</span></span> on its own and uses them; in the <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a></span> case it knows <span class="inlinecode"><span class="id" title="inductive">nat</span></span>
+subtraction is <i>truncated</i>, so <span class="inlinecode">0</span> <span class="inlinecode">≤</span> <span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode"><span class="id" title="var">e1</span></span> <span class="inlinecode">-</span> <span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode"><span class="id" title="var">e2</span></span> holds outright.  (<span class="inlinecode"><span class="id" title="var">lia</span></span>
+comes from the <span class="inlinecode"><span class="id" title="library">Lia</span></span> library required at the top of the file.)
+
+<div class="paragraph"> </div>
+
+<a id="lab21"></a><h2 class="section">PROPERTY 8: Multiplication distributes over addition</h2>
+
+
+<div class="paragraph"> </div>
+
+Not every property needs induction.  When a goal reduces to plain arithmetic or
+computes away on its own, a direct tactic is enough.  The next two properties
+are like that.  Useinduction when a property must hold for an
+<i>arbitrary</i> expression and its proof needs a fact about its subexpressions (the
+way the <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a></span> cases above needed <span class="inlinecode"><span class="id" title="var">IHe1</span></span> and <span class="inlinecode"><span class="id" title="var">IHe2</span></span>).
+
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Lemma</span> <a id="distribute_mult" class="idref" href="#distribute_mult"><span class="id" title="lemma">distribute_mult</span></a> : <span class="id" title="keyword">∀</span> <a id="k:19" class="idref" href="#k:19"><span class="id" title="binder">k</span></a> <a id="e1:20" class="idref" href="#e1:20"><span class="id" title="binder">e1</span></a> <a id="e2:21" class="idref" href="#e2:21"><span class="id" title="binder">e2</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_ae_lecture.html#k:19"><span class="id" title="variable">k</span></a> <span class="id" title="notation">×</span> <a class="idref" href="plir_ae_lecture.html#eval"><span class="id" title="definition">eval</span></a> (<a class="idref" href="plir_ae_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> <a class="idref" href="plir_ae_lecture.html#e1:20"><span class="id" title="variable">e1</span></a> <a class="idref" href="plir_ae_lecture.html#e2:21"><span class="id" title="variable">e2</span></a>) <span class="id" title="notation">=</span> <a class="idref" href="plir_ae_lecture.html#k:19"><span class="id" title="variable">k</span></a> <span class="id" title="notation">×</span> <a class="idref" href="plir_ae_lecture.html#eval"><span class="id" title="definition">eval</span></a> <a class="idref" href="plir_ae_lecture.html#e1:20"><span class="id" title="variable">e1</span></a> <span class="id" title="notation">+</span> <a class="idref" href="plir_ae_lecture.html#k:19"><span class="id" title="variable">k</span></a> <span class="id" title="notation">×</span> <a class="idref" href="plir_ae_lecture.html#eval"><span class="id" title="definition">eval</span></a> <a class="idref" href="plir_ae_lecture.html#e2:21"><span class="id" title="variable">e2</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intro</span> <span class="id" title="var">k</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intro</span> <span class="id" title="var">e1</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intro</span> <span class="id" title="var">e2</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">simpl</span>.<br/>
+&nbsp;&nbsp;<span class="comment">(*&nbsp;Now:&nbsp;k&nbsp;*&nbsp;(eval&nbsp;e1&nbsp;+&nbsp;eval&nbsp;e2)&nbsp;=&nbsp;k&nbsp;*&nbsp;eval&nbsp;e1&nbsp;+&nbsp;k&nbsp;*&nbsp;eval&nbsp;e2&nbsp;*)</span><br/>
+&nbsp;&nbsp;<span class="id" title="var">lia</span>.<br/>
+<span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab22"></a><h2 class="section">PROPERTY 9: Zero is identity for addition</h2>
+
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Lemma</span> <a id="zero_plus_identity" class="idref" href="#zero_plus_identity"><span class="id" title="lemma">zero_plus_identity</span></a> : <span class="id" title="keyword">∀</span> <a id="e:22" class="idref" href="#e:22"><span class="id" title="binder">e</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_ae_lecture.html#eval"><span class="id" title="definition">eval</span></a> (<a class="idref" href="plir_ae_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> (<a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 0) <a class="idref" href="plir_ae_lecture.html#e:22"><span class="id" title="variable">e</span></a>) <span class="id" title="notation">=</span> <a class="idref" href="plir_ae_lecture.html#eval"><span class="id" title="definition">eval</span></a> <a class="idref" href="plir_ae_lecture.html#e:22"><span class="id" title="variable">e</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intro</span> <span class="id" title="var">e</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">reflexivity</span>.<br/>
+<span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab23"></a><h1 class="section">SECTION 5: AUXILIARY FUNCTIONS AND THEIR PROPERTIES</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+Often we want helper functions to manipulate AE terms.
+Let's prove properties about one such helpers that
+counts the number of operations in an AE
+
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Fixpoint</span> <a id="count_ops" class="idref" href="#count_ops"><span class="id" title="definition">count_ops</span></a> (<a id="e:23" class="idref" href="#e:23"><span class="id" title="binder">e</span></a> : <a class="idref" href="plir_ae_lecture.html#AE"><span class="id" title="inductive">AE</span></a>) : <span class="id" title="inductive">nat</span> :=<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">match</span> <a class="idref" href="plir_ae_lecture.html#e:23"><span class="id" title="variable">e</span></a> <span class="id" title="keyword">with</span><br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> <span class="id" title="var">_</span> ⇒ 0<br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_ae_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> <span class="id" title="var">x</span> <span class="id" title="var">y</span> ⇒ 1 <span class="id" title="notation">+</span> <a class="idref" href="plir_ae_lecture.html#count_ops:24"><span class="id" title="definition">count_ops</span></a> <span class="id" title="var">x</span> <span class="id" title="notation">+</span> <a class="idref" href="plir_ae_lecture.html#count_ops:24"><span class="id" title="definition">count_ops</span></a> <span class="id" title="var">y</span><br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_ae_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a> <span class="id" title="var">x</span> <span class="id" title="var">y</span> ⇒ 1 <span class="id" title="notation">+</span> <a class="idref" href="plir_ae_lecture.html#count_ops:24"><span class="id" title="definition">count_ops</span></a> <span class="id" title="var">x</span> <span class="id" title="notation">+</span> <a class="idref" href="plir_ae_lecture.html#count_ops:24"><span class="id" title="definition">count_ops</span></a> <span class="id" title="var">y</span><br/>
+&nbsp;&nbsp;<span class="id" title="keyword">end</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+Once again we use simple `Example` theorems that serve as the verification
+equivalent of test cases. 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Example</span> <a id="count_ops_test_1" class="idref" href="#count_ops_test_1"><span class="id" title="definition">count_ops_test_1</span></a> : <a class="idref" href="plir_ae_lecture.html#count_ops"><span class="id" title="definition">count_ops</span></a> (<a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 5) <span class="id" title="notation">=</span> 0.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="tactic">reflexivity</span>. <span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Example</span> <a id="count_ops_test_2" class="idref" href="#count_ops_test_2"><span class="id" title="definition">count_ops_test_2</span></a> : <a class="idref" href="plir_ae_lecture.html#count_ops"><span class="id" title="definition">count_ops</span></a> (<a class="idref" href="plir_ae_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> (<a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 3) (<a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 4)) <span class="id" title="notation">=</span> 1.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="tactic">reflexivity</span>. <span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Example</span> <a id="count_ops_test_3" class="idref" href="#count_ops_test_3"><span class="id" title="definition">count_ops_test_3</span></a> : <a class="idref" href="plir_ae_lecture.html#count_ops"><span class="id" title="definition">count_ops</span></a> (<a class="idref" href="plir_ae_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> (<a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 1) (<a class="idref" href="plir_ae_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> (<a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 2) (<a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 3))) <span class="id" title="notation">=</span> 2.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="tactic">reflexivity</span>. <span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab24"></a><h1 class="section">SECTION 6: EQUIVALENCE OF EXPRESSIONS</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+<span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#ae_equiv"><span class="id" title="definition">ae_equiv</span></a></span> captures <i>semantic</i> or <i>program</i> equivalence: two expressions are
+equivalent when they <span class="inlinecode"><span class="id" title="tactic">eval</span></span> to the same number.  It is deliberately distinct
+from <i>syntactic</i> equality <span class="inlinecode">=</span> on <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#AE"><span class="id" title="inductive">AE</span></a></span> where two trees are <i>identical</i>.  For
+instance <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">1)</span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">2)</span> and <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">2)</span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">1)</span> are different trees
+(so not <span class="inlinecode">=</span>) yet both evaluate to <span class="inlinecode">3</span>, so they <i>are</i> <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#ae_equiv"><span class="id" title="definition">ae_equiv</span></a></span>.
+
+<div class="paragraph"> </div>
+
+<span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#ae_equiv"><span class="id" title="definition">ae_equiv</span></a></span> is an important property for verifying programs, languages and tools.
+For example, we care very much that an optimization is correct.  Specifically,
+that an optimized program is equivalent to the original program.  We also care
+when two implementations of the same language interpreter are equivalent.
+
+<div class="paragraph"> </div>
+
+Note the result type is <span class="inlinecode"><span class="id" title="keyword">Prop</span></span>, not <span class="inlinecode"><span class="id" title="inductive">bool</span></span>: <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#ae_equiv"><span class="id" title="definition">ae_equiv</span></a></span> <span class="inlinecode"><span class="id" title="var">e1</span></span> <span class="inlinecode"><span class="id" title="var">e2</span></span> is the
+<i>proposition</i> <span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode"><span class="id" title="var">e1</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode"><span class="id" title="var">e2</span></span> - a claim we prove, not a value we compute.
+More on this later when we discuss reflection.
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Definition</span> <a id="ae_equiv" class="idref" href="#ae_equiv"><span class="id" title="definition">ae_equiv</span></a> (<a id="e1:26" class="idref" href="#e1:26"><span class="id" title="binder">e1</span></a> <a id="e2:27" class="idref" href="#e2:27"><span class="id" title="binder">e2</span></a> : <a class="idref" href="plir_ae_lecture.html#AE"><span class="id" title="inductive">AE</span></a>) : <span class="id" title="keyword">Prop</span> := <a class="idref" href="plir_ae_lecture.html#eval"><span class="id" title="definition">eval</span></a> <a class="idref" href="plir_ae_lecture.html#e1:26"><span class="id" title="variable">e1</span></a> <span class="id" title="notation">=</span> <a class="idref" href="plir_ae_lecture.html#eval"><span class="id" title="definition">eval</span></a> <a class="idref" href="plir_ae_lecture.html#e2:27"><span class="id" title="variable">e2</span></a>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+Calling <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#ae_equiv"><span class="id" title="definition">ae_equiv</span></a></span> an "equivalence" is a promise we should keep.  By definition
+a relation is an <i>equivalence relation</i> when it has three properties:
+
+<div class="paragraph"> </div>
+
+<ul class="doclist">
+<li> <i>reflexive</i> - every expression is equivalent to itself (<span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#ae_equiv"><span class="id" title="definition">ae_equiv</span></a></span> <span class="inlinecode"><span class="id" title="var">e</span></span> <span class="inlinecode"><span class="id" title="var">e</span></span>);
+
+</li>
+<li> <i>symmetric</i> - if <span class="inlinecode"><span class="id" title="var">e1</span></span> is equivalent to <span class="inlinecode"><span class="id" title="var">e2</span></span> then <span class="inlinecode"><span class="id" title="var">e2</span></span> is equivalent to <span class="inlinecode"><span class="id" title="var">e1</span></span>
+    (<span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#ae_equiv"><span class="id" title="definition">ae_equiv</span></a></span> <span class="inlinecode"><span class="id" title="var">e1</span></span> <span class="inlinecode"><span class="id" title="var">e2</span></span> <span class="inlinecode">→</span> <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#ae_equiv"><span class="id" title="definition">ae_equiv</span></a></span> <span class="inlinecode"><span class="id" title="var">e2</span></span> <span class="inlinecode"><span class="id" title="var">e1</span></span>);
+
+</li>
+<li> <i>transitive</i> - equivalences chain: <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#ae_equiv"><span class="id" title="definition">ae_equiv</span></a></span> <span class="inlinecode"><span class="id" title="var">e1</span></span> <span class="inlinecode"><span class="id" title="var">e2</span></span> and <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#ae_equiv"><span class="id" title="definition">ae_equiv</span></a></span> <span class="inlinecode"><span class="id" title="var">e2</span></span> <span class="inlinecode"><span class="id" title="var">e3</span></span>
+    together give <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#ae_equiv"><span class="id" title="definition">ae_equiv</span></a></span> <span class="inlinecode"><span class="id" title="var">e1</span></span> <span class="inlinecode"><span class="id" title="var">e3</span></span>.
+
+</li>
+</ul>
+
+<div class="paragraph"> </div>
+
+Together these let us reason about <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#ae_equiv"><span class="id" title="definition">ae_equiv</span></a></span> the way we reason about <span class="inlinecode">=</span>, and
+they partition <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#AE"><span class="id" title="inductive">AE</span></a></span> into classes of expressions that all compute the same
+value.  Each proof is short because, once <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#ae_equiv"><span class="id" title="definition">ae_equiv</span></a></span> is unfolded to
+<span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode"><span class="id" title="var">_</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode"><span class="id" title="var">_</span></span>, it reduces to the matching fact about equality of <span class="inlinecode"><span class="id" title="inductive">nat</span></span> -
+<span class="inlinecode"><span class="id" title="tactic">reflexivity</span></span>, <span class="inlinecode"><span class="id" title="tactic">symmetry</span></span>, and <span class="inlinecode"><span class="id" title="tactic">transitivity</span></span> respectively.
+
+<div class="paragraph"> </div>
+
+Reflexivity is up first:
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Lemma</span> <a id="ae_equiv_refl" class="idref" href="#ae_equiv_refl"><span class="id" title="lemma">ae_equiv_refl</span></a> : <span class="id" title="keyword">∀</span> <a id="e:28" class="idref" href="#e:28"><span class="id" title="binder">e</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_ae_lecture.html#ae_equiv"><span class="id" title="definition">ae_equiv</span></a> <a class="idref" href="plir_ae_lecture.html#e:28"><span class="id" title="variable">e</span></a> <a class="idref" href="plir_ae_lecture.html#e:28"><span class="id" title="variable">e</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intro</span> <span class="id" title="var">e</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">unfold</span> <a class="idref" href="plir_ae_lecture.html#ae_equiv"><span class="id" title="definition">ae_equiv</span></a>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">reflexivity</span>.<br/>
+<span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+
+<div class="paragraph"> </div>
+
+Now symmetric.  Note the use of Rocq's <span class="inlinecode"><span class="id" title="tactic">symmetry</span></span> tactic:
+
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Lemma</span> <a id="ae_equiv_sym" class="idref" href="#ae_equiv_sym"><span class="id" title="lemma">ae_equiv_sym</span></a> : <span class="id" title="keyword">∀</span> <a id="e1:29" class="idref" href="#e1:29"><span class="id" title="binder">e1</span></a> <a id="e2:30" class="idref" href="#e2:30"><span class="id" title="binder">e2</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_ae_lecture.html#ae_equiv"><span class="id" title="definition">ae_equiv</span></a> <a class="idref" href="plir_ae_lecture.html#e1:29"><span class="id" title="variable">e1</span></a> <a class="idref" href="plir_ae_lecture.html#e2:30"><span class="id" title="variable">e2</span></a> <span class="id" title="notation">→</span> <a class="idref" href="plir_ae_lecture.html#ae_equiv"><span class="id" title="definition">ae_equiv</span></a> <a class="idref" href="plir_ae_lecture.html#e2:30"><span class="id" title="variable">e2</span></a> <a class="idref" href="plir_ae_lecture.html#e1:29"><span class="id" title="variable">e1</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intro</span> <span class="id" title="var">e1</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intro</span> <span class="id" title="var">e2</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intro</span> <span class="id" title="var">H</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">unfold</span> <a class="idref" href="plir_ae_lecture.html#ae_equiv"><span class="id" title="definition">ae_equiv</span></a> <span class="id" title="tactic">in</span> ×.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">symmetry</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">exact</span> <span class="id" title="var">H</span>.<br/>
+<span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+
+<div class="paragraph"> </div>
+
+Finally transitive.  Note the use of Rocq's <span class="inlinecode"><span class="id" title="tactic">transitivity</span></span> tactic and generation
+of two subgoals:
+
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Lemma</span> <a id="ae_equiv_trans" class="idref" href="#ae_equiv_trans"><span class="id" title="lemma">ae_equiv_trans</span></a> : <span class="id" title="keyword">∀</span> <a id="e1:31" class="idref" href="#e1:31"><span class="id" title="binder">e1</span></a> <a id="e2:32" class="idref" href="#e2:32"><span class="id" title="binder">e2</span></a> <a id="e3:33" class="idref" href="#e3:33"><span class="id" title="binder">e3</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_ae_lecture.html#ae_equiv"><span class="id" title="definition">ae_equiv</span></a> <a class="idref" href="plir_ae_lecture.html#e1:31"><span class="id" title="variable">e1</span></a> <a class="idref" href="plir_ae_lecture.html#e2:32"><span class="id" title="variable">e2</span></a> <span class="id" title="notation">→</span> <a class="idref" href="plir_ae_lecture.html#ae_equiv"><span class="id" title="definition">ae_equiv</span></a> <a class="idref" href="plir_ae_lecture.html#e2:32"><span class="id" title="variable">e2</span></a> <a class="idref" href="plir_ae_lecture.html#e3:33"><span class="id" title="variable">e3</span></a> <span class="id" title="notation">→</span> <a class="idref" href="plir_ae_lecture.html#ae_equiv"><span class="id" title="definition">ae_equiv</span></a> <a class="idref" href="plir_ae_lecture.html#e1:31"><span class="id" title="variable">e1</span></a> <a class="idref" href="plir_ae_lecture.html#e3:33"><span class="id" title="variable">e3</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intro</span> <span class="id" title="var">e1</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intro</span> <span class="id" title="var">e2</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intro</span> <span class="id" title="var">e3</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intro</span> <span class="id" title="var">H12</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intro</span> <span class="id" title="var">H23</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">unfold</span> <a class="idref" href="plir_ae_lecture.html#ae_equiv"><span class="id" title="definition">ae_equiv</span></a> <span class="id" title="tactic">in</span> ×.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">transitivity</span> (<a class="idref" href="plir_ae_lecture.html#eval"><span class="id" title="definition">eval</span></a> <span class="id" title="var">e2</span>).<br/>
+&nbsp;&nbsp;- <span class="id" title="tactic">exact</span> <span class="id" title="var">H12</span>.<br/>
+&nbsp;&nbsp;- <span class="id" title="tactic">exact</span> <span class="id" title="var">H23</span>.<br/>
+<span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+A note on <span class="inlinecode"><span class="id" title="tactic">unfold</span></span> and <span class="inlinecode"><span class="id" title="tactic">exact</span></span>, both first used here.
+
+<div class="paragraph"> </div>
+
+<span class="inlinecode"><span class="id" title="tactic">unfold</span></span> <span class="inlinecode"><span class="id" title="var">f</span></span> replaces the defined name <span class="inlinecode"><span class="id" title="var">f</span></span> by its definition in the goal.  A goal
+like <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#ae_equiv"><span class="id" title="definition">ae_equiv</span></a></span> <span class="inlinecode"><span class="id" title="var">e</span></span> <span class="inlinecode"><span class="id" title="var">e</span></span> shows only the <i>name</i> <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#ae_equiv"><span class="id" title="definition">ae_equiv</span></a></span>, and the equality tactics
+cannot act on it directly.  <span class="inlinecode"><span class="id" title="tactic">unfold</span></span> <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#ae_equiv"><span class="id" title="definition">ae_equiv</span></a></span> rewrites it to the underlying
+<span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode"><span class="id" title="var">e</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode"><span class="id" title="var">e</span></span>, and now <span class="inlinecode"><span class="id" title="tactic">reflexivity</span></span> (or <span class="inlinecode"><span class="id" title="tactic">symmetry</span></span>, <span class="inlinecode"><span class="id" title="tactic">transitivity</span></span>)
+applies.  This works precisely because a <span class="inlinecode"><span class="id" title="keyword">Definition</span></span> is <i>transparent</i> (see the
+note on <span class="inlinecode"><span class="id" title="keyword">Definition</span></span> above): the name and its body are interchangeable.
+
+<div class="paragraph"> </div>
+
+<span class="inlinecode"><span class="id" title="tactic">unfold</span></span> <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#ae_equiv"><span class="id" title="definition">ae_equiv</span></a></span> <span class="inlinecode"><span class="id" title="tactic">in</span></span> <span class="inlinecode">×</span> does the same everywhere - not only the goal but every
+hypothesis too (<span class="inlinecode"><span class="id" title="tactic">in</span></span> <span class="inlinecode">×</span> means "in all locations").  That is why <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#ae_equiv_sym"><span class="id" title="lemma">ae_equiv_sym</span></a></span>
+and <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#ae_equiv_trans"><span class="id" title="lemma">ae_equiv_trans</span></a></span> unfold: it turns the hypotheses <span class="inlinecode"><span class="id" title="var">H</span></span>, <span class="inlinecode"><span class="id" title="var">H12</span></span>, <span class="inlinecode"><span class="id" title="var">H23</span></span> into
+plain <span class="inlinecode"><span class="id" title="inductive">nat</span></span> equalities.  (Compared with <span class="inlinecode"><span class="id" title="tactic">simpl</span></span>, which unfolds <i>and</i> keeps
+reducing, <span class="inlinecode"><span class="id" title="tactic">unfold</span></span> just expands the one name and stops - handy when you want the
+definition exposed but nothing else changed.)
+
+<div class="paragraph"> </div>
+
+<span class="inlinecode"><span class="id" title="tactic">exact</span></span> <span class="inlinecode"><span class="id" title="var">H</span></span> then finishes a goal by supplying a term whose type is <i>exactly</i> the
+goal.  In <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#ae_equiv_sym"><span class="id" title="lemma">ae_equiv_sym</span></a></span>, after unfolding and <span class="inlinecode"><span class="id" title="tactic">symmetry</span></span> the goal is
+<span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode"><span class="id" title="var">e1</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode"><span class="id" title="var">e2</span></span> and the hypothesis <span class="inlinecode"><span class="id" title="var">H</span></span> has that very type, so <span class="inlinecode"><span class="id" title="tactic">exact</span></span> <span class="inlinecode"><span class="id" title="var">H</span></span>
+closes it.  In <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#ae_equiv_trans"><span class="id" title="lemma">ae_equiv_trans</span></a></span>, <span class="inlinecode"><span class="id" title="tactic">transitivity</span></span> <span class="inlinecode">(<span class="id" title="tactic">eval</span></span> <span class="inlinecode"><span class="id" title="var">e2</span>)</span> leaves two goals,
+<span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode"><span class="id" title="var">e1</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode"><span class="id" title="var">e2</span></span> and <span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode"><span class="id" title="var">e2</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode"><span class="id" title="var">e3</span></span>, discharged by <span class="inlinecode"><span class="id" title="tactic">exact</span></span> <span class="inlinecode"><span class="id" title="var">H12</span></span> and
+<span class="inlinecode"><span class="id" title="tactic">exact</span></span> <span class="inlinecode"><span class="id" title="var">H23</span></span>.  (Contrast <span class="inlinecode"><span class="id" title="tactic">apply</span></span> <span class="inlinecode"><span class="id" title="var">L</span></span>, which matches a lemma's <i>conclusion</i> to the
+goal and leaves its premises as new goals; <span class="inlinecode"><span class="id" title="tactic">exact</span></span> demands a complete, exact
+match with nothing left over.)
+
+<div class="paragraph"> </div>
+
+Each lemma is solved by refering to a corresponding Rocq theorem -
+<span class="inlinecode"><span class="id" title="tactic">reflexivity</span></span>, <span class="inlinecode"><span class="id" title="tactic">symmetry</span></span> and <span class="inlinecode"><span class="id" title="tactic">transitivity</span></span>. Because <span class="inlinecode"><span class="id" title="tactic">eval</span></span> transforms an <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#AE"><span class="id" title="inductive">AE</span></a></span>
+into a Rocq <span class="inlinecode"><span class="id" title="inductive">nat</span></span>, Rocq can take advantage of facts it already has about <span class="inlinecode"><span class="id" title="inductive">nat</span></span>.
+In this case they are built-in tactics, but we will soon see such facts captured
+in Rocq's context as libraries and assumptions.
+
+<div class="paragraph"> </div>
+
+The three lemma's together define <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#ae_equiv"><span class="id" title="definition">ae_equiv</span></a></span> to be an equivalence relation.  Now
+have both a definition of program equivalence and a theorem useful for proving equivalence.
+
+<div class="paragraph"> </div>
+
+<a id="lab25"></a><h1 class="section">SECTION 7: PROVING INEQUALITIES</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+Most of our proofs so far have dealt with equivalence.  
+Sometimes we need to prove inequalities.  Specifically, that one expression
+evaluates to more or less than another.
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Lemma</span> <a id="plus_increases_value" class="idref" href="#plus_increases_value"><span class="id" title="lemma">plus_increases_value</span></a> : <span class="id" title="keyword">∀</span> <a id="e1:34" class="idref" href="#e1:34"><span class="id" title="binder">e1</span></a> <a id="e2:35" class="idref" href="#e2:35"><span class="id" title="binder">e2</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_ae_lecture.html#eval"><span class="id" title="definition">eval</span></a> (<a class="idref" href="plir_ae_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> <a class="idref" href="plir_ae_lecture.html#e1:34"><span class="id" title="variable">e1</span></a> <a class="idref" href="plir_ae_lecture.html#e2:35"><span class="id" title="variable">e2</span></a>) <span class="id" title="notation">≥</span> <a class="idref" href="plir_ae_lecture.html#eval"><span class="id" title="definition">eval</span></a> <a class="idref" href="plir_ae_lecture.html#e1:34"><span class="id" title="variable">e1</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intro</span> <span class="id" title="var">e1</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intro</span> <span class="id" title="var">e2</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">simpl</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="var">lia</span>.<br/>
+<span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Lemma</span> <a id="plus_both_positive" class="idref" href="#plus_both_positive"><span class="id" title="lemma">plus_both_positive</span></a> : <span class="id" title="keyword">∀</span> <a id="e1:36" class="idref" href="#e1:36"><span class="id" title="binder">e1</span></a> <a id="e2:37" class="idref" href="#e2:37"><span class="id" title="binder">e2</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_ae_lecture.html#eval"><span class="id" title="definition">eval</span></a> <a class="idref" href="plir_ae_lecture.html#e1:36"><span class="id" title="variable">e1</span></a> <span class="id" title="notation">&gt;</span> 0 <span class="id" title="notation">→</span> <a class="idref" href="plir_ae_lecture.html#eval"><span class="id" title="definition">eval</span></a> <a class="idref" href="plir_ae_lecture.html#e2:37"><span class="id" title="variable">e2</span></a> <span class="id" title="notation">&gt;</span> 0 <span class="id" title="notation">→</span><br/>
+&nbsp;&nbsp;<a class="idref" href="plir_ae_lecture.html#eval"><span class="id" title="definition">eval</span></a> (<a class="idref" href="plir_ae_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> <a class="idref" href="plir_ae_lecture.html#e1:36"><span class="id" title="variable">e1</span></a> <a class="idref" href="plir_ae_lecture.html#e2:37"><span class="id" title="variable">e2</span></a>) <span class="id" title="notation">&gt;</span> 1.<br/>
+<span class="id" title="keyword">Proof</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intro</span> <span class="id" title="var">e1</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intro</span> <span class="id" title="var">e2</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intro</span> <span class="id" title="var">H1</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intro</span> <span class="id" title="var">H2</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">simpl</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="var">lia</span>.<br/>
+<span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+Both inequalities are proved with <span class="inlinecode"><span class="id" title="var">lia</span></span> - the same linear-arithmetic <i>decision
+procedure</i> introduced in Section 4 (the note after <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#eval_nonnegative"><span class="id" title="lemma">eval_nonnegative</span></a></span>), so we
+do not re-explain it here.  Once <span class="inlinecode"><span class="id" title="tactic">simpl</span></span> exposes the <span class="inlinecode">+</span>, each goal is a plain
+fact about <span class="inlinecode"><span class="id" title="inductive">nat</span></span>: <span class="inlinecode">≥</span> in <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#plus_increases_value"><span class="id" title="lemma">plus_increases_value</span></a></span>, and <span class="inlinecode">&gt;</span> from the hypotheses
+<span class="inlinecode"><span class="id" title="var">H1</span></span>/<span class="inlinecode"><span class="id" title="var">H2</span></span> in <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#plus_both_positive"><span class="id" title="lemma">plus_both_positive</span></a></span>.  <span class="inlinecode"><span class="id" title="var">lia</span></span> handles <span class="inlinecode">&lt;</span>, <span class="inlinecode">≤</span>, <span class="inlinecode">&gt;</span>, <span class="inlinecode">≥</span>, <span class="inlinecode">=</span>,
+and <span class="inlinecode">≠</span> uniformly and draws on the hypotheses on its own, so nothing more is
+needed.  (The idea of a <i>decision procedure</i> - computing a yes/no answer and
+then proving it correct - is taken up properly in Section 9.)
+ 
+<div class="paragraph"> </div>
+
+<a id="lab26"></a><h1 class="section">SECTION 8: OPTIMIZATIONS AND CORRECTNESS PROOFS</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+A common verification task is showing that an <i>optimization</i> is correct: that
+rewriting a program into a faster or simpler form does not change what it means.
+Here <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#optimize_zero"><span class="id" title="definition">optimize_zero</span></a></span> strips a useless <span class="inlinecode">+</span> <span class="inlinecode">0</span>, and <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#optimize_zero_correct"><span class="id" title="lemma">optimize_zero_correct</span></a></span> proves
+it preserves meaning - the optimized and original expressions <span class="inlinecode"><span class="id" title="tactic">eval</span></span> to the
+same value, <span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode">(<a class="idref" href="plir_ae_lecture.html#optimize_zero"><span class="id" title="definition">optimize_zero</span></a></span> <span class="inlinecode"><span class="id" title="var">e</span>)</span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode"><span class="id" title="var">e</span></span>.
+ 
+<div class="paragraph"> </div>
+
+ An optimization: replace (Plus e (Num 0)) with e 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Fixpoint</span> <a id="optimize_zero" class="idref" href="#optimize_zero"><span class="id" title="definition">optimize_zero</span></a> (<a id="e:38" class="idref" href="#e:38"><span class="id" title="binder">e</span></a> : <a class="idref" href="plir_ae_lecture.html#AE"><span class="id" title="inductive">AE</span></a>) : <a class="idref" href="plir_ae_lecture.html#AE"><span class="id" title="inductive">AE</span></a> :=<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">match</span> <a class="idref" href="plir_ae_lecture.html#e:38"><span class="id" title="variable">e</span></a> <span class="id" title="keyword">with</span><br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> <span class="id" title="var">x</span> ⇒ <a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> <span class="id" title="var">x</span><br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_ae_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> <span class="id" title="var">e</span> (<a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 0) ⇒ <a class="idref" href="plir_ae_lecture.html#e:38"><span class="id" title="variable">e</span></a><br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_ae_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> <span class="id" title="var">x</span> <span class="id" title="var">y</span> ⇒ <a class="idref" href="plir_ae_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> (<a class="idref" href="plir_ae_lecture.html#optimize_zero:39"><span class="id" title="definition">optimize_zero</span></a> <span class="id" title="var">x</span>) (<a class="idref" href="plir_ae_lecture.html#optimize_zero:39"><span class="id" title="definition">optimize_zero</span></a> <span class="id" title="var">y</span>)<br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_ae_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a> <span class="id" title="var">x</span> <span class="id" title="var">y</span> ⇒ <a class="idref" href="plir_ae_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a> (<a class="idref" href="plir_ae_lecture.html#optimize_zero:39"><span class="id" title="definition">optimize_zero</span></a> <span class="id" title="var">x</span>) (<a class="idref" href="plir_ae_lecture.html#optimize_zero:39"><span class="id" title="definition">optimize_zero</span></a> <span class="id" title="var">y</span>)<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">end</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+Prove that optimization preserves meaning 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Lemma</span> <a id="optimize_zero_correct" class="idref" href="#optimize_zero_correct"><span class="id" title="lemma">optimize_zero_correct</span></a> : <span class="id" title="keyword">∀</span> <a id="e:41" class="idref" href="#e:41"><span class="id" title="binder">e</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_ae_lecture.html#eval"><span class="id" title="definition">eval</span></a> (<a class="idref" href="plir_ae_lecture.html#optimize_zero"><span class="id" title="definition">optimize_zero</span></a> <a class="idref" href="plir_ae_lecture.html#e:41"><span class="id" title="variable">e</span></a>) <span class="id" title="notation">=</span> <a class="idref" href="plir_ae_lecture.html#eval"><span class="id" title="definition">eval</span></a> <a class="idref" href="plir_ae_lecture.html#e:41"><span class="id" title="variable">e</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intro</span> <span class="id" title="var">e</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">induction</span> <span class="id" title="var">e</span>.<br/>
+&nbsp;&nbsp;- <span class="id" title="tactic">simpl</span>. <span class="id" title="tactic">reflexivity</span>.<br/>
+&nbsp;&nbsp;- <span class="id" title="tactic">simpl</span>. <span class="id" title="tactic">rewrite</span> &lt;- <span class="id" title="var">IHe1</span>. <span class="id" title="tactic">rewrite</span> &lt;- <span class="id" title="var">IHe2</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">destruct</span> <span class="id" title="var">e2</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;-- <span class="id" title="tactic">destruct</span> <span class="id" title="var">n</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;--- <span class="id" title="tactic">simpl</span>. <span class="id" title="var">lia</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;--- <span class="id" title="tactic">simpl</span>. <span class="id" title="tactic">reflexivity</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;-- <span class="id" title="tactic">simpl</span>. <span class="id" title="tactic">reflexivity</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;-- <span class="id" title="tactic">simpl</span>. <span class="id" title="tactic">reflexivity</span>.<br/>
+&nbsp;&nbsp;- <span class="id" title="tactic">simpl</span>. <span class="id" title="var">lia</span>.<br/>
+<span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+Two things to notice in this proof.
+
+<div class="paragraph"> </div>
+
+<span class="inlinecode"><span class="id" title="tactic">rewrite</span></span> <span class="inlinecode">&lt;-</span> <span class="inlinecode"><span class="id" title="var">IHe1</span></span> uses an equation <i>backwards</i>.  A plain <span class="inlinecode"><span class="id" title="tactic">rewrite</span></span> <span class="inlinecode"><span class="id" title="var">H</span></span> with
+<span class="inlinecode"><span class="id" title="var">H</span></span> <span class="inlinecode">:</span> <span class="inlinecode"><span class="id" title="var">a</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="var">b</span></span> turns <span class="inlinecode"><span class="id" title="var">a</span></span> into <span class="inlinecode"><span class="id" title="var">b</span></span>; the <span class="inlinecode">&lt;-</span> arrow goes the other way, turning <span class="inlinecode"><span class="id" title="var">b</span></span>
+into <span class="inlinecode"><span class="id" title="var">a</span></span>.  Here <span class="inlinecode"><span class="id" title="var">IHe1</span></span> <span class="inlinecode">:</span> <span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode">(<a class="idref" href="plir_ae_lecture.html#optimize_zero"><span class="id" title="definition">optimize_zero</span></a></span> <span class="inlinecode"><span class="id" title="var">e1</span>)</span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode"><span class="id" title="var">e1</span></span>, and we want the
+goal's <span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode"><span class="id" title="var">e1</span></span> replaced by <span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode">(<a class="idref" href="plir_ae_lecture.html#optimize_zero"><span class="id" title="definition">optimize_zero</span></a></span> <span class="inlinecode"><span class="id" title="var">e1</span>)</span> - the right-to-left
+direction - so <span class="inlinecode"><span class="id" title="tactic">rewrite</span></span> <span class="inlinecode">&lt;-</span> <span class="inlinecode"><span class="id" title="var">IHe1</span></span> is what fits.
+
+<div class="paragraph"> </div>
+
+The proof also <i>nests</i>: after the outer <span class="inlinecode"><span class="id" title="tactic">induction</span></span> we case further with
+<span class="inlinecode"><span class="id" title="tactic">destruct</span></span>, and each deeper split gets a deeper bullet delimiter - <span class="inlinecode">-</span> at the
+top level, then <span class="inlinecode">--</span>, then <span class="inlinecode">---</span>.  The delimiters keep the sub-cases separate,
+exactly as the single <span class="inlinecode">-</span> bullets did earlier, just stacked.  These bullets are
+increadibly useful for keeping track of where you are in a proof.  They provide
+structure that a long list of tactics alone does not have.  (Rocq also
+accepts the cycling <span class="inlinecode">-</span> <span class="inlinecode">+</span> <span class="inlinecode">×</span> style for the same purpose; repeated dashes are
+simply another convention.)
+ 
+<div class="paragraph"> </div>
+
+<a id="lab27"></a><h1 class="section">SECTION 9: REFLECTION / DECISION PROCEDURES</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+A property is <i>decidable</i> if there exists an algorithm that always terminates
+and correctly answers yes or no for every input.  In Rocq, decidability takes
+the form of a <span class="inlinecode"><span class="id" title="inductive">bool</span></span>-valued function paired with a proof — the <i>reflection
+lemma</i> — that connects the boolean result to the corresponding <span class="inlinecode"><span class="id" title="keyword">Prop</span></span>.  The
+function is called a <i>decision procedure</i>; the lemma is called a <i>reflection</i>
+because it mirrors the computational answer back into the world of propositions.
+
+<div class="paragraph"> </div>
+
+Both halves are necessary.  A <span class="inlinecode"><span class="id" title="inductive">bool</span></span>-valued function alone makes no logical
+claim — it just computes.  A function that always returns <span class="inlinecode"><span class="id" title="constructor">false</span></span> is perfectly
+well-typed, but it decides nothing correctly.  The proof is what <i>guarantees</i>
+the function is correct: without it, there is no assurance the <span class="inlinecode"><span class="id" title="constructor">true</span></span>/<span class="inlinecode"><span class="id" title="constructor">false</span></span>
+output corresponds to whether the property actually holds.  Together they are
+useful: run the function (fast, computational), then invoke the reflection lemma
+to convert the result into a proof that Rocq's proof system can use.
+
+<div class="paragraph"> </div>
+
+This is necessary because <span class="inlinecode"><span class="id" title="inductive">bool</span></span> and <span class="inlinecode"><span class="id" title="keyword">Prop</span></span> live in different worlds.  <span class="inlinecode"><span class="id" title="inductive">bool</span></span>
+is computational — a value you can compute and branch on.  <span class="inlinecode"><span class="id" title="keyword">Prop</span></span> is logical —
+a statement you prove.  They do not automatically talk to each other, and the
+reflection lemma is the bridge.
+ 
+<div class="paragraph"> </div>
+
+ As an example, let's examine comparison of AE values.  First, we'll write a
+program that decides if two AE expressions are syntactically identical.  There
+is no magic here.  We're just writing a recursive function that compares AE
+values in the traditional fashion: 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Fixpoint</span> <a id="ae_eq_dec" class="idref" href="#ae_eq_dec"><span class="id" title="definition">ae_eq_dec</span></a> (<a id="e1:42" class="idref" href="#e1:42"><span class="id" title="binder">e1</span></a> <a id="e2:43" class="idref" href="#e2:43"><span class="id" title="binder">e2</span></a> : <a class="idref" href="plir_ae_lecture.html#AE"><span class="id" title="inductive">AE</span></a>) : <span class="id" title="inductive">bool</span> :=<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">match</span> <a class="idref" href="plir_ae_lecture.html#e1:42"><span class="id" title="variable">e1</span></a>,<a class="idref" href="plir_ae_lecture.html#e2:43"><span class="id" title="variable">e2</span></a> <span class="id" title="keyword">with</span><br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> <span class="id" title="var">x</span>, <a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> <span class="id" title="var">y</span> ⇒ <span class="id" title="definition">eqb</span> <span class="id" title="var">x</span> <span class="id" title="var">y</span><br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_ae_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> <span class="id" title="var">x1</span> <span class="id" title="var">y1</span>, <a class="idref" href="plir_ae_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> <span class="id" title="var">x2</span> <span class="id" title="var">y2</span> ⇒ <span class="id" title="definition">andb</span> (<a class="idref" href="plir_ae_lecture.html#ae_eq_dec:44"><span class="id" title="definition">ae_eq_dec</span></a> <span class="id" title="var">x1</span> <span class="id" title="var">x2</span>) (<a class="idref" href="plir_ae_lecture.html#ae_eq_dec:44"><span class="id" title="definition">ae_eq_dec</span></a> <span class="id" title="var">y1</span> <span class="id" title="var">y2</span>)<br/>
+&nbsp;&nbsp;| <a class="idref" href="plir_ae_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a> <span class="id" title="var">x1</span> <span class="id" title="var">y1</span>, <a class="idref" href="plir_ae_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a> <span class="id" title="var">x2</span> <span class="id" title="var">y2</span> ⇒ <span class="id" title="definition">andb</span> (<a class="idref" href="plir_ae_lecture.html#ae_eq_dec:44"><span class="id" title="definition">ae_eq_dec</span></a> <span class="id" title="var">x1</span> <span class="id" title="var">x2</span>) (<a class="idref" href="plir_ae_lecture.html#ae_eq_dec:44"><span class="id" title="definition">ae_eq_dec</span></a> <span class="id" title="var">y1</span> <span class="id" title="var">y2</span>)<br/>
+&nbsp;&nbsp;| <span class="id" title="var">_</span>,<span class="id" title="var">_</span> ⇒ <span class="id" title="constructor">false</span><br/>
+&nbsp;&nbsp;<span class="id" title="keyword">end</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+The Rocq type checker ensures that <span class="inlinecode"><span class="id" title="keyword">match</span></span> covers every possible case, so
+<span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#ae_eq_dec"><span class="id" title="definition">ae_eq_dec</span></a></span> produces a <span class="inlinecode"><span class="id" title="inductive">bool</span></span> for every pair of <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#AE"><span class="id" title="inductive">AE</span></a></span> values.
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+The decision procedure is the first half.  Now we prove it correct — the
+reflection lemma — establishing that <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#ae_eq_dec"><span class="id" title="definition">ae_eq_dec</span></a></span> <span class="inlinecode"><span class="id" title="var">e1</span></span> <span class="inlinecode"><span class="id" title="var">e2</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="constructor">true</span></span> exactly when
+<span class="inlinecode"><span class="id" title="var">e1</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="var">e2</span></span>:
+
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Lemma</span> <a id="ae_eq_dec_correct" class="idref" href="#ae_eq_dec_correct"><span class="id" title="lemma">ae_eq_dec_correct</span></a> : <span class="id" title="keyword">∀</span> <a id="e1:47" class="idref" href="#e1:47"><span class="id" title="binder">e1</span></a> <a id="e2:48" class="idref" href="#e2:48"><span class="id" title="binder">e2</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_ae_lecture.html#ae_eq_dec"><span class="id" title="definition">ae_eq_dec</span></a> <a class="idref" href="plir_ae_lecture.html#e1:47"><span class="id" title="variable">e1</span></a> <a class="idref" href="plir_ae_lecture.html#e2:48"><span class="id" title="variable">e2</span></a> <span class="id" title="notation">=</span> <span class="id" title="constructor">true</span> <span class="id" title="notation">↔</span> <a class="idref" href="plir_ae_lecture.html#e1:47"><span class="id" title="variable">e1</span></a> <span class="id" title="notation">=</span> <a class="idref" href="plir_ae_lecture.html#e2:48"><span class="id" title="variable">e2</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intros</span> <span class="id" title="var">e1</span> <span class="id" title="var">e2</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">split</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">generalize</span> <span class="id" title="tactic">dependent</span> <span class="id" title="var">e2</span>.<br/>
+&nbsp;&nbsp;<span class="comment">(*&nbsp;Forward&nbsp;direction:&nbsp;ae_eq_dec&nbsp;e1&nbsp;e2&nbsp;=&nbsp;true&nbsp;-&gt;&nbsp;e1&nbsp;=&nbsp;e2&nbsp;*)</span><br/>
+&nbsp;&nbsp;- <span class="id" title="tactic">induction</span> <span class="id" title="var">e1</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;-- <span class="id" title="tactic">destruct</span> <span class="id" title="var">e2</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;--- <span class="id" title="tactic">simpl</span>. <span class="id" title="tactic">rewrite</span> <span class="id" title="lemma">Nat.eqb_eq</span>. <span class="id" title="tactic">intros</span>. <span class="id" title="tactic">subst</span>. <span class="id" title="tactic">reflexivity</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;--- <span class="id" title="tactic">simpl</span>. <span class="id" title="tactic">intros</span>. <span class="id" title="tactic">discriminate</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;--- <span class="id" title="tactic">simpl</span>. <span class="id" title="tactic">intros</span>. <span class="id" title="tactic">discriminate</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;-- <span class="id" title="tactic">destruct</span> <span class="id" title="var">e2</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;--- <span class="id" title="tactic">simpl</span>. <span class="id" title="tactic">intros</span>. <span class="id" title="tactic">discriminate</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;--- <span class="id" title="tactic">simpl</span>. <span class="id" title="tactic">intros</span>. <span class="id" title="tactic">apply</span> <span class="id" title="lemma">andb_prop</span> <span class="id" title="tactic">in</span> <span class="id" title="var">H</span>. <span class="id" title="tactic">destruct</span> <span class="id" title="var">H</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">specialize</span> <span class="id" title="var">IHe1_1</span> <span class="id" title="keyword">with</span> <span class="id" title="var">e2_1</span>. <span class="id" title="tactic">specialize</span> <span class="id" title="var">IHe1_2</span> <span class="id" title="keyword">with</span> <span class="id" title="var">e2_2</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">rewrite</span> <span class="id" title="var">IHe1_1</span>. <span class="id" title="tactic">rewrite</span> <span class="id" title="var">IHe1_2</span>. <span class="id" title="tactic">reflexivity</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">apply</span> <span class="id" title="var">H0</span>. <span class="id" title="tactic">apply</span> <span class="id" title="var">H</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;--- <span class="id" title="tactic">simpl</span>. <span class="id" title="tactic">intros</span>. <span class="id" title="tactic">discriminate</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;-- <span class="id" title="tactic">destruct</span> <span class="id" title="var">e2</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;--- <span class="id" title="tactic">simpl</span>. <span class="id" title="tactic">intros</span>. <span class="id" title="tactic">discriminate</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;--- <span class="id" title="tactic">simpl</span>. <span class="id" title="tactic">intros</span>. <span class="id" title="tactic">discriminate</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;--- <span class="id" title="tactic">simpl</span>. <span class="id" title="tactic">intros</span>. <span class="id" title="tactic">apply</span> <span class="id" title="lemma">andb_prop</span> <span class="id" title="tactic">in</span> <span class="id" title="var">H</span>. <span class="id" title="tactic">destruct</span> <span class="id" title="var">H</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">specialize</span> <span class="id" title="var">IHe1_1</span> <span class="id" title="keyword">with</span> <span class="id" title="var">e2_1</span>. <span class="id" title="tactic">specialize</span> <span class="id" title="var">IHe1_2</span> <span class="id" title="keyword">with</span> <span class="id" title="var">e2_2</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">rewrite</span> <span class="id" title="var">IHe1_1</span>. <span class="id" title="tactic">rewrite</span> <span class="id" title="var">IHe1_2</span>. <span class="id" title="tactic">reflexivity</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">apply</span> <span class="id" title="var">H0</span>. <span class="id" title="tactic">apply</span> <span class="id" title="var">H</span>.<br/>
+&nbsp;&nbsp;- <span class="id" title="tactic">intros</span> <span class="id" title="var">H</span>. <span class="id" title="tactic">subst</span>. <span class="id" title="tactic">induction</span> <span class="id" title="var">e2</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;-- <span class="id" title="tactic">simpl</span>. <span class="id" title="tactic">apply</span> <span class="id" title="lemma">Nat.eqb_refl</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;-- <span class="id" title="tactic">simpl</span>. <span class="id" title="tactic">rewrite</span> <span class="id" title="var">IHe2_1</span>. <span class="id" title="tactic">rewrite</span> <span class="id" title="var">IHe2_2</span>. <span class="id" title="tactic">reflexivity</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;-- <span class="id" title="tactic">simpl</span>. <span class="id" title="tactic">rewrite</span> <span class="id" title="var">IHe2_1</span>. <span class="id" title="tactic">rewrite</span> <span class="id" title="var">IHe2_2</span>. <span class="id" title="tactic">reflexivity</span>.<br/>
+<span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<span class="inlinecode"><span class="id" title="var">e1</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="var">e2</span></span> is of type <span class="inlinecode"><span class="id" title="keyword">Prop</span></span> and is the mathematical definition of what
+equality of <span class="inlinecode"><span class="id" title="var">e1</span></span> and <span class="inlinecode"><span class="id" title="var">e2</span></span> means. That definition comes from the inductive type
+definition. <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#ae_eq_dec"><span class="id" title="definition">ae_eq_dec</span></a></span> is our equality function from above.  All it does is
+calculate a <span class="inlinecode"><span class="id" title="inductive">bool</span></span> value that may or may not be the correct result.  One could
+easily change the function definition to return <span class="inlinecode"><span class="id" title="constructor">true</span></span> for <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">0)</span> and <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span>
+<span class="inlinecode">1)</span>.  Of course it would be wrong, but Rocq doesn't know that.
+
+<div class="paragraph"> </div>
+
+The reflection theorem requires us to prove that when <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#ae_eq_dec"><span class="id" title="definition">ae_eq_dec</span></a></span> returns
+<span class="inlinecode"><span class="id" title="constructor">true</span></span>, it should be possible to prove <span class="inlinecode"><span class="id" title="var">e1</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="var">e2</span></span>.  <span class="inlinecode">=</span> and <span class="inlinecode">↔</span> operate on
+propositions.  <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#ae_eq_dec"><span class="id" title="definition">ae_eq_dec</span></a></span> <span class="inlinecode"><span class="id" title="var">e1</span></span> <span class="inlinecode"><span class="id" title="var">e2</span></span> returns <span class="inlinecode"><span class="id" title="constructor">true</span></span> or <span class="inlinecode"><span class="id" title="constructor">false</span></span>.  <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#ae_eq_dec"><span class="id" title="definition">ae_eq_dec</span></a></span> <span class="inlinecode"><span class="id" title="var">e1</span></span> <span class="inlinecode"><span class="id" title="var">e2</span></span> <span class="inlinecode">=</span>
+<span class="inlinecode"><span class="id" title="constructor">true</span></span> returns a proposition <span class="inlinecode"><span class="id" title="var">True</span></span> or <span class="inlinecode"><span class="id" title="var">False</span></span>.  <span class="inlinecode"><span class="id" title="var">e1</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="var">e2</span></span> is also a proof that
+returns <span class="inlinecode"><span class="id" title="var">True</span></span> or <span class="inlinecode"><span class="id" title="var">False</span></span>. <span class="inlinecode">↔</span> is <span class="inlinecode"><span class="id" title="var">True</span></span> when the two proofs on either side
+exist.  Specifically, every time <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#ae_eq_dec"><span class="id" title="definition">ae_eq_dec</span></a></span> <span class="inlinecode"><span class="id" title="var">e1</span></span> <span class="inlinecode"><span class="id" title="var">e2</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="constructor">true</span></span> can be proven, so can
+<span class="inlinecode"><span class="id" title="var">e1</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="var">e2</span></span> and vice versa.  The reflection theorem allows us to move back and
+forth between the world of calculations and the world of proofs.
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+A few new tactics in that proof.
+
+<div class="paragraph"> </div>
+
+Two are familiar: <span class="inlinecode"><span class="id" title="tactic">apply</span></span> (explained in the note after <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#ae_equiv_trans"><span class="id" title="lemma">ae_equiv_trans</span></a></span>) and
+<span class="inlinecode"><span class="id" title="tactic">discriminate</span></span> (in the note after <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#minus_not_commutative"><span class="id" title="lemma">minus_not_commutative</span></a></span>) - reappearing here
+to use a lemma and to reject impossible constructor cases.
+
+<div class="paragraph"> </div>
+
+<span class="inlinecode"><span class="id" title="tactic">split</span></span> breaks a goal made of two parts into those parts.  The statement is an
+<i>if and only if</i>, <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#ae_eq_dec"><span class="id" title="definition">ae_eq_dec</span></a></span> <span class="inlinecode"><span class="id" title="var">e1</span></span> <span class="inlinecode"><span class="id" title="var">e2</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="constructor">true</span></span> <span class="inlinecode">↔</span> <span class="inlinecode"><span class="id" title="var">e1</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="var">e2</span></span>; <span class="inlinecode"><span class="id" title="tactic">split</span></span> turns it into
+the two implications - the forward direction <span class="inlinecode">...</span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="constructor">true</span></span> <span class="inlinecode">→</span> <span class="inlinecode"><span class="id" title="var">e1</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="var">e2</span></span> and the
+backward direction <span class="inlinecode"><span class="id" title="var">e1</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="var">e2</span></span> <span class="inlinecode">→</span> <span class="inlinecode">...</span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="constructor">true</span></span> - which become the proof's two <span class="inlinecode">-</span>
+bullets.  (<span class="inlinecode"><span class="id" title="tactic">split</span></span> works the same way on a conjunction <span class="inlinecode"><span class="id" title="var">P</span></span> <span class="inlinecode">∧</span> <span class="inlinecode"><span class="id" title="var">Q</span></span>.)
+
+<div class="paragraph"> </div>
+
+Optional at this stage: <span class="inlinecode"><span class="id" title="tactic">generalize</span></span> <span class="inlinecode"><span class="id" title="tactic">dependent</span></span> <span class="inlinecode"><span class="id" title="var">e2</span></span> and <span class="inlinecode"><span class="id" title="tactic">specialize</span></span> set up and
+then use a strong enough induction hypothesis, and you can treat them as a
+black box for now.  <span class="inlinecode"><span class="id" title="tactic">generalize</span></span> <span class="inlinecode"><span class="id" title="tactic">dependent</span></span> <span class="inlinecode"><span class="id" title="var">e2</span></span> is the opposite of <span class="inlinecode"><span class="id" title="tactic">intro</span></span>: it
+puts <span class="inlinecode"><span class="id" title="var">e2</span></span> back into the goal, re-quantifying it, so the following <span class="inlinecode"><span class="id" title="tactic">induction</span></span>
+<span class="inlinecode"><span class="id" title="var">e1</span></span> yields a hypothesis general over <i>every</i> <span class="inlinecode"><span class="id" title="var">e2</span></span> rather than the single one
+fixed in the context (an <span class="inlinecode"><span class="id" title="tactic">induction</span></span> with <span class="inlinecode"><span class="id" title="var">e2</span></span> still fixed would be too weak to
+go through).  <span class="inlinecode"><span class="id" title="tactic">specialize</span></span> <span class="inlinecode"><span class="id" title="var">IHe1_1</span></span> <span class="inlinecode"><span class="id" title="keyword">with</span></span> <span class="inlinecode"><span class="id" title="var">e2_1</span></span> then instantiates that general
+hypothesis at the value it is needed for, turning "for all e2, ..." into the
+concrete instance about <span class="inlinecode"><span class="id" title="var">e2_1</span></span>.
+ 
+<div class="paragraph"> </div>
+
+<a id="lab28"></a><h1 class="section">SECTION 10: CONCRETE SYNTAX - A NOTATION PARSER</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+Every AE term so far has been written in <i>abstract</i> syntax - the raw
+constructors <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a></span>.  That is precise but verbose:
+<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">1)</span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">2)</span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">3))</span> is a mouthful for "1 + (2 + 3)".
+While it is not necessary to understand the implementation of language
+parsers in Rocq, they are darn handy.  Glance through this description
+and use the <span class="inlinecode">&lt;{</span> <span class="inlinecode"><span class="id" title="var">e</span></span> <span class="inlinecode">}&gt;</span> notation freely to translate concrete syntax.
+
+<div class="paragraph"> </div>
+
+Following Software Foundations' treatment of Imp, we give AE a layer of
+<i>concrete</i> syntax so that
+
+<div class="paragraph"> </div>
+
+<span class="inlinecode">&lt;{</span> <span class="inlinecode">1</span> <span class="inlinecode">+</span> <span class="inlinecode">(2</span> <span class="inlinecode">+</span> <span class="inlinecode">3)</span> <span class="inlinecode">}&gt;</span>
+
+<div class="paragraph"> </div>
+
+parses directly into the abstract tree:
+
+<div class="paragraph"> </div>
+
+ <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">1)</span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">2)</span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">3))</span>
+
+<div class="paragraph"> </div>
+
+The parser is built entirely from Rocq notations - there is
+no separate lexer or parser generator, and the whole thing elaborates
+away, so a concrete term is definitionally equal to the abstract tree
+it denotes.  Three ingredients do the work.
+ 
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+INGREDIENT 1 - a COERCION from <span class="inlinecode"><span class="id" title="inductive">nat</span></span> to <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#AE"><span class="id" title="inductive">AE</span></a></span>.  Inside concrete syntax a
+bare numeral like <span class="inlinecode">3</span> should stand for <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">3</span>.  A coercion tells Rocq
+to insert <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> automatically wherever an <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#AE"><span class="id" title="inductive">AE</span></a></span> is expected but a <span class="inlinecode"><span class="id" title="inductive">nat</span></span>
+is supplied.
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Coercion</span> <a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> <a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">:</span></a> <a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">nat</span></a> <a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">&gt;-&gt;</span></a> <a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">AE</span></a>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+INGREDIENT 2 - a private GRAMMAR ENTRY.  <span class="inlinecode">&lt;{</span> <span class="inlinecode">...</span> <span class="inlinecode">}&gt;</span> switches Rocq's
+parser into a custom grammar called <span class="inlinecode"><span class="id" title="var">ae</span></span> in which we control precedence
+and associativity.  Ordinary Rocq syntax (including <span class="inlinecode"><span class="id" title="inductive">nat</span></span> <span class="inlinecode">+</span> and <span class="inlinecode">-</span>)
+is left untouched OUTSIDE the brackets.
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="var">Declare</span> <span class="id" title="var">Custom</span> <span class="id" title="var">Entry</span> <span class="id" title="var">ae</span>.<br/>
+<span class="id" title="keyword">Declare Scope</span> <span class="id" title="var">ae_scope</span>.<br/>
+<span class="id" title="keyword">Delimit</span> <span class="id" title="keyword">Scope</span> <span class="id" title="var">ae_scope</span> <span class="id" title="keyword">with</span> <span class="id" title="var">ae</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+The entry needs three structural notations: the <span class="inlinecode">&lt;{</span> <span class="inlinecode">}&gt;</span> delimiters that
+open it, grouping parentheses, and an "escape hatch" that drops back to
+an ordinary Rocq term (this is what lets numerals and <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#AE"><span class="id" title="inductive">AE</span></a></span> variables
+appear inside the brackets).
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Notation</span> <a id="57e2d21a8eb265e7274c2b7abbc36fe2" class="idref" href="#57e2d21a8eb265e7274c2b7abbc36fe2"><span class="id" title="notation">&quot;</span></a>&lt;{ e }&gt;" := <span class="id" title="var">e</span> (<span class="id" title="var">e</span> <span class="id" title="var">custom</span> <span class="id" title="var">ae</span> <span class="id" title="tactic">at</span> <span class="id" title="keyword">level</span> 99) : <span class="id" title="var">ae_scope</span>.<br/>
+<span class="id" title="keyword">Notation</span> <a id="e7469454194315b68807cf6bb0517ac9" class="idref" href="#e7469454194315b68807cf6bb0517ac9"><span class="id" title="notation">&quot;</span></a>( x )" := <span class="id" title="var">x</span> (<span class="id" title="tactic">in</span> <span class="id" title="var">custom</span> <span class="id" title="var">ae</span>, <span class="id" title="var">x</span> <span class="id" title="tactic">at</span> <span class="id" title="keyword">level</span> 99) : <span class="id" title="var">ae_scope</span>.<br/>
+<span class="id" title="keyword">Notation</span> <a id=":ae:ae_scope:x" class="idref" href="#:ae:ae_scope:x"><span class="id" title="notation">&quot;</span></a>x" := <span class="id" title="var">x</span> (<span class="id" title="tactic">in</span> <span class="id" title="var">custom</span> <span class="id" title="var">ae</span> <span class="id" title="tactic">at</span> <span class="id" title="keyword">level</span> 0, <span class="id" title="var">x</span> <span class="id" title="keyword">constr</span> <span class="id" title="tactic">at</span> <span class="id" title="keyword">level</span> 0) : <span class="id" title="var">ae_scope</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+INGREDIENT 3 - one notation per operator, each carrying its precedence.
+<span class="inlinecode">+</span> and <span class="inlinecode">-</span> are left-associative at the same level, matching the way we
+read the surface language.
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Notation</span> <a id="74a0e8623f6defc0e88bd6e4be9bbc66" class="idref" href="#74a0e8623f6defc0e88bd6e4be9bbc66"><span class="id" title="notation">&quot;</span></a>x + y" := (<a class="idref" href="plir_ae_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> <span class="id" title="var">x</span> <span class="id" title="var">y</span>)  (<span class="id" title="tactic">in</span> <span class="id" title="var">custom</span> <span class="id" title="var">ae</span> <span class="id" title="tactic">at</span> <span class="id" title="keyword">level</span> 50, <span class="id" title="tactic">left</span> <span class="id" title="keyword">associativity</span>) : <span class="id" title="var">ae_scope</span>.<br/>
+<span class="id" title="keyword">Notation</span> <a id=":ae:ae_scope:x_'-'_x" class="idref" href="#:ae:ae_scope:x_'-'_x"><span class="id" title="notation">&quot;</span></a>x - y" := (<a class="idref" href="plir_ae_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a> <span class="id" title="var">x</span> <span class="id" title="var">y</span>) (<span class="id" title="tactic">in</span> <span class="id" title="var">custom</span> <span class="id" title="var">ae</span> <span class="id" title="tactic">at</span> <span class="id" title="keyword">level</span> 50, <span class="id" title="tactic">left</span> <span class="id" title="keyword">associativity</span>) : <span class="id" title="var">ae_scope</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Open</span> <span class="id" title="keyword">Scope</span> <span class="id" title="var">ae_scope</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+That is the entire "parser".  Because the notation is just sugar, every
+example below is proved by <span class="inlinecode"><span class="id" title="tactic">reflexivity</span></span>: the concrete form and the
+abstract tree are the same term.
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Example</span> <a id="parse_plus" class="idref" href="#parse_plus"><span class="id" title="definition">parse_plus</span></a> : <a class="idref" href="plir_ae_lecture.html#57e2d21a8eb265e7274c2b7abbc36fe2"><span class="id" title="notation">&lt;{</span></a> 3 <a class="idref" href="plir_ae_lecture.html#74a0e8623f6defc0e88bd6e4be9bbc66"><span class="id" title="notation">+</span></a> 4 <a class="idref" href="plir_ae_lecture.html#57e2d21a8eb265e7274c2b7abbc36fe2"><span class="id" title="notation">}&gt;</span></a> <span class="id" title="notation">=</span> <a class="idref" href="plir_ae_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> (<a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 3) (<a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 4).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="tactic">reflexivity</span>. <span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Example</span> <a id="parse_minus" class="idref" href="#parse_minus"><span class="id" title="definition">parse_minus</span></a> : <a class="idref" href="plir_ae_lecture.html#57e2d21a8eb265e7274c2b7abbc36fe2"><span class="id" title="notation">&lt;{</span></a> 10 <a class="idref" href="plir_ae_lecture.html#:ae:ae_scope:x_'-'_x"><span class="id" title="notation">-</span></a> 2 <a class="idref" href="plir_ae_lecture.html#57e2d21a8eb265e7274c2b7abbc36fe2"><span class="id" title="notation">}&gt;</span></a> <span class="id" title="notation">=</span> <a class="idref" href="plir_ae_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a> (<a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 10) (<a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 2).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="tactic">reflexivity</span>. <span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;Left-associativity:&nbsp;<span class="inlinecode">1</span> <span class="inlinecode">+</span> <span class="inlinecode">2</span> <span class="inlinecode">+</span> <span class="inlinecode">3</span>&nbsp;groups&nbsp;as&nbsp;<span class="inlinecode">(1</span> <span class="inlinecode">+</span> <span class="inlinecode">2)</span> <span class="inlinecode">+</span> <span class="inlinecode">3</span>.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Example</span> <a id="parse_assoc" class="idref" href="#parse_assoc"><span class="id" title="definition">parse_assoc</span></a> : <a class="idref" href="plir_ae_lecture.html#57e2d21a8eb265e7274c2b7abbc36fe2"><span class="id" title="notation">&lt;{</span></a> 1 <a class="idref" href="plir_ae_lecture.html#74a0e8623f6defc0e88bd6e4be9bbc66"><span class="id" title="notation">+</span></a> 2 <a class="idref" href="plir_ae_lecture.html#74a0e8623f6defc0e88bd6e4be9bbc66"><span class="id" title="notation">+</span></a> 3 <a class="idref" href="plir_ae_lecture.html#57e2d21a8eb265e7274c2b7abbc36fe2"><span class="id" title="notation">}&gt;</span></a> <span class="id" title="notation">=</span> <a class="idref" href="plir_ae_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> (<a class="idref" href="plir_ae_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> (<a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 1) (<a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 2)) (<a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 3).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="tactic">reflexivity</span>. <span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;Parentheses&nbsp;override&nbsp;the&nbsp;default&nbsp;grouping.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Example</span> <a id="parse_paren" class="idref" href="#parse_paren"><span class="id" title="definition">parse_paren</span></a> : <a class="idref" href="plir_ae_lecture.html#57e2d21a8eb265e7274c2b7abbc36fe2"><span class="id" title="notation">&lt;{</span></a> 1 <a class="idref" href="plir_ae_lecture.html#74a0e8623f6defc0e88bd6e4be9bbc66"><span class="id" title="notation">+</span></a> <a class="idref" href="plir_ae_lecture.html#e7469454194315b68807cf6bb0517ac9"><span class="id" title="notation">(</span></a>2 <a class="idref" href="plir_ae_lecture.html#74a0e8623f6defc0e88bd6e4be9bbc66"><span class="id" title="notation">+</span></a> 3<a class="idref" href="plir_ae_lecture.html#e7469454194315b68807cf6bb0517ac9"><span class="id" title="notation">)</span></a> <a class="idref" href="plir_ae_lecture.html#57e2d21a8eb265e7274c2b7abbc36fe2"><span class="id" title="notation">}&gt;</span></a> <span class="id" title="notation">=</span> <a class="idref" href="plir_ae_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> (<a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 1) (<a class="idref" href="plir_ae_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> (<a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 2) (<a class="idref" href="plir_ae_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 3)).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="tactic">reflexivity</span>. <span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;The&nbsp;examples&nbsp;from&nbsp;Section&nbsp;1,&nbsp;now&nbsp;written&nbsp;concretely.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Example</span> <a id="ae_example_2_concrete" class="idref" href="#ae_example_2_concrete"><span class="id" title="definition">ae_example_2_concrete</span></a> : <a class="idref" href="plir_ae_lecture.html#57e2d21a8eb265e7274c2b7abbc36fe2"><span class="id" title="notation">&lt;{</span></a> 3 <a class="idref" href="plir_ae_lecture.html#74a0e8623f6defc0e88bd6e4be9bbc66"><span class="id" title="notation">+</span></a> 4 <a class="idref" href="plir_ae_lecture.html#57e2d21a8eb265e7274c2b7abbc36fe2"><span class="id" title="notation">}&gt;</span></a> <span class="id" title="notation">=</span> <a class="idref" href="plir_ae_lecture.html#ae_example_2"><span class="id" title="definition">ae_example_2</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="tactic">reflexivity</span>. <span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Example</span> <a id="ae_example_4_concrete" class="idref" href="#ae_example_4_concrete"><span class="id" title="definition">ae_example_4_concrete</span></a> : <a class="idref" href="plir_ae_lecture.html#57e2d21a8eb265e7274c2b7abbc36fe2"><span class="id" title="notation">&lt;{</span></a> 1 <a class="idref" href="plir_ae_lecture.html#74a0e8623f6defc0e88bd6e4be9bbc66"><span class="id" title="notation">+</span></a> <a class="idref" href="plir_ae_lecture.html#e7469454194315b68807cf6bb0517ac9"><span class="id" title="notation">(</span></a>2 <a class="idref" href="plir_ae_lecture.html#74a0e8623f6defc0e88bd6e4be9bbc66"><span class="id" title="notation">+</span></a> 3<a class="idref" href="plir_ae_lecture.html#e7469454194315b68807cf6bb0517ac9"><span class="id" title="notation">)</span></a> <a class="idref" href="plir_ae_lecture.html#57e2d21a8eb265e7274c2b7abbc36fe2"><span class="id" title="notation">}&gt;</span></a> <span class="id" title="notation">=</span> <a class="idref" href="plir_ae_lecture.html#ae_example_4"><span class="id" title="definition">ae_example_4</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="tactic">reflexivity</span>. <span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<span class="inlinecode"><span class="id" title="tactic">eval</span></span> is oblivious to the notation - it consumes exactly the same tree
+whether we wrote it abstractly or concretely.
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Example</span> <a id="eval_concrete_1" class="idref" href="#eval_concrete_1"><span class="id" title="definition">eval_concrete_1</span></a> : <a class="idref" href="plir_ae_lecture.html#eval"><span class="id" title="definition">eval</span></a> <a class="idref" href="plir_ae_lecture.html#57e2d21a8eb265e7274c2b7abbc36fe2"><span class="id" title="notation">&lt;{</span></a> 3 <a class="idref" href="plir_ae_lecture.html#74a0e8623f6defc0e88bd6e4be9bbc66"><span class="id" title="notation">+</span></a> 4 <a class="idref" href="plir_ae_lecture.html#57e2d21a8eb265e7274c2b7abbc36fe2"><span class="id" title="notation">}&gt;</span></a> <span class="id" title="notation">=</span> 7.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="tactic">reflexivity</span>. <span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Example</span> <a id="eval_concrete_2" class="idref" href="#eval_concrete_2"><span class="id" title="definition">eval_concrete_2</span></a> : <a class="idref" href="plir_ae_lecture.html#eval"><span class="id" title="definition">eval</span></a> <a class="idref" href="plir_ae_lecture.html#57e2d21a8eb265e7274c2b7abbc36fe2"><span class="id" title="notation">&lt;{</span></a> <a class="idref" href="plir_ae_lecture.html#e7469454194315b68807cf6bb0517ac9"><span class="id" title="notation">(</span></a>10 <a class="idref" href="plir_ae_lecture.html#:ae:ae_scope:x_'-'_x"><span class="id" title="notation">-</span></a> 2<a class="idref" href="plir_ae_lecture.html#e7469454194315b68807cf6bb0517ac9"><span class="id" title="notation">)</span></a> <a class="idref" href="plir_ae_lecture.html#74a0e8623f6defc0e88bd6e4be9bbc66"><span class="id" title="notation">+</span></a> 5 <a class="idref" href="plir_ae_lecture.html#57e2d21a8eb265e7274c2b7abbc36fe2"><span class="id" title="notation">}&gt;</span></a> <span class="id" title="notation">=</span> 13.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="tactic">reflexivity</span>. <span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+Metavariables of type <span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#AE"><span class="id" title="inductive">AE</span></a></span> may appear inside the brackets too, so we
+can even state general laws in concrete syntax.  Compare with
+<span class="inlinecode"><a class="idref" href="plir_ae_lecture.html#plus_commutative"><span class="id" title="lemma">plus_commutative</span></a></span> from Section 3.
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Lemma</span> <a id="plus_commutative_concrete" class="idref" href="#plus_commutative_concrete"><span class="id" title="lemma">plus_commutative_concrete</span></a> : <span class="id" title="keyword">∀</span> <a id="e1:49" class="idref" href="#e1:49"><span class="id" title="binder">e1</span></a> <a id="e2:50" class="idref" href="#e2:50"><span class="id" title="binder">e2</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_ae_lecture.html#eval"><span class="id" title="definition">eval</span></a> <a class="idref" href="plir_ae_lecture.html#57e2d21a8eb265e7274c2b7abbc36fe2"><span class="id" title="notation">&lt;{</span></a> <a class="idref" href="plir_ae_lecture.html#e1:49"><span class="id" title="variable">e1</span></a> <a class="idref" href="plir_ae_lecture.html#74a0e8623f6defc0e88bd6e4be9bbc66"><span class="id" title="notation">+</span></a> <a class="idref" href="plir_ae_lecture.html#e2:50"><span class="id" title="variable">e2</span></a> <a class="idref" href="plir_ae_lecture.html#57e2d21a8eb265e7274c2b7abbc36fe2"><span class="id" title="notation">}&gt;</span></a> <span class="id" title="notation">=</span> <a class="idref" href="plir_ae_lecture.html#eval"><span class="id" title="definition">eval</span></a> <a class="idref" href="plir_ae_lecture.html#57e2d21a8eb265e7274c2b7abbc36fe2"><span class="id" title="notation">&lt;{</span></a> <a class="idref" href="plir_ae_lecture.html#e2:50"><span class="id" title="variable">e2</span></a> <a class="idref" href="plir_ae_lecture.html#74a0e8623f6defc0e88bd6e4be9bbc66"><span class="id" title="notation">+</span></a> <a class="idref" href="plir_ae_lecture.html#e1:49"><span class="id" title="variable">e1</span></a> <a class="idref" href="plir_ae_lecture.html#57e2d21a8eb265e7274c2b7abbc36fe2"><span class="id" title="notation">}&gt;</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intros</span> <span class="id" title="var">e1</span> <span class="id" title="var">e2</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">simpl</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">apply</span> <span class="id" title="lemma">Nat.add_comm</span>.<br/>
+<span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab29"></a><h1 class="section">SUMMARY</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+In this lecture, we:
+
+<div class="paragraph"> </div>
+
+<ol>
+<li>Defined a simple language (AE) using an inductive datatype</li>
+<li>Wrote an interpreter (<span class="inlinecode"><span class="id" title="tactic">eval</span></span>) that is guaranteed to terminate</li>
+<li>Proved basic properties:
+<ul>
+<li>Commutativity of plus</li>
+<li>Associativity of plus</li>
+<li>Non-negativity of evaluation</li>
+</ul>
+</li>
+<li>Proved correctness of optimizations</li>
+<li>Proved correctness of decision procedures</li>
+<li>Added concrete syntax with a notation-based parser, so that <span class="inlinecode">&lt;{</span> <span class="inlinecode">1</span> <span class="inlinecode">+</span> <span class="inlinecode">(2</span> <span class="inlinecode">+</span> <span class="inlinecode">3)</span> <span class="inlinecode">}&gt;</span> elaborates to the abstract AE tree</li>
+</ol>
+
+<div class="paragraph"> </div>
+
+Key insight: By formalizing our language and interpreter in Rocq,
+we can prove properties that would be difficult or impossible
+to verify in Haskell alone.
+
+<div class="paragraph"> </div>
+
+Next: We'll add booleans, error handling, and environments.
+ 
+<div class="paragraph"> </div>
+
+<a id="lab30"></a><h1 class="section">PROOF TACTICS INTRODUCED IN THIS CHAPTER</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+The proofs above build up a working toolkit of tactics.  For reference, here is
+each one introduced in this chapter with a one-sentence reminder:
+
+<div class="paragraph"> </div>
+
+<ul>
+<li><span class="inlinecode"><span class="id" title="tactic">intro</span></span> / <span class="inlinecode"><span class="id" title="tactic">intros</span></span> - move universally quantified variables (or an implication's premise) from the goal into the context and name them.</li>
+<li><span class="inlinecode"><span class="id" title="tactic">reflexivity</span></span> - close an equality goal whose two sides reduce to the same term.</li>
+<li><span class="inlinecode"><span class="id" title="tactic">simpl</span></span> - simplify the goal by computing: unfold definitions like <span class="inlinecode"><span class="id" title="tactic">eval</span></span> and reduce.</li>
+<li><span class="inlinecode"><span class="id" title="tactic">rewrite</span></span> - replace equals by equals in the goal using an equation (<span class="inlinecode"><span class="id" title="tactic">rewrite</span></span> <span class="inlinecode">&lt;-</span> rewrites right-to-left).</li>
+<li><span class="inlinecode"><span class="id" title="tactic">symmetry</span></span> - swap the two sides of an equality goal, turning <span class="inlinecode"><span class="id" title="var">a</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="var">b</span></span> into <span class="inlinecode"><span class="id" title="var">b</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="var">a</span></span>.</li>
+<li><span class="inlinecode"><span class="id" title="tactic">apply</span></span> - use a lemma whose conclusion matches the goal, leaving its premises as new goals.</li>
+<li><span class="inlinecode"><span class="id" title="tactic">exact</span></span> - close a goal by giving a term (often a hypothesis) whose type is exactly the goal.</li>
+<li><span class="inlinecode"><span class="id" title="tactic">transitivity</span></span> - prove <span class="inlinecode"><span class="id" title="var">a</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="var">c</span></span> through an intermediate <span class="inlinecode"><span class="id" title="var">b</span></span>, by proving <span class="inlinecode"><span class="id" title="var">a</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="var">b</span></span> and <span class="inlinecode"><span class="id" title="var">b</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="var">c</span></span>.</li>
+<li><span class="inlinecode"><span class="id" title="tactic">∃</span></span> - supply a concrete witness for an existential goal <span class="inlinecode"><span class="id" title="tactic">∃</span></span> <span class="inlinecode"><span class="id" title="var">x</span>,</span> <span class="inlinecode">...</span>.</li>
+<li><span class="inlinecode"><span class="id" title="tactic">discriminate</span></span> - close any goal from an impossible equation between two different constructors.</li>
+<li><span class="inlinecode"><span class="id" title="tactic">induction</span></span> - prove a property of every value of an inductive type, one case per constructor, with induction hypotheses for the subterms.</li>
+<li><span class="inlinecode"><span class="id" title="var">lia</span></span> - a decision procedure that automatically proves goals of linear arithmetic over integers and naturals.</li>
+<li><span class="inlinecode"><span class="id" title="tactic">unfold</span></span> - replace a defined name by its definition (append <span class="inlinecode"><span class="id" title="tactic">in</span></span> <span class="inlinecode">×</span> to do so in the hypotheses too).</li>
+<li><span class="inlinecode"><span class="id" title="tactic">destruct</span></span> - case-split a value on its constructors (or a hypothesis into its parts) without induction hypotheses.</li>
+<li><span class="inlinecode"><span class="id" title="tactic">split</span></span> - break a conjunction or "if and only if" goal into its component goals.</li>
+<li><span class="inlinecode"><span class="id" title="tactic">generalize</span></span> <span class="inlinecode"><span class="id" title="tactic">dependent</span></span> - move a variable (and anything depending on it) back into the goal, the opposite of <span class="inlinecode"><span class="id" title="tactic">intro</span></span>, to strengthen an induction.</li>
+<li><span class="inlinecode"><span class="id" title="tactic">specialize</span></span> - instantiate a universally quantified hypothesis at specific values.</li>
+<li><span class="inlinecode"><span class="id" title="tactic">subst</span></span> - eliminate a variable by substituting it away using an equation about it in the context.</li>
+</ul>
+
+<div class="paragraph"> </div>
+
+The structuring markers - the bullets <span class="inlinecode">-</span>, <span class="inlinecode">--</span>, <span class="inlinecode">---</span> (Rocq also accepts the
+cycling <span class="inlinecode">-</span> <span class="inlinecode">+</span> <span class="inlinecode">×</span>) and <span class="inlinecode"><span class="id" title="keyword">Proof</span></span>/<span class="inlinecode"><span class="id" title="keyword">Qed</span></span> - are not tactics themselves, but they run
+throughout these proofs.
+ 
+</div>
+<div class="code">
+</div>
+</div><!-- #main -->
+<div id="sitefooter">
+A machine-checked development of programming languages in the Rocq&nbsp;prover
+(EECS&nbsp;662, University of Kansas). Generated from the Rocq sources with coqdoc.
+</div>
+</div><!-- #page -->
+</body>
+</html>

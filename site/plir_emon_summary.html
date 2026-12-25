@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="preconnect" href="https://rsms.me/"/>
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css"/>
+<link href="coqdoc.css" rel="stylesheet" type="text/css"/>
+<title>Programming Languages in Rocq</title>
+</head>
+<body>
+<div id="page">
+<div id="topnav"><div class="navwrap">
+<a class="brand" href="index.html">Programming Languages in Rocq</a>
+<a href="index.html">Home</a>
+<a href="toc.html">Contents</a>
+</div></div>
+<div id="main">
+<h1 class="libtitle">plir_emon_summary</h1>
+
+<div class="code">
+</div>
+
+<div class="doc">
+PLIH in Rocq: EMon (Reader+Either Monad) Module
+Complete Summary and Organization
+
+<div class="paragraph"> </div>
+
+Documentation only - no Rocq code, so this file compiles trivially.
+
+<div class="paragraph"> </div>
+
+FILES (in EMon/):
+<ol>
+<li>plir_rocq_emon_shared.v      -- shared infra (re-exports RMon)</li>
+<li>plir_emon_lecture.v          -- lecture: Reader+Either type checker</li>
+<li>plir_emon_exercises.v        -- student problem set (Admitted stubs)</li>
+<li>plir_emon_summary.v          -- this file</li>
+</ol>
+
+<div class="paragraph"> </div>
+
+Source chapter (PLIH, Haskell) - a placeholder page, so we develop the
+standard content ourselves:
+  https://ku-sldg.github.io/plih//types/6-Reader-And-Either.html
+ 
+<div class="paragraph"> </div>
+
+<a id="lab345"></a><h1 class="section">QUICK START</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+FOR STUDENTS:
+<ol>
+<li>Do RMon (the Reader monad) first - this chapter adds error messages on top of it.</li>
+<li>Read plir_emon_lecture.v.</li>
+<li>Work plir_emon_exercises.v (<span class="inlinecode"><span class="id" title="var">Admitted</span></span> -&gt; <span class="inlinecode"><span class="id" title="keyword">Qed</span></span>).</li>
+</ol>
+ 
+<div class="paragraph"> </div>
+
+<a id="lab346"></a><h1 class="section">SUGGESTED LECTURE SCHEDULE (75-MINUTE TUE/THU)</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+Two meetings (one week of Tue/Thu).  The chapter is short, so
+the second meeting is partly a workshop.
+
+<div class="paragraph"> </div>
+
+Tue: Sections 1-3 (the direct checker, the Reader+Either monad, the
+  message-carrying checker).  Assign exercise Part 1.
+Thu: Sections 4-6 (the refinement theorem, errors that explain
+  themselves, concrete syntax).  Spend about 30 minutes on Parts 2-4
+  as a workshop.
+ 
+<div class="paragraph"> </div>
+
+<a id="lab347"></a><h1 class="section">THE BIG IDEA</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+RMon's Reader monad hid the context but failed with a bare <span class="inlinecode"><span class="id" title="constructor">None</span></span> - no
+reason given.  Stacking the <i>Either monad</i> on top yields a computation
+<span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#RE"><span class="id" title="definition">RE</span></a></span> <span class="inlinecode"><span class="id" title="var">E</span></span> <span class="inlinecode"><span class="id" title="var">A</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="var">E</span></span> <span class="inlinecode">→</span> <span class="inlinecode"><span class="id" title="inductive">string</span></span> <span class="inlinecode">+</span> <span class="inlinecode"><span class="id" title="var">A</span></span> that <i>reads</i> a context and either <i>fails with a
+message</i> (<span class="inlinecode"><span class="id" title="constructor">inl</span></span> <span class="inlinecode"><span class="id" title="var">msg</span></span>) or <i>succeeds</i> (<span class="inlinecode"><span class="id" title="constructor">inr</span></span> <span class="inlinecode"><span class="id" title="var">a</span></span>).  The checker <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#typeofE"><span class="id" title="definition">typeofE</span></a></span> uses
+<span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#throwE"><span class="id" title="definition">throwE</span></a></span> <span class="inlinecode">&quot;...&quot;</span> at each failure, so a rejected program explains itself.
+
+<div class="paragraph"> </div>
+
+Crucially, the richer checker decides <i>exactly</i> the same programs:
+
+<div class="paragraph"> </div>
+
+    forget (typeofE e ctx) = typeof ctx e      (<span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#typeofE_refines"><span class="id" title="lemma">typeofE_refines</span></a></span>)
+
+<div class="paragraph"> </div>
+
+where <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#forget"><span class="id" title="definition">forget</span></a></span> erases the message.  The Either layer adds information,
+not behavior - a <i>refinement</i> of the plain <span class="inlinecode"><span class="id" title="inductive">option</span></span> checker.
+ 
+<div class="paragraph"> </div>
+
+<a id="lab348"></a><h1 class="section">KEY DEFINITIONS AND RESULTS</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+  <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#typeof"><span class="id" title="definition">typeof</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#typecheck"><span class="id" title="definition">typecheck</span></a></span>     -- the direct <span class="inlinecode"><span class="id" title="inductive">option</span></span> checker (reference)
+  <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#RE"><span class="id" title="definition">RE</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#retE"><span class="id" title="definition">retE</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#bindE"><span class="id" title="definition">bindE</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#askE"><span class="id" title="definition">askE</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#localE"><span class="id" title="definition">localE</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#throwE"><span class="id" title="definition">throwE</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#runE"><span class="id" title="definition">runE</span></a></span>, <span class="inlinecode">;;</span>
+  <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#typeofE"><span class="id" title="definition">typeofE</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#typecheckE"><span class="id" title="definition">typecheckE</span></a></span>   -- the message-carrying checker
+  <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#forget"><span class="id" title="definition">forget</span></a></span>                 -- erase a message: <span class="inlinecode"><span class="id" title="inductive">string</span></span> <span class="inlinecode">+</span> <span class="inlinecode"><span class="id" title="var">A</span></span> -&gt; <span class="inlinecode"><span class="id" title="inductive">option</span></span> <span class="inlinecode"><span class="id" title="var">A</span></span>
+  <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#typeofE_refines"><span class="id" title="lemma">typeofE_refines</span></a></span>        -- forget (typeofE e ctx) = typeof ctx e
+  <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#typecheckE_refines"><span class="id" title="lemma">typecheckE_refines</span></a></span>     -- forget (typecheckE e) = typecheck e
+  concrete syntax          -- TRec's type grammar <span class="inlinecode">&lt;[</span> <span class="inlinecode"><span class="id" title="library">Nat</span></span> <span class="inlinecode">→</span> <span class="inlinecode"><span class="id" title="library">Bool</span></span> <span class="inlinecode">]&gt;</span> and
+    term grammar <span class="inlinecode">&lt;{</span> <span class="inlinecode">...</span> <span class="inlinecode">}&gt;</span> (ascribed lambda + prefix <span class="inlinecode"><span class="id" title="keyword">fix</span></span>), read via
+    <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#typecheckE"><span class="id" title="definition">typecheckE</span></a></span> - <span class="inlinecode"><span class="id" title="constructor">inr</span></span> type / <span class="inlinecode"><span class="id" title="constructor">inl</span></span> message (Section 6, exercises 9-11)
+ 
+<div class="paragraph"> </div>
+
+<a id="lab349"></a><h1 class="section">THE MONADIC ARC, COMPLETE</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+RMon: the Reader monad removed the <i>context</i> plumbing from the checker.
+EMon: the Either monad turned <i>silent</i> failure into <i>explained</i> failure.
+Both are proven to preserve exactly what the checker decides - style and
+diagnostics improved, meaning unchanged.  Next in the course: <i>state</i>.
+ 
+</div>
+<div class="code">
+</div>
+</div><!-- #main -->
+<div id="sitefooter">
+A machine-checked development of programming languages in the Rocq&nbsp;prover
+(EECS&nbsp;662, University of Kansas). Generated from the Rocq sources with coqdoc.
+</div>
+</div><!-- #page -->
+</body>
+</html>

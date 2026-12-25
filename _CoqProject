@@ -1,0 +1,82 @@
+-Q AE ""
+-Q ABE ""
+-Q IDs ""
+-Q Env ""
+-Q Func ""
+-Q Rec ""
+-Q TFun ""
+-Q TRec ""
+-Q DS ""
+-Q RMon ""
+-Q EMon ""
+-Q State ""
+-Q SMon ""
+-Q RSMon ""
+-Q RSEMon ""
+
+AE/plir_rocq_ae_shared.v
+AE/plir_ae_lecture.v
+AE/plir_ae_exercises.v
+AE/plir_ae_ai_exercises.v
+AE/plir_ae_summary.v
+ABE/plir_rocq_abe_shared.v
+ABE/plir_abe_lecture.v
+ABE/plir_abe_exercises.v
+ABE/plir_abe_ai_exercises.v
+ABE/plir_abe_summary.v
+IDs/plir_rocq_ids_shared.v
+IDs/plir_ids_lecture.v
+IDs/plir_ids_exercises.v
+IDs/plir_ids_ai_exercises.v
+IDs/plir_ids_summary.v
+Env/plir_rocq_env_shared.v
+Env/plir_env_lecture.v
+Env/plir_env_exercises.v
+Env/plir_env_ai_exercises.v
+Env/plir_env_summary.v
+Func/plir_rocq_func_shared.v
+Func/plir_func_lecture.v
+Func/plir_func_exercises.v
+Func/plir_func_ai_exercises.v
+Func/plir_func_summary.v
+Rec/plir_rocq_rec_shared.v
+Rec/plir_rec_lecture.v
+Rec/plir_rec_exercises.v
+Rec/plir_rec_ai_exercises.v
+Rec/plir_rec_summary.v
+TFun/plir_rocq_tfun_shared.v
+TFun/plir_tfun_lecture.v
+TFun/plir_tfun_exercises.v
+TFun/plir_tfun_summary.v
+TRec/plir_rocq_trec_shared.v
+TRec/plir_trec_lecture.v
+TRec/plir_trec_exercises.v
+TRec/plir_trec_summary.v
+DS/plir_rocq_ds_shared.v
+DS/plir_ds_lecture.v
+DS/plir_ds_exercises.v
+DS/plir_ds_summary.v
+RMon/plir_rocq_rmon_shared.v
+RMon/plir_rmon_lecture.v
+RMon/plir_rmon_exercises.v
+RMon/plir_rmon_summary.v
+EMon/plir_rocq_emon_shared.v
+EMon/plir_emon_lecture.v
+EMon/plir_emon_exercises.v
+EMon/plir_emon_summary.v
+State/plir_rocq_state_shared.v
+State/plir_state_lecture.v
+State/plir_state_exercises.v
+State/plir_state_summary.v
+SMon/plir_rocq_smon_shared.v
+SMon/plir_smon_lecture.v
+SMon/plir_smon_exercises.v
+SMon/plir_smon_summary.v
+RSMon/plir_rocq_rsmon_shared.v
+RSMon/plir_rsmon_lecture.v
+RSMon/plir_rsmon_exercises.v
+RSMon/plir_rsmon_summary.v
+RSEMon/plir_rocq_rsemon_shared.v
+RSEMon/plir_rsemon_lecture.v
+RSEMon/plir_rsemon_exercises.v
+RSEMon/plir_rsemon_summary.v

@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="preconnect" href="https://rsms.me/"/>
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css"/>
+<link href="coqdoc.css" rel="stylesheet" type="text/css"/>
+<title>Programming Languages in Rocq</title>
+</head>
+<body>
+<div id="page">
+<div id="topnav"><div class="navwrap">
+<a class="brand" href="index.html">Programming Languages in Rocq</a>
+<a href="index.html">Home</a>
+<a href="toc.html">Contents</a>
+</div></div>
+<div id="main">
+<h1 class="libtitle">plir_env_ai_exercises</h1>
+
+<div class="code">
+</div>
+
+<div class="doc">
+<a id="lab163"></a><h1 class="section">Programming Languages in Rocq - Env AI-Assisted Exercises</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+This file contains five AI-assisted exercises for the Env chapter.
+Each exercise pairs a Rocq proof task with a structured dialogue you will hold
+with Claude (or another AI assistant).  The goals are:
+
+<div class="paragraph"> </div>
+
+<ol>
+<li>Understand <span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#lookup"><span class="id" title="definition">lookup</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#extend"><span class="id" title="definition">extend</span></a></span> properties from first principles.</li>
+<li>Understand how irrelevant environment bindings can be discarded.</li>
+<li>Understand the inductive structure of the agreement theorem through
+     two representative cases.</li>
+<li>Understand (through dialogue) the structural differences between the
+     substitution and environment interpreter designs.</li>
+<li>Extend the skill you wrote in the AE, ABE and IDs units so that an AI assistant writes environment interpreters the way this book does, and knows when the substitution design still applies.</li>
+</ol>
+
+<div class="paragraph"> </div>
+
+HOW TO USE THIS FILE
+<hr/>
+
+Read the "Ask Claude:" prompts before opening Rocq.  Hold the dialogue first,
+then attempt the Rocq tasks.  Each lemma ends in <span class="inlinecode"><span class="id" title="var">Admitted</span></span>; students who
+complete the proof replace <span class="inlinecode"><span class="id" title="var">Admitted</span></span> with a complete proof.  The file
+compiles as given.
+
+<div class="paragraph"> </div>
+
+Difficulty: ★★ = one or two lemma citations, ★★★ = short proof with a
+key lemma.
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">String</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">List</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">Arith</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">Lia</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">Bool</span>.<br/>
+<span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <a class="idref" href="plir_rocq_env_shared.html#"><span class="id" title="library">plir_rocq_env_shared</span></a>.<br/>
+<span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <a class="idref" href="plir_env_lecture.html#"><span class="id" title="library">plir_env_lecture</span></a>.<br/>
+
+<br/>
+<span class="id" title="keyword">Local Open</span> <span class="id" title="keyword">Scope</span> <span class="id" title="var">string_scope</span>.<br/>
+<span class="id" title="keyword">Import</span> <span class="id" title="module">ListNotations</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab164"></a><h1 class="section">EXERCISE 1 (★★): Lookup properties from first principles</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+The shared library already provides <span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#lookup_extend_eq"><span class="id" title="lemma">lookup_extend_eq</span></a></span> and
+<span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#lookup_extend_ne"><span class="id" title="lemma">lookup_extend_ne</span></a></span>.  This exercise asks you to prove those same facts
+<i>without</i> citing those library lemmas - only by unfolding <span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#extend"><span class="id" title="definition">extend</span></a></span> and
+<span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#lookup"><span class="id" title="definition">lookup</span></a></span> directly.
+
+<div class="paragraph"> </div>
+
+Ask Claude:
+<ol>
+<li>"Here are the definitions of <span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#extend"><span class="id" title="definition">extend</span></a></span> and <span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#lookup"><span class="id" title="definition">lookup</span></a></span> from the shared library:
+     <span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#extend"><span class="id" title="definition">extend</span></a></span> <span class="inlinecode"><span class="id" title="var">x</span></span> <span class="inlinecode"><span class="id" title="var">v</span></span> <span class="inlinecode"><span class="id" title="var">env</span></span> <span class="inlinecode">:=</span> <span class="inlinecode">(<span class="id" title="var">x</span>,</span> <span class="inlinecode"><span class="id" title="var">v</span>)</span> <span class="inlinecode">::</span> <span class="inlinecode"><span class="id" title="var">env</span></span> and
+     <span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#lookup"><span class="id" title="definition">lookup</span></a></span> <span class="inlinecode"><span class="id" title="var">x</span></span> <span class="inlinecode"><span class="id" title="var">env</span></span> scans the list for the first pair whose key equals <span class="inlinecode"><span class="id" title="var">x</span></span>.
+     Please prove <span class="inlinecode"><a class="idref" href="plir_env_ai_exercises.html#ai1a_lookup_same"><span class="id" title="lemma">ai1a_lookup_same</span></a></span> and <span class="inlinecode"><a class="idref" href="plir_env_ai_exercises.html#ai1b_lookup_other"><span class="id" title="lemma">ai1b_lookup_other</span></a></span> using only
+     <span class="inlinecode"><span class="id" title="tactic">unfold</span></span>, <span class="inlinecode"><span class="id" title="tactic">simpl</span></span>, <span class="inlinecode"><span class="id" title="tactic">destruct</span></span>, <span class="inlinecode"><span class="id" title="tactic">rewrite</span></span>, <span class="inlinecode"><span class="id" title="tactic">apply</span></span>, <span class="inlinecode"><span class="id" title="tactic">reflexivity</span></span>,
+     <span class="inlinecode"><span class="id" title="tactic">subst</span></span>, and <span class="inlinecode"><span class="id" title="var">contradiction</span></span>.  Do not use <span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#lookup_extend_eq"><span class="id" title="lemma">lookup_extend_eq</span></a></span> or
+     <span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#lookup_extend_ne"><span class="id" title="lemma">lookup_extend_ne</span></a></span>."</li>
+<li>After Claude gives you the proofs, ask: "The library <span class="inlinecode"><span class="id" title="library">plir_rocq_ae_shared</span></span>
+     already contains <span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#lookup_extend_eq"><span class="id" title="lemma">lookup_extend_eq</span></a></span> and <span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#lookup_extend_ne"><span class="id" title="lemma">lookup_extend_ne</span></a></span>.  Why are those
+     lemmas placed in the <i>shared</i> library rather than in the Env chapter itself?"</li>
+</ol>
+
+<div class="paragraph"> </div>
+
+Reflect: These lemmas feel trivially obvious.  Why does Rocq need them proved
+at all?  What does it mean that Rocq treats them as non-trivial proof
+obligations even though they follow directly from the definition by a single
+<span class="inlinecode"><span class="id" title="tactic">unfold</span></span>?
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="comment">(*&nbsp;Prove&nbsp;without&nbsp;using&nbsp;<span class="inlinecode"><span class="id" title="var">lookup_extend_eq</span></span>&nbsp;or&nbsp;<span class="inlinecode"><span class="id" title="var">lookup_extend_ne</span></span>.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Lemma</span> <a id="ai1a_lookup_same" class="idref" href="#ai1a_lookup_same"><span class="id" title="lemma">ai1a_lookup_same</span></a> : <span class="id" title="keyword">∀</span> (<a id="env:1" class="idref" href="#env:1"><span class="id" title="binder">env</span></a> : <a class="idref" href="plir_rocq_ae_shared.html#Env"><span class="id" title="definition">Env</span></a> <span class="id" title="inductive">nat</span>) <a id="x:2" class="idref" href="#x:2"><span class="id" title="binder">x</span></a> <a id="n:3" class="idref" href="#n:3"><span class="id" title="binder">n</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_rocq_ae_shared.html#lookup"><span class="id" title="definition">lookup</span></a> <a class="idref" href="plir_env_ai_exercises.html#x:2"><span class="id" title="variable">x</span></a> (<a class="idref" href="plir_rocq_ae_shared.html#extend"><span class="id" title="definition">extend</span></a> <a class="idref" href="plir_env_ai_exercises.html#x:2"><span class="id" title="variable">x</span></a> <a class="idref" href="plir_env_ai_exercises.html#n:3"><span class="id" title="variable">n</span></a> <a class="idref" href="plir_env_ai_exercises.html#env:1"><span class="id" title="variable">env</span></a>) <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> <a class="idref" href="plir_env_ai_exercises.html#n:3"><span class="id" title="variable">n</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Lemma</span> <a id="ai1b_lookup_other" class="idref" href="#ai1b_lookup_other"><span class="id" title="lemma">ai1b_lookup_other</span></a> : <span class="id" title="keyword">∀</span> (<a id="env:4" class="idref" href="#env:4"><span class="id" title="binder">env</span></a> : <a class="idref" href="plir_rocq_ae_shared.html#Env"><span class="id" title="definition">Env</span></a> <span class="id" title="inductive">nat</span>) <a id="x:5" class="idref" href="#x:5"><span class="id" title="binder">x</span></a> <a id="y:6" class="idref" href="#y:6"><span class="id" title="binder">y</span></a> <a id="n:7" class="idref" href="#n:7"><span class="id" title="binder">n</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_env_ai_exercises.html#x:5"><span class="id" title="variable">x</span></a> <span class="id" title="notation">≠</span> <a class="idref" href="plir_env_ai_exercises.html#y:6"><span class="id" title="variable">y</span></a> <span class="id" title="notation">→</span><br/>
+&nbsp;&nbsp;<a class="idref" href="plir_rocq_ae_shared.html#lookup"><span class="id" title="definition">lookup</span></a> <a class="idref" href="plir_env_ai_exercises.html#y:6"><span class="id" title="variable">y</span></a> (<a class="idref" href="plir_rocq_ae_shared.html#extend"><span class="id" title="definition">extend</span></a> <a class="idref" href="plir_env_ai_exercises.html#x:5"><span class="id" title="variable">x</span></a> <a class="idref" href="plir_env_ai_exercises.html#n:7"><span class="id" title="variable">n</span></a> <a class="idref" href="plir_env_ai_exercises.html#env:4"><span class="id" title="variable">env</span></a>) <span class="id" title="notation">=</span> <a class="idref" href="plir_rocq_ae_shared.html#lookup"><span class="id" title="definition">lookup</span></a> <a class="idref" href="plir_env_ai_exercises.html#y:6"><span class="id" title="variable">y</span></a> <a class="idref" href="plir_env_ai_exercises.html#env:4"><span class="id" title="variable">env</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab165"></a><h1 class="section">EXERCISE 2 (★★★): The environment interpreter ignores irrelevant bindings</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+If <span class="inlinecode"><span class="id" title="var">x</span></span> is not free in <span class="inlinecode"><span class="id" title="var">e</span></span>, then extending the environment with a binding for
+<span class="inlinecode"><span class="id" title="var">x</span></span> makes no difference to <span class="inlinecode"><a class="idref" href="plir_env_lecture.html#evalE"><span class="id" title="definition">evalE</span></a></span>.  This is sometimes called the
+<i>irrelevance lemma</i>.
+
+<div class="paragraph"> </div>
+
+Ask Claude:
+<ol>
+<li>"Please prove <span class="inlinecode"><a class="idref" href="plir_env_ai_exercises.html#ai2_evalE_irrelevant_binding"><span class="id" title="lemma">ai2_evalE_irrelevant_binding</span></a></span>.  The key lemmas available
+     are <span class="inlinecode"><a class="idref" href="plir_env_lecture.html#evalE_extend_subst"><span class="id" title="lemma">evalE_extend_subst</span></a></span> and <span class="inlinecode"><a class="idref" href="plir_ids_lecture.html#subst_not_free"><span class="id" title="lemma">subst_not_free</span></a></span>."</li>
+<li>After Claude gives you a proof, ask it to explain the proof in plain
+     English: why does extending the environment with <span class="inlinecode">(<span class="id" title="var">x</span>,</span> <span class="inlinecode"><span class="id" title="var">n</span>)</span> have the same
+     effect as substituting <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode"><span class="id" title="var">n</span></span> for <span class="inlinecode"><span class="id" title="var">x</span></span>, and why does <span class="inlinecode"><a class="idref" href="plir_ids_lecture.html#subst_not_free"><span class="id" title="lemma">subst_not_free</span></a></span>
+     then finish the job?</li>
+</ol>
+
+<div class="paragraph"> </div>
+
+Reflect: This lemma is sometimes called "the irrelevance lemma."  Ask Claude:
+what does it say about compiler optimisation?  Could a compiler use this
+result to safely discard dead bindings without changing the observable
+behaviour of a program?
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Lemma</span> <a id="ai2_evalE_irrelevant_binding" class="idref" href="#ai2_evalE_irrelevant_binding"><span class="id" title="lemma">ai2_evalE_irrelevant_binding</span></a> : <span class="id" title="keyword">∀</span> <a id="e:8" class="idref" href="#e:8"><span class="id" title="binder">e</span></a> <a id="env:9" class="idref" href="#env:9"><span class="id" title="binder">env</span></a> <a id="x:10" class="idref" href="#x:10"><span class="id" title="binder">x</span></a> <a id="n:11" class="idref" href="#n:11"><span class="id" title="binder">n</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_ids_lecture.html#free_in"><span class="id" title="definition">free_in</span></a> <a class="idref" href="plir_env_ai_exercises.html#x:10"><span class="id" title="variable">x</span></a> <a class="idref" href="plir_env_ai_exercises.html#e:8"><span class="id" title="variable">e</span></a> <span class="id" title="notation">=</span> <span class="id" title="constructor">false</span> <span class="id" title="notation">→</span><br/>
+&nbsp;&nbsp;<a class="idref" href="plir_env_lecture.html#evalE"><span class="id" title="definition">evalE</span></a> (<a class="idref" href="plir_rocq_ae_shared.html#extend"><span class="id" title="definition">extend</span></a> <a class="idref" href="plir_env_ai_exercises.html#x:10"><span class="id" title="variable">x</span></a> <a class="idref" href="plir_env_ai_exercises.html#n:11"><span class="id" title="variable">n</span></a> <a class="idref" href="plir_env_ai_exercises.html#env:9"><span class="id" title="variable">env</span></a>) <a class="idref" href="plir_env_ai_exercises.html#e:8"><span class="id" title="variable">e</span></a> <span class="id" title="notation">=</span> <a class="idref" href="plir_env_lecture.html#evalE"><span class="id" title="definition">evalE</span></a> <a class="idref" href="plir_env_ai_exercises.html#env:9"><span class="id" title="variable">env</span></a> <a class="idref" href="plir_env_ai_exercises.html#e:8"><span class="id" title="variable">e</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab166"></a><h1 class="section">EXERCISE 3 (★★): Agreement for specific expression forms</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+The full agreement theorem (<span class="inlinecode"><a class="idref" href="plir_env_lecture.html#evalEnv"><span class="id" title="definition">evalEnv</span></a></span> <span class="inlinecode"><span class="id" title="var">e</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode"><span class="id" title="var">e</span></span> for all <span class="inlinecode"><span class="id" title="var">e</span></span>) is proved as
+<span class="inlinecode"><a class="idref" href="plir_env_lecture.html#evalEnv_agrees_eval"><span class="id" title="lemma">evalEnv_agrees_eval</span></a></span> in the lecture.  This exercise asks you to prove the
+<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> and <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a></span> cases as <i>standalone</i> lemmas, with the IHs supplied as
+hypotheses, so you can see the inductive structure without the overhead of
+setting up the full induction.
+
+<div class="paragraph"> </div>
+
+Ask Claude:
+<ol>
+<li>"Please prove <span class="inlinecode"><a class="idref" href="plir_env_ai_exercises.html#ai3a_agree_num"><span class="id" title="lemma">ai3a_agree_num</span></a></span> and <span class="inlinecode"><a class="idref" href="plir_env_ai_exercises.html#ai3b_agree_plus"><span class="id" title="lemma">ai3b_agree_plus</span></a></span>.  Available lemmas:
+     <span class="inlinecode"><a class="idref" href="plir_env_lecture.html#evalE_num"><span class="id" title="lemma">evalE_num</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_ids_lecture.html#eval_Num"><span class="id" title="lemma">eval_Num</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_ids_lecture.html#eval_Plus"><span class="id" title="lemma">eval_Plus</span></a></span>.  For <span class="inlinecode"><a class="idref" href="plir_ae_ai_exercises.html#ai3b"><span class="id" title="lemma">ai3b</span></a></span>, the induction
+     hypotheses are supplied as <span class="inlinecode"><span class="id" title="var">H</span></span> and <span class="inlinecode"><span class="id" title="var">H0</span></span>."</li>
+<li>After Claude proves these two cases, ask: "If I proved agreement
+     separately for <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Id"><span class="id" title="constructor">Id</span></a></span>, and <span class="inlinecode"><span class="id" title="keyword">Bind</span></span>, would those five
+     proofs together constitute a proof of <span class="inlinecode"><span class="id" title="keyword">∀</span></span> <span class="inlinecode"><span class="id" title="var">e</span>,</span> <span class="inlinecode"><a class="idref" href="plir_env_lecture.html#evalEnv"><span class="id" title="definition">evalEnv</span></a></span> <span class="inlinecode"><span class="id" title="var">e</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode"><span class="id" title="var">e</span></span>?
+     What Rocq tactic packages these cases into a single inductive proof?"
+     (Expected answer: <span class="inlinecode"><span class="id" title="tactic">induction</span></span> <span class="inlinecode"><span class="id" title="var">e</span></span>.)</li>
+</ol>
+
+<div class="paragraph"> </div>
+
+Reflect: Ask Claude why the <span class="inlinecode"><span class="id" title="keyword">Bind</span></span> case of the full agreement theorem is much
+harder than <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> and <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a></span>.  Which lemma in the lecture bridges the gap
+between the environment and the substitution?  (Hint: look at
+<span class="inlinecode"><a class="idref" href="plir_env_lecture.html#evalE_extend_subst"><span class="id" title="lemma">evalE_extend_subst</span></a></span>.)
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Lemma</span> <a id="ai3a_agree_num" class="idref" href="#ai3a_agree_num"><span class="id" title="lemma">ai3a_agree_num</span></a> : <span class="id" title="keyword">∀</span> <a id="n:12" class="idref" href="#n:12"><span class="id" title="binder">n</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_env_lecture.html#evalEnv"><span class="id" title="definition">evalEnv</span></a> (<a class="idref" href="plir_ids_lecture.html#Num"><span class="id" title="constructor">Num</span></a> <a class="idref" href="plir_env_ai_exercises.html#n:12"><span class="id" title="variable">n</span></a>) <span class="id" title="notation">=</span> <a class="idref" href="plir_ids_lecture.html#eval"><span class="id" title="definition">eval</span></a> (<a class="idref" href="plir_ids_lecture.html#Num"><span class="id" title="constructor">Num</span></a> <a class="idref" href="plir_env_ai_exercises.html#n:12"><span class="id" title="variable">n</span></a>).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Lemma</span> <a id="ai3b_agree_plus" class="idref" href="#ai3b_agree_plus"><span class="id" title="lemma">ai3b_agree_plus</span></a> : <span class="id" title="keyword">∀</span> <a id="l:13" class="idref" href="#l:13"><span class="id" title="binder">l</span></a> <a id="r:14" class="idref" href="#r:14"><span class="id" title="binder">r</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_env_lecture.html#evalEnv"><span class="id" title="definition">evalEnv</span></a> <a class="idref" href="plir_env_ai_exercises.html#l:13"><span class="id" title="variable">l</span></a> <span class="id" title="notation">=</span> <a class="idref" href="plir_ids_lecture.html#eval"><span class="id" title="definition">eval</span></a> <a class="idref" href="plir_env_ai_exercises.html#l:13"><span class="id" title="variable">l</span></a> <span class="id" title="notation">→</span><br/>
+&nbsp;&nbsp;<a class="idref" href="plir_env_lecture.html#evalEnv"><span class="id" title="definition">evalEnv</span></a> <a class="idref" href="plir_env_ai_exercises.html#r:14"><span class="id" title="variable">r</span></a> <span class="id" title="notation">=</span> <a class="idref" href="plir_ids_lecture.html#eval"><span class="id" title="definition">eval</span></a> <a class="idref" href="plir_env_ai_exercises.html#r:14"><span class="id" title="variable">r</span></a> <span class="id" title="notation">→</span><br/>
+&nbsp;&nbsp;<a class="idref" href="plir_env_lecture.html#evalEnv"><span class="id" title="definition">evalEnv</span></a> (<a class="idref" href="plir_ids_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> <a class="idref" href="plir_env_ai_exercises.html#l:13"><span class="id" title="variable">l</span></a> <a class="idref" href="plir_env_ai_exercises.html#r:14"><span class="id" title="variable">r</span></a>) <span class="id" title="notation">=</span> <a class="idref" href="plir_ids_lecture.html#eval"><span class="id" title="definition">eval</span></a> (<a class="idref" href="plir_ids_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> <a class="idref" href="plir_env_ai_exercises.html#l:13"><span class="id" title="variable">l</span></a> <a class="idref" href="plir_env_ai_exercises.html#r:14"><span class="id" title="variable">r</span></a>).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab167"></a><h1 class="section">EXERCISE 4 (Written): Comparing the two interpreter designs</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+This exercise has no Rocq proof task.  Hold a dialogue with Claude and write a
+short reflection (a paragraph or two, in comments below) covering all four
+questions.
+
+<div class="paragraph"> </div>
+
+Ask Claude:
+<ol>
+<li>"What is the structural difference between the substitution interpreter
+     (<span class="inlinecode"><span class="id" title="tactic">eval</span></span>, fuel-based) and the environment interpreter (<span class="inlinecode"><a class="idref" href="plir_env_lecture.html#evalE"><span class="id" title="definition">evalE</span></a></span>,
+     structurally recursive)?  Why does one need fuel and the other does not?"</li>
+<li>"Which design is easier to reason about in Rocq?  Why?"</li>
+<li>"In a real programming language implementation, which design would you
+     choose for an interpreter?  Which for a compiler?"</li>
+<li>"The agreement theorem says both interpreters compute the same answers.
+     Does that mean they are equally <i>correct</i> designs?  What is the value of
+     having two distinct designs that agree?"</li>
+</ol>
+
+<div class="paragraph"> </div>
+
+Write your reflection as a comment below, in your own words.
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="comment">(*<br/>
+&nbsp;&nbsp;STUDENT&nbsp;REFLECTION&nbsp;(replace&nbsp;this&nbsp;comment&nbsp;with&nbsp;your&nbsp;answer&nbsp;after&nbsp;the&nbsp;dialogue):<br/>
+<br/>
+&nbsp;&nbsp;<span class="inlinecode"><span class="id" title="var">Your</span></span> <span class="inlinecode"><span class="id" title="var">reflection</span></span> <span class="inlinecode"><span class="id" title="var">here</span>.</span><br/>
+*)</span><br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab168"></a><h1 class="section">EXERCISE 5 (★★★★, Written): Extend Your Skill for Environments</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+In the AE unit you wrote a <i>skill</i> that makes an AI assistant create and
+extend interpreters the way this book does, and the ABE and IDs units extended
+it.  Do not start a new one.  Extend the skill you already have.
+
+<div class="paragraph"> </div>
+
+Env keeps the language of the IDs chapter and changes how it is evaluated.  The
+interpreter no longer substitutes: it carries an environment, a list of
+bindings, as an extra parameter, extends it at a binder and looks identifiers
+up in it.  That makes it an ordinary structural recursion, so the fuel your
+skill learned for IDs is not needed here, and a skill that still says "use fuel
+and substitution" is now wrong for these requests.  It is not wrong for every
+request: the IDs lecture and its substitution interpreter are still in the
+project.  Your skill has to say when each design applies.  The assistant can
+only learn this from the project's own files, as in the earlier units.
+
+<div class="paragraph"> </div>
+
+The shared library offers more than the lecture uses.  Which of it the chapter
+actually relies on is part of what you have to find out.
+
+<div class="paragraph"> </div>
+
+The working guide, practice requests and scripts are in
+<span class="inlinecode"><span class="id" title="var">skill_unit</span>/<a class="idref" href="plir_rocq_ae_shared.html#Env"><span class="id" title="definition">Env</span></a>/<span class="id" title="var">student</span>/</span>.  This file gives the shape of the work and the
+questions you answer.
+
+<div class="paragraph"> </div>
+
+<i>Part A: Find what is new</i>.  Read <span class="inlinecode"><span class="id" title="var">plir_env_lecture.v</span></span> and Exercises 1 to 4
+above as an author, not a student.  List what the files do that the
+mathematics does not require and that your skill does not yet say, and which
+earlier rules they replace.  For each item, note which kinds of task it applies
+to.
+
+<div class="paragraph"> </div>
+
+<i>Part B: Run the skill you have</i>.  Run your skill from the IDs unit,
+unchanged, on the three Env practice requests.  Record what each output gets
+wrong, and which of those faults are missing rules and which are old rules
+applied where they no longer fit.
+
+<div class="paragraph"> </div>
+
+<i>Part C: Extend the skill</i>.  Add what Env introduces, one separate rule at a
+time, each saying when it applies.  After each change, run the Env practice
+requests again.  Then run the AE, ABE and IDs practice requests with the
+extended skill.  A rule added for Env that breaks an earlier task is a scoping
+fault, and you should fix it before you finish.  Delete instructions that
+change nothing, since the skill has to keep growing through later chapters.
+
+<div class="paragraph"> </div>
+
+<i>Part D: Reflect</i>.
+
+<div class="paragraph"> </div>
+
+<ol>
+<li>Which old rule did the assistant apply wrongly on an Env task, or which new rule conflicted with an old one?  How did you change the scope of the rule?</li>
+<li><span class="inlinecode"><span class="id" title="var">plir_ids_lecture.v</span></span> still defines <span class="inlinecode"><span class="id" title="tactic">subst</span></span> and a fuel-driven <span class="inlinecode"><span class="id" title="tactic">eval</span></span>.  Asked for an interpreter, what does the assistant do without guidance?  What does your skill tell it to do, how does it decide between the two designs, and what in the lecture justifies that choice?</li>
+<li>A theorem that compiles can still be weaker than the one you wanted.  For the lemma that an irrelevant binding does not change the result of <span class="inlinecode"><a class="idref" href="plir_env_lecture.html#evalE"><span class="id" title="definition">evalE</span></a></span>, give a weaker statement that also compiles, and say whether a script could catch it or only a reader.</li>
+<li>Ask the assistant to prove that looking up <span class="inlinecode"><span class="id" title="var">y</span></span> after extending with <span class="inlinecode"><span class="id" title="var">x</span></span> gives the same answer as looking up <span class="inlinecode"><span class="id" title="var">y</span></span> in the original environment, for every <span class="inlinecode"><span class="id" title="var">x</span></span> and <span class="inlinecode"><span class="id" title="var">y</span></span>: <span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#lookup"><span class="id" title="definition">lookup</span></a></span> <span class="inlinecode"><span class="id" title="var">y</span></span> <span class="inlinecode">(<a class="idref" href="plir_rocq_ae_shared.html#extend"><span class="id" title="definition">extend</span></a></span> <span class="inlinecode"><span class="id" title="var">x</span></span> <span class="inlinecode"><span class="id" title="var">n</span></span> <span class="inlinecode"><span class="id" title="var">env</span>)</span> <span class="inlinecode">=</span> <span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#lookup"><span class="id" title="definition">lookup</span></a></span> <span class="inlinecode"><span class="id" title="var">y</span></span> <span class="inlinecode"><span class="id" title="var">env</span></span>.  What does your skill make it do?  Under what hypothesis on <span class="inlinecode"><span class="id" title="var">x</span></span> and <span class="inlinecode"><span class="id" title="var">y</span></span> is the claim true, and should your skill ask for that lemma too?</li>
+</ol>
+
+<div class="paragraph"> </div>
+
+<i>Deliverables</i>: the extended <span class="inlinecode"><span class="id" title="var">SKILL.md</span></span>; a table of the new rules, each
+with when it applies, whether your earlier skill already got it right, and how
+a script could check it; a note on the AE, ABE and IDs regression run; and your
+written answers below.
+
+<div class="paragraph"> </div>
+
+<i>Grading</i>: your instructor runs your extended skill, and runs no skill, on
+tasks you have not seen, and scores the output against the house rules.
+The AE, ABE and IDs tasks are run again, so a skill that breaks them loses
+credit.  A skill earns credit for the rules the assistant now follows that it
+did not follow before, not for proofs that would have compiled anyway.
+ 
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+STUDENT ANSWER (replace this text with your rule table and prose):
+
+<div class="paragraph"> </div>
+
+New rules (rule / when it applies / did the earlier skill already cover it? /
+how a script could check it):
+
+<div class="paragraph"> </div>
+
+AE, ABE and IDs regression run: ...
+
+<div class="paragraph"> </div>
+
+Part D (1) An old rule applied wrongly: ...
+
+<div class="paragraph"> </div>
+
+Part D (2) The assistant chooses between substitution and environment by ...
+and my skill says ...
+
+<div class="paragraph"> </div>
+
+Part D (3) A weaker statement that also compiles: ...
+
+<div class="paragraph"> </div>
+
+Part D (4) For <span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#lookup"><span class="id" title="definition">lookup</span></a></span> <span class="inlinecode"><span class="id" title="var">y</span></span> <span class="inlinecode">(<a class="idref" href="plir_rocq_ae_shared.html#extend"><span class="id" title="definition">extend</span></a></span> <span class="inlinecode"><span class="id" title="var">x</span></span> <span class="inlinecode"><span class="id" title="var">n</span></span> <span class="inlinecode"><span class="id" title="var">env</span>)</span>, my skill makes the assistant ...
+ 
+</div>
+<div class="code">
+</div>
+</div><!-- #main -->
+<div id="sitefooter">
+A machine-checked development of programming languages in the Rocq&nbsp;prover
+(EECS&nbsp;662, University of Kansas). Generated from the Rocq sources with coqdoc.
+</div>
+</div><!-- #page -->
+</body>
+</html>

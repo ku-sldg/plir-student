@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="preconnect" href="https://rsms.me/"/>
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css"/>
+<link href="coqdoc.css" rel="stylesheet" type="text/css"/>
+<title>Programming Languages in Rocq</title>
+</head>
+<body>
+<div id="page">
+<div id="topnav"><div class="navwrap">
+<a class="brand" href="index.html">Programming Languages in Rocq</a>
+<a href="index.html">Home</a>
+<a href="toc.html">Contents</a>
+</div></div>
+<div id="main">
+<h1 class="libtitle">plir_rocq_trec_shared</h1>
+
+<div class="code">
+</div>
+
+<div class="doc">
+Programming Languages in Rocq - Typed Recursion Shared Infrastructure
+Adding a typed <span class="inlinecode"><span class="id" title="keyword">Fix</span></span> to the simply-typed functional language
+
+<div class="paragraph"> </div>
+
+This chapter mirrors the "Typed Recursion" unit of PLIH:
+  https://ku-sldg.github.io/plih//types/3-Typed-Recursion.html
+
+<div class="paragraph"> </div>
+
+The Typed Functions chapter (TFun) rejected self-application, so <span class="inlinecode"><a class="idref" href="plir_rec_lecture.html#omega"><span class="id" title="definition">omega</span></a></span>
+and the Y/Z combinators no longer type-check - RECURSION was lost.  The
+simply-typed language it left is even STRONGLY NORMALIZING: every
+well-typed term terminates.  This chapter puts recursion back with a
+primitive typed <span class="inlinecode"><span class="id" title="keyword">Fix</span></span>.  Type SAFETY is preserved (well-typed programs
+never get stuck), but <span class="inlinecode"><span class="id" title="keyword">Fix</span></span> deliberately TRADES AWAY normalization: a
+well-typed term can once again diverge, so the interpreter stays
+fuel-driven and partial.
+
+<div class="paragraph"> </div>
+
+As with every chapter, the language (types + terms + values) is defined
+fresh in the lecture - here it is TFun's typed language with one new
+form, <span class="inlinecode"><span class="id" title="keyword">Fix</span></span>.  What we reuse is the general infrastructure (the option
+monad and <span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#Env"><span class="id" title="definition">Env</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#lookup"><span class="id" title="definition">lookup</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#extend"><span class="id" title="definition">extend</span></a></span>), inherited by re-exporting the Typed
+Functions shared library (a chain back through Func to AE).
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">String</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">List</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">Arith</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">Lia</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">Bool</span>.<br/>
+<span class="id" title="keyword">Require</span> <span class="id" title="keyword">Export</span> <a class="idref" href="plir_rocq_tfun_shared.html#"><span class="id" title="library">plir_rocq_tfun_shared</span></a>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;Everything&nbsp;we&nbsp;need&nbsp;is&nbsp;inherited&nbsp;from&nbsp;the&nbsp;chain&nbsp;of&nbsp;shared&nbsp;libraries:<br/>
+&nbsp;&nbsp;&nbsp;-&nbsp;<span class="inlinecode"><span class="id" title="var">Env</span></span> <span class="inlinecode"><span class="id" title="var">A</span></span> <span class="inlinecode">:=</span> <span class="inlinecode"><span class="id" title="var">list</span></span> <span class="inlinecode">(<span class="id" title="var">string</span></span> <span class="inlinecode">×</span> <span class="inlinecode"><span class="id" title="var">A</span>)</span>,&nbsp;<span class="inlinecode"><span class="id" title="var">extend</span></span>,&nbsp;<span class="inlinecode"><span class="id" title="var">lookup</span></span>,&nbsp;and&nbsp;the&nbsp;lemmas<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="inlinecode"><span class="id" title="var">lookup_extend_eq</span></span>/<span class="inlinecode"><span class="id" title="var">lookup_extend_ne</span></span>&nbsp;(AE&nbsp;shared);<br/>
+&nbsp;&nbsp;&nbsp;-&nbsp;<span class="inlinecode"><span class="id" title="var">string_eqb_refl</span></span>/<span class="inlinecode"><span class="id" title="var">string_eqb_sym</span></span>&nbsp;(IDs&nbsp;shared).<br/>
+&nbsp;&nbsp;&nbsp;The&nbsp;TYPE&nbsp;CONTEXT&nbsp;is&nbsp;<span class="inlinecode"><span class="id" title="var">Env</span></span> <span class="inlinecode"><span class="id" title="var">Ty</span></span>&nbsp;and&nbsp;the&nbsp;value&nbsp;environment&nbsp;is&nbsp;<span class="inlinecode"><span class="id" title="var">Env</span></span> <span class="inlinecode"><span class="id" title="var">TVal</span></span>&nbsp;-<br/>
+&nbsp;&nbsp;&nbsp;the&nbsp;same&nbsp;association-list&nbsp;machinery,&nbsp;carrying&nbsp;types&nbsp;resp.&nbsp;values.&nbsp;*)</span><br/>
+</div>
+</div><!-- #main -->
+<div id="sitefooter">
+A machine-checked development of programming languages in the Rocq&nbsp;prover
+(EECS&nbsp;662, University of Kansas). Generated from the Rocq sources with coqdoc.
+</div>
+</div><!-- #page -->
+</body>
+</html>

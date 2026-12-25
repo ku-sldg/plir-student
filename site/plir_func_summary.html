@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="preconnect" href="https://rsms.me/"/>
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css"/>
+<link href="coqdoc.css" rel="stylesheet" type="text/css"/>
+<title>Programming Languages in Rocq</title>
+</head>
+<body>
+<div id="page">
+<div id="topnav"><div class="navwrap">
+<a class="brand" href="index.html">Programming Languages in Rocq</a>
+<a href="index.html">Home</a>
+<a href="toc.html">Contents</a>
+</div></div>
+<div id="main">
+<h1 class="libtitle">plir_func_summary</h1>
+
+<div class="code">
+</div>
+
+<div class="doc">
+PLIH in Rocq: Func (Adding Functions) Module
+Complete Summary and Organization
+
+<div class="paragraph"> </div>
+
+Documentation only - no Rocq code, so this file compiles trivially.
+
+<div class="paragraph"> </div>
+
+FILES (in Func/):
+<ol>
+<li>plir_rocq_func_shared.v      -- shared infra (re-exports IDs/AE)</li>
+<li>plir_func_lecture.v          -- lecture: closures, scoping, fuel</li>
+<li>plir_func_exercises.v        -- student problem set (Admitted stubs)</li>
+<li>plir_func_summary.v          -- this file</li>
+</ol>
+
+<div class="paragraph"> </div>
+
+Source chapter (PLIH, Haskell):
+  https://ku-sldg.github.io/plih//funs/1-Adding-Functions.html
+  https://ku-sldg.github.io/plih//funs/2-Scoping.html
+ 
+<div class="paragraph"> </div>
+
+<a id="lab206"></a><h1 class="section">QUICK START</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+FOR STUDENTS:
+<ol>
+<li>Finish the IDs and Env chapters first - this chapter reuses the environment machinery and the substitution ideas.</li>
+<li>Read plir_func_lecture.v.</li>
+<li>Work plir_func_exercises.v (<span class="inlinecode"><span class="id" title="var">Admitted</span></span> -&gt; <span class="inlinecode"><span class="id" title="keyword">Qed</span></span>).</li>
+</ol>
+ 
+<div class="paragraph"> </div>
+
+<a id="lab207"></a><h1 class="section">SUGGESTED LECTURE SCHEDULE (75-MINUTE TUE/THU)</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+Four meetings (two weeks of Tue/Thu).  This is the longest
+non-type chapter; do not try to cover everything in each meeting.
+
+<div class="paragraph"> </div>
+
+Week 1, Tue: Sections 1-3 (FBAE syntax, free identifiers, substitution,
+  the fuel-driven substitution interpreter).  Assign the warm-up and
+  Part 1.
+Week 1, Thu: Sections 4-6 (values and closures, the environment
+  interpreter, running both, fuel monotonicity as the headline).
+  Assign Part 2.
+Week 2, Tue: Sections 7-9 (static vs dynamic scoping, currying,
+  elaboration of <span class="inlinecode"><span class="id" title="keyword">Bind</span></span>).  Live-run the scoping counterexample.  Assign
+  Parts 3-4.
+Week 2, Thu: Sections 10-12 (divergence, strict vs lazy, the recursion
+  teaser, concrete syntax).  Assign Part 5; Part 6 is provided code
+  and the challenges are optional.
+ 
+<div class="paragraph"> </div>
+
+<a id="lab208"></a><h1 class="section">THE BIG IDEA</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+FBAE adds <i>first-class functions</i> (<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Lambda"><span class="id" title="constructor">Lambda</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#App"><span class="id" title="constructor">App</span></a></span>) to BAE.  Two things
+change in a fundamental way:
+<ol>
+<li> <i>The language can diverge</i>. With self-application we can write <span class="inlinecode"><a class="idref" href="plir_rec_lecture.html#omega"><span class="id" title="definition">omega</span></a></span>, which loops forever.  So - unlike AE/BAE - there is <i>no</i> measure that bounds evaluation, and <i>both</i> interpreters (the substitution <span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#evalS"><span class="id" title="definition">evalS</span></a></span> and the environment <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span>) must be driven by explicit <i>fuel</i>.  Running out of fuel yields <span class="inlinecode"><span class="id" title="constructor">None</span></span>.  The well-definedness result that replaces "size is enough fuel" (proved in IDs/Env) is <i>fuel monotonicity</i>, <span class="inlinecode"><a class="idref" href="plir_state_lecture.html#evalM_mono"><span class="id" title="lemma">evalM_mono</span></a></span>: <span class="inlinecode"><span class="id" title="var">f1</span></span> <span class="inlinecode">≤</span> <span class="inlinecode"><span class="id" title="var">f2</span></span> <span class="inlinecode">→</span> <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span> <span class="inlinecode"><span class="id" title="var">f1</span></span> <span class="inlinecode"><span class="id" title="var">env</span></span> <span class="inlinecode"><span class="id" title="var">e</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="constructor">Some</span></span> <span class="inlinecode"><span class="id" title="var">v</span></span> <span class="inlinecode">→</span> <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span> <span class="inlinecode"><span class="id" title="var">f2</span></span> <span class="inlinecode"><span class="id" title="var">env</span></span> <span class="inlinecode"><span class="id" title="var">e</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="constructor">Some</span></span> <span class="inlinecode"><span class="id" title="var">v</span></span>, i.e. more fuel never changes a definite answer.</li>
+<li> <i>Scoping becomes a choice</i>. A function value must remember the environment in force where it was <i>defined</i> - a <i>closure</i> - to get <i>static</i> scoping.  Evaluating a called function's body in the <i>caller's</i> environment instead gives <i>dynamic</i> scoping.  We build both (<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span> with <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#ClosureV"><span class="id" title="constructor">ClosureV</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_func_lecture.html#evalDyn"><span class="id" title="definition">evalDyn</span></a></span> with a bare lambda value) and exhibit a term on which they disagree (4 vs 5).  The substitution interpreter <span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#evalS"><span class="id" title="definition">evalS</span></a></span> agrees with the closure interpreter: both are static.</li>
+</ol>
+ 
+<div class="paragraph"> </div>
+
+<a id="lab209"></a><h1 class="section">MODULE STRUCTURE</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+LAYER 1: Foundations (plir_rocq_func_shared.v)
+<ul class="doclist">
+<li> re-exports the IDs shared library (<span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#Env"><span class="id" title="definition">Env</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#lookup"><span class="id" title="definition">lookup</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#extend"><span class="id" title="definition">extend</span></a></span>, the
+    option monad, <span class="inlinecode"><span class="id" title="var">String.eqb</span></span> lemmas).  FBAE is defined fresh.
+
+</li>
+</ul>
+
+<div class="paragraph"> </div>
+
+LAYER 2: Lecture (plir_func_lecture.v)
+  Section 1: Syntax - the FBAE language (<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Lambda"><span class="id" title="constructor">Lambda</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#App"><span class="id" title="constructor">App</span></a></span>)
+  Section 2: Free identifiers, size, substitution (which can <i>grow</i>)
+  Section 3: The substitution interpreter <span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#evalS"><span class="id" title="definition">evalS</span></a></span> (fuel)
+  Section 4: Values and closures; the environment interpreter <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span>
+  Section 5: Running the interpreters
+  Section 6: Fuel monotonicity + determinism (the headline)
+  Section 7: Static vs dynamic scoping (<span class="inlinecode"><a class="idref" href="plir_func_lecture.html#evalDyn"><span class="id" title="definition">evalDyn</span></a></span>; 4 vs 5)
+  Section 8: Currying
+  Section 9: Divergence (<span class="inlinecode"><a class="idref" href="plir_rec_lecture.html#omega"><span class="id" title="definition">omega</span></a></span>); strict vs lazy binding
+  (Elaboration and the recursion teaser follow; the lecture closes with)
+  Section 12: Concrete syntax - a notation-based parser with
+    <span class="inlinecode"><span class="id" title="var">lambda</span></span> <span class="inlinecode"><span class="id" title="var">ID</span></span> <span class="inlinecode"><span class="id" title="tactic">in</span></span> <span class="inlinecode"><span class="id" title="var">body</span></span> and <i>juxtaposition</i> <span class="inlinecode"><span class="id" title="var">f</span></span> <span class="inlinecode"><span class="id" title="var">a</span></span> for application, so
+    <span class="inlinecode">&lt;{</span> <span class="inlinecode">(<span class="id" title="var">lambda</span></span> <span class="inlinecode">&quot;<span class="id" title="var">x</span>&quot;</span> <span class="inlinecode"><span class="id" title="tactic">in</span></span> <span class="inlinecode">&quot;<span class="id" title="var">x</span>&quot;</span> <span class="inlinecode">+</span> <span class="inlinecode">1)</span> <span class="inlinecode">4</span> <span class="inlinecode">}&gt;</span> elaborates to the abstract tree
+
+<div class="paragraph"> </div>
+
+LAYER 3: Exercises (plir_func_exercises.v)
+  22 exercises + 2 challenges + 4 concrete-syntax exercises, including an
+  error-reporting interpreter <span class="inlinecode"><a class="idref" href="plir_func_exercises.html#evalErr"><span class="id" title="definition">evalErr</span></a></span> that distinguishes "out of gas"
+  from "stuck".
+ 
+<div class="paragraph"> </div>
+
+<a id="lab210"></a><h1 class="section">KEY CONCEPTS TESTED BY EXERCISES</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+Exercises 1-5   (warm-up):    running <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span>; reflexivity.
+Exercises 6-9   (equations):  evalM on Num/Lambda/Id; closures.
+Exercises 10-13 (fuel):       monotonicity, determinism; re-proving
+                              monotonicity for <span class="inlinecode"><a class="idref" href="plir_func_lecture.html#evalDyn"><span class="id" title="definition">evalDyn</span></a></span> (induction).
+Exercises 14-16 (scoping):    static (4) vs dynamic (5).
+Exercises 17-18 (currying):   partial application returns a closure.
+Exercises 19-20 (divergence): <span class="inlinecode"><a class="idref" href="plir_rec_lecture.html#omega"><span class="id" title="definition">omega</span></a></span>; strict binding diverges.
+Exercises 21-22 (evalErr):    an error interpreter refining <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span>.
+Challenges:                   fuel stability; soundness of <span class="inlinecode"><a class="idref" href="plir_func_exercises.html#evalErr"><span class="id" title="definition">evalErr</span></a></span>.
+ 
+<div class="paragraph"> </div>
+
+<a id="lab211"></a><h1 class="section">WHAT'S DIFFERENT FROM THE EARLIER CHAPTERS</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+IDs/Env:  substitution preserves <span class="inlinecode"><a class="idref" href="plir_func_lecture.html#size"><span class="id" title="definition">size</span></a></span>, so <span class="inlinecode"><a class="idref" href="plir_func_lecture.html#size"><span class="id" title="definition">size</span></a></span> <span class="inlinecode"><span class="id" title="var">e</span></span> is enough fuel
+          and (for Env) the interpreter is even a clean structural
+          <span class="inlinecode"><span class="id" title="keyword">Fixpoint</span></span>.  Every closed term terminates.
+
+<div class="paragraph"> </div>
+
+Func:     substitution can <i>grow</i> a term (we substitute functions), and
+          self-application diverges.  No measure works; fuel is
+          essential and can genuinely run out.  The metatheory shifts
+          from "termination" to "monotone approximation of a partial
+          function".
+ 
+<div class="paragraph"> </div>
+
+<a id="lab212"></a><h1 class="section">TRANSITION TO NEXT SECTION</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+The stuck states ("applying a non-function", "unbound identifier")
+and the divergence that forced fuel on us are exactly what a <i>type
+system</i> sets out to control.  The next chapter, "Typed Functions",
+adds function types; well-typed programs no longer get stuck, and the
+story regains a total, structural flavour.
+ 
+</div>
+<div class="code">
+</div>
+</div><!-- #main -->
+<div id="sitefooter">
+A machine-checked development of programming languages in the Rocq&nbsp;prover
+(EECS&nbsp;662, University of Kansas). Generated from the Rocq sources with coqdoc.
+</div>
+</div><!-- #page -->
+</body>
+</html>

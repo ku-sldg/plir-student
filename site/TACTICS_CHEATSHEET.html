@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="preconnect" href="https://rsms.me/"/>
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css"/>
+<link href="coqdoc.css" rel="stylesheet" type="text/css"/>
+<title>Programming Languages in Rocq</title>
+<style>.doc{white-space:pre-wrap}</style>
+</head>
+<body>
+<div id="page">
+<div id="topnav"><div class="navwrap">
+<a class="brand" href="index.html">Programming Languages in Rocq</a>
+<a href="index.html">Home</a>
+<a href="toc.html">Contents</a>
+</div></div>
+<div id="main">
+<h1 class="libtitle">TACTICS_CHEATSHEET</h1>
+
+<div class="code">
+</div>
+
+<div class="doc">
+ROCQ TACTICS CHEAT SHEET
+================================================================
+
+<div class="paragraph"> </div>
+
+Quick reference for the tactics used across all PLIH chapters.
+Covers AE through RSEMon; earlier chapters are simpler subsets.
+
+<div class="paragraph"> </div>
+
+Recall the AE type and interpreter from the lecture:
+
+<div class="paragraph"> </div>
+
+  Inductive AE : Type :=
+  | Num   : nat -&gt; AE
+  | Plus  : AE -&gt; AE -&gt; AE
+  | Minus : AE -&gt; AE -&gt; AE.
+
+<div class="paragraph"> </div>
+
+  Fixpoint eval (e : AE) : nat :=
+    match e with
+    | Num x    =&gt; x
+    | Plus x y  =&gt; eval x + eval y
+    | Minus x y =&gt; eval x - eval y
+    end.
+
+<div class="paragraph"> </div>
+
+  Definition ae_equiv (e1 e2 : AE) : Prop := eval e1 = eval e2.
+
+<div class="paragraph"> </div>
+
+Print this out and keep it on your desk while working on exercises!
+ 
+<div class="paragraph"> </div>
+
+<a id="lab434"></a><h1 class="section">BASIC TACTICS</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+intro x
+<hr/>
+
+Introduce a variable from a <span class="inlinecode"><span class="id" title="keyword">∀</span></span> into the context.
+
+<div class="paragraph"> </div>
+
+Goal: forall x, P x
+After 'intro x.':
+  Context: x : ...
+  Goal:    P x
+
+<div class="paragraph"> </div>
+
+Use: Always use this to get variables into scope.
+ 
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+intros x y z
+<hr/>
+
+Introduce several variables (or hypotheses) at once.
+
+<div class="paragraph"> </div>
+
+Goal: forall x y z, P x y z
+After 'intros x y z.':
+  Context: x y z : ...
+  Goal:    P x y z
+
+<div class="paragraph"> </div>
+
+Use: Faster than multiple 'intro' calls.  With no names,
+     'intros' introduces everything it can with chosen names.
+ 
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+reflexivity
+<hr/>
+
+Close a goal whose two sides are equal by computation.
+
+<div class="paragraph"> </div>
+
+Goal: eval (Num 5) = 5
+After 'reflexivity.':
+  Proof complete! (Both sides compute to 5.)
+
+<div class="paragraph"> </div>
+
+Use: When both sides reduce to the same term.  In Rocq,
+     'reflexivity' performs the needed computation itself,
+     so 'eval (Plus (Num 3) (Num 4)) = 7' closes directly.
+ 
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+simpl
+<hr/>
+
+Simplify the goal by computing/unfolding recursive definitions.
+
+<div class="paragraph"> </div>
+
+Goal: eval (Plus (Num 3) (Num 4)) = 7
+After 'simpl.':
+  Goal: 3 + 4 = 7   (and often Rocq finishes the arithmetic too)
+
+<div class="paragraph"> </div>
+
+Use: To expand <span class="inlinecode"><span class="id" title="tactic">eval</span></span> (and other Fixpoints) so you can see the
+     arithmetic underneath.  Follow with 'lia' or 'reflexivity'.
+
+<div class="paragraph"> </div>
+
+Related: 'cbn' is a more controllable cousin; 'cbn <span class="inlinecode"><span class="id" title="tactic">eval</span></span>'
+         unfolds only the named definitions.  'unfold eval'
+         unfolds without doing any further reduction.
+ 
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+lia
+<hr/>
+
+Solve linear integer/natural arithmetic automatically.
+
+<div class="paragraph"> </div>
+
+Goal: n + 5 &gt;= n + 1
+After 'lia.':
+  Proof complete!
+
+<div class="paragraph"> </div>
+
+Use: For any goal built from +, -, *, &lt;, &gt;, =, &gt;=, &lt;=, and the
+     logical connectives over them.  'lia' knows commutativity,
+     associativity, etc.  Import it with 'From Stdlib Require
+     Import Lia.'
+ 
+<div class="paragraph"> </div>
+
+<a id="lab435"></a><h1 class="section">CONTROL FLOW TACTICS</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+assert (H : P)
+<hr/>
+
+Introduce an intermediate fact you then have to prove.
+
+<div class="paragraph"> </div>
+
+After 'assert (H : P).':
+  Subgoal 1: P                 (prove the fact)
+  Subgoal 2: original goal     (now with H : P in context)
+
+<div class="paragraph"> </div>
+
+Use: To break a hard proof into a lemma you establish on the way.
+     'assert (H : P) by tac.' proves the fact inline with 'tac'.
+ 
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+exact H
+<hr/>
+
+Finish a goal using an existing hypothesis (or term).
+
+<div class="paragraph"> </div>
+
+Context: H : P x
+Goal:    P x
+After 'exact H.':
+  Proof complete!
+
+<div class="paragraph"> </div>
+
+Use: When you already have the exact proof in context.
+ 
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+apply L
+<hr/>
+
+Use a lemma/hypothesis to transform the goal.
+
+<div class="paragraph"> </div>
+
+Lemma: L : P x -&gt; Q x
+Goal:  Q x
+After 'apply L.':
+  Goal: P x
+
+<div class="paragraph"> </div>
+
+Use: When the conclusion of L matches the goal; you are left to
+     prove L's premises.  'apply L in H.' instead transforms a
+     hypothesis H forward.
+ 
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+revert x
+<hr/>
+
+Move a variable from the context back into the goal (the
+opposite of 'intro').
+
+<div class="paragraph"> </div>
+
+Context: x : nat
+Goal:    P x
+After 'revert x.':
+  Goal: forall x, P x
+
+<div class="paragraph"> </div>
+
+Use: To generalize/strengthen the goal before 'induction'.
+ 
+<div class="paragraph"> </div>
+
+<a id="lab436"></a><h1 class="section">INDUCTION &amp; CASE ANALYSIS</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+induction e as <span class="inlinecode"></span> <span class="inlinecode"><span class="id" title="var">n</span></span> <span class="inlinecode">|</span> <span class="inlinecode"><span class="id" title="var">a</span></span> <span class="inlinecode"><span class="id" title="var">IHa</span></span> <span class="inlinecode"><span class="id" title="var">b</span></span> <span class="inlinecode"><span class="id" title="var">IHb</span></span> <span class="inlinecode">|</span> <span class="inlinecode"><span class="id" title="var">a</span></span> <span class="inlinecode"><span class="id" title="var">IHa</span></span> <span class="inlinecode"><span class="id" title="var">b</span></span> <span class="inlinecode"><span class="id" title="var">IHb</span></span> <span class="inlinecode"></span>
+<hr/>
+
+Structural induction on e : AE.  The bracketed pattern names the
+arguments and inductive hypotheses, one '|'-separated group per
+constructor, in declaration order:
+
+<div class="paragraph"> </div>
+
+  <span class="inlinecode"></span> <span class="inlinecode"><span class="id" title="var">n</span></span>                  <span class="inlinecode"></span>   -- Num n
+  <span class="inlinecode"></span> <span class="inlinecode"><span class="id" title="var">a</span></span> <span class="inlinecode"><span class="id" title="var">IHa</span></span> <span class="inlinecode"><span class="id" title="var">b</span></span> <span class="inlinecode"><span class="id" title="var">IHb</span></span>        <span class="inlinecode"></span>   -- Plus a b,  with IHa : ... a, IHb : ... b
+  <span class="inlinecode"></span> <span class="inlinecode"><span class="id" title="var">a</span></span> <span class="inlinecode"><span class="id" title="var">IHa</span></span> <span class="inlinecode"><span class="id" title="var">b</span></span> <span class="inlinecode"><span class="id" title="var">IHb</span></span>        <span class="inlinecode"></span>   -- Minus a b, with IHa, IHb likewise
+
+<div class="paragraph"> </div>
+
+Use: For properties that must hold for every e : AE.
+
+<div class="paragraph"> </div>
+
+Example:
+  Lemma eval_nonneg : forall e, 0 &lt;= eval e.
+  Proof. intro e. induction e; simpl; lia. Qed.
+
+<div class="paragraph"> </div>
+
+(Here the plain 'induction e' with no 'as' lets Rocq pick names;
+ '; simpl; lia' then discharges all three cases uniformly.)
+ 
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+destruct e as <span class="inlinecode"></span> <span class="inlinecode"><span class="id" title="var">n</span></span> <span class="inlinecode">|</span> <span class="inlinecode"><span class="id" title="var">a</span></span> <span class="inlinecode"><span class="id" title="var">b</span></span> <span class="inlinecode">|</span> <span class="inlinecode"><span class="id" title="var">a</span></span> <span class="inlinecode"><span class="id" title="var">b</span></span> <span class="inlinecode"></span>
+<hr/>
+
+Case analysis: split into one subgoal per constructor of e,
+WITHOUT inductive hypotheses.
+
+<div class="paragraph"> </div>
+
+Use: When a function behaves differently per constructor but you
+     do not need a hypothesis about the subterms.
+
+<div class="paragraph"> </div>
+
+Example (split on whether the goal's boolean test holds):
+  destruct (eval e1 &lt;? eval e2) eqn:E.
+<ul class="doclist">
+<li> <span class="comment">(*&nbsp;E&nbsp;:&nbsp;(eval&nbsp;e1&nbsp;&lt;?&nbsp;eval&nbsp;e2)&nbsp;=&nbsp;true&nbsp;&nbsp;*)</span> ...
+
+</li>
+</ul>
+<a id="lab437"></a><h1 class="section">- <span class="comment">(*&nbsp;E&nbsp;:&nbsp;(eval&nbsp;e1&nbsp;&lt;?&nbsp;eval&nbsp;e2)&nbsp;=&nbsp;false</h1>
+</div>
+<div class="code">
+ ...<br/>
+&nbsp;×<br/>
+&nbsp;× <span class="id" title="var">The</span> '<span class="id" title="var">eqn</span>:<span class="id" title="var">E'</span> <span class="id" title="var">clause</span> <span class="id" title="var">records</span> <span class="id" title="var">the</span> <span class="id" title="var">result</span> <span class="id" title="keyword">of</span> <span class="id" title="var">the</span> <span class="id" title="var">test</span> <span class="id" title="keyword">as</span> <span class="id" title="var">a</span> <span class="id" title="var">hypothesis</span><br/>
+&nbsp;× <span class="id" title="var">H</span> <span class="id" title="var">named</span> <span class="id" title="var">E</span>, <span class="id" title="var">which</span> <span class="id" title="var">you</span> <span class="id" title="var">usually</span> <span class="id" title="var">feed</span> <span class="id" title="var">to</span> '<span class="id" title="var">lia'</span> <span class="id" title="var">via</span> '<span class="id" title="var">Nat.ltb_lt'</span> /<br/>
+&nbsp;× '<span class="id" title="var">Nat.ltb_ge'</span>.<br/>
+&nbsp;*)<br/>
+<br/>
+</div>
+
+<div class="doc">
+destruct H   (on an equality or disjunction)
+<hr/>
+
+Context: H : A \/ B
+After 'destruct H as <span class="inlinecode"><span class="id" title="var">HA</span></span> <span class="inlinecode">|</span> <span class="inlinecode"><span class="id" title="var">HB</span></span>.':
+  Subgoal 1: HA : A
+  Subgoal 2: HB : B
+
+<div class="paragraph"> </div>
+
+For an equality H : x = e, 'destruct H' (or 'subst') substitutes
+e for x everywhere.
+
+<div class="paragraph"> </div>
+
+Use: To take apart disjunctions, conjunctions, existentials, and
+     equalities found in the context.
+ 
+<div class="paragraph"> </div>
+
+<a id="lab438"></a><h1 class="section">EQUALITY &amp; REWRITING TACTICS</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+congruence
+<hr/>
+
+Close goals that follow from the given equalities by purely
+structural reasoning.
+
+<div class="paragraph"> </div>
+
+Goal: Plus (Num 3) e = Plus (Num 3) e
+After 'congruence.':
+  Proof complete!
+
+<div class="paragraph"> </div>
+
+Use: When the structure on both sides is obviously the same, or
+     contradictory equalities are in context.
+ 
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+symmetry
+<hr/>
+
+Flip an equality goal.
+
+<div class="paragraph"> </div>
+
+Context: H : X = Y
+Goal:    Y = X
+After 'symmetry. exact H.':
+  Proof complete!
+
+<div class="paragraph"> </div>
+
+Use: When you have an equality in the "wrong" direction.
+ 
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+transitivity X
+<hr/>
+
+Prove Y = Z by going through an intermediate X.
+
+<div class="paragraph"> </div>
+
+Goal: Y = Z
+After 'transitivity X.':
+  Subgoal 1: Y = X
+  Subgoal 2: X = Z
+
+<div class="paragraph"> </div>
+
+Use: When an intermediate value makes each half easy.
+ 
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+rewrite H   (and rewrite &lt;- H)
+<hr/>
+
+Replace terms in the goal using an equality.
+
+<div class="paragraph"> </div>
+
+Context: H : f x = g x
+Goal:    P (f x)
+After 'rewrite H.':
+  Goal: P (g x)
+
+<div class="paragraph"> </div>
+
+'rewrite &lt;- H.' rewrites right-to-left (g x back to f x).
+'rewrite H in H2.' rewrites inside another hypothesis instead.
+
+<div class="paragraph"> </div>
+
+Use: To substitute equals for equals, including library lemmas
+     like 'rewrite Nat.add_comm.'
+ 
+<div class="paragraph"> </div>
+
+<a id="lab439"></a><h1 class="section">OPTION &amp; CONSTRUCTOR TACTICS</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+discriminate
+<hr/>
+
+Refute a hypothesis that equates two distinct constructors.
+
+<div class="paragraph"> </div>
+
+Context: H : Some x = None   (or  H : NumV n = BoolV b, etc.)
+After 'discriminate.':
+  Proof complete! (the hypothesis is absurd)
+
+<div class="paragraph"> </div>
+
+Use: After 'destruct (f x) as <span class="inlinecode"><span class="id" title="var">v</span></span> <span class="inlinecode">|</span> eqn:E' when one branch of
+     'f x = None' contradicts a hypothesis saying it succeeded.
+     Also: 'simpl in H. discriminate.' when the hypothesis only
+     becomes contradictory after one reduction step.
+
+<div class="paragraph"> </div>
+
+Common idiom: 'try discriminate.' dispatches all the impossible
+     branches at once after a uniform destruct over constructors.
+ 
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+injection H as H
+<hr/>
+
+Extract the argument of a constructor equality.
+
+<div class="paragraph"> </div>
+
+Context: H : Some v = Some w   (or  H : NumV n = NumV m)
+After 'injection H as H.':
+  Context: H : v = w
+
+<div class="paragraph"> </div>
+
+Use: When you know two wrapped values are equal and need the
+     inner equality.  Almost always followed by 'subst.':
+
+<div class="paragraph"> </div>
+
+  injection H as H; subst v.
+
+<div class="paragraph"> </div>
+
+     After which v is replaced by w everywhere in the context.
+ 
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+subst x   /   subst
+<hr/>
+
+Replace a variable by its definition using an equality hypothesis.
+
+<div class="paragraph"> </div>
+
+Context: H : x = expr
+After 'subst x.' (or plain 'subst'):
+  Every occurrence of x in the goal and context becomes expr,
+  and H is consumed.
+
+<div class="paragraph"> </div>
+
+Use: After 'injection H as H.' when the inner equality identifies
+     a variable.  'subst' with no argument substitutes every
+     variable that has a unique equality hypothesis.
+ 
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+destruct (f x) as <span class="inlinecode"><span class="id" title="var">v</span></span> <span class="inlinecode">|</span> eqn:E   (option case split)
+<hr/>
+
+Case-split on whether an option-returning function succeeded.
+
+<div class="paragraph"> </div>
+
+After 'destruct (f x) as <span class="inlinecode"><span class="id" title="var">v</span></span> <span class="inlinecode">|</span> eqn:E.':
+  Subgoal 1:  E : f x = Some v   (success branch)
+  Subgoal 2:  E : f x = None     (failure branch)
+
+<div class="paragraph"> </div>
+
+Use: The single most common pattern once eval returns
+     'option Value'.  Name the equation E so you can rewrite
+     with it or feed it to 'discriminate'.
+
+<div class="paragraph"> </div>
+
+Variant for match on a nested result:
+  destruct (evalM k env e) as <span class="inlinecode">[<span class="id" title="var">n</span></span> <span class="inlinecode">|</span> <span class="inlinecode"><span class="id" title="var">b</span></span> <span class="inlinecode">|</span> <span class="inlinecode"><span class="id" title="var">i</span></span> <span class="inlinecode"><span class="id" title="var">bd</span></span> <span class="inlinecode"><span class="id" title="var">ce</span>]</span> <span class="inlinecode">|</span> eqn:E; try discriminate.
+ one branch per constructor of Value, plus the None branch;
+     'try discriminate' kills the off-type constructors at once.
+ 
+<div class="paragraph"> </div>
+
+<a id="lab440"></a><h1 class="section">TACTICS FOR LOGICAL CONNECTIVES</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+left / right
+<hr/>
+
+Choose which side of a disjunction to prove.
+
+<div class="paragraph"> </div>
+
+Goal: P \/ Q
+After 'left.':
+  Goal: P
+After 'right.':
+  Goal: Q
+
+<div class="paragraph"> </div>
+
+Use: When you know which disjunct holds.
+ 
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+split
+<hr/>
+
+Break a conjunction into its two halves.
+
+<div class="paragraph"> </div>
+
+Goal: P /\ Q
+After 'split.':
+  Subgoal 1: P
+  Subgoal 2: Q
+
+<div class="paragraph"> </div>
+
+Use: For conjunction goals (and "if and only if").
+ 
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+exists w   /   constructor
+<hr/>
+
+Provide a witness for an existential.
+
+<div class="paragraph"> </div>
+
+Goal: exists x, P x
+After 'exists w.':
+  Goal: P w
+
+<div class="paragraph"> </div>
+
+Use: 'exists (eval e).' is the typical move when the witness is a
+     concrete value.  'constructor' applies the goal type's
+     constructor automatically when there is an obvious choice.
+ 
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+intro H   (on an implication)
+<hr/>
+
+Move the premise of an implication into the context.
+
+<div class="paragraph"> </div>
+
+Goal: P -&gt; Q
+After 'intro H.':
+  Context: H : P
+  Goal:    Q
+
+<div class="paragraph"> </div>
+
+Use: The same 'intro'/'intros' as for forall, applied to '-&gt;'.
+ 
+<div class="paragraph"> </div>
+
+<a id="lab441"></a><h1 class="section">ARITHMETIC: lia</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+lia is the workhorse for arithmetic.
+
+<div class="paragraph"> </div>
+
+Handles: +, -, *, &lt;, &gt;, =, &gt;=, &lt;=, and the connectives /\, \/, -&gt;
+over linear (in)equalities.
+
+<div class="paragraph"> </div>
+
+Examples lia solves automatically:
+  n + 5 &gt;= n
+  (n - 3) + 3 = n        (for n &gt;= 3)
+  Nat.max n m &gt;= n
+  Nat.min n m &lt;= n
+  n &gt; 0 -&gt; n &gt;= 1
+
+<div class="paragraph"> </div>
+
+Use: Whenever the remaining goal is arithmetic.  If 'lia' fails,
+     the goal is probably not (yet) linear arithmetic -- 'simpl'
+     first, or supply a missing hypothesis.
+
+<div class="paragraph"> </div>
+
+Related: 'nia' handles some nonlinear goals; 'lia' is enough for
+         everything in the AE module.
+ 
+<div class="paragraph"> </div>
+
+<a id="lab442"></a><h1 class="section">WORKING WITH HYPOTHESES</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+simpl in H   /   simpl in *
+<hr/>
+
+Simplify a hypothesis (or all hypotheses and the goal).
+
+<div class="paragraph"> </div>
+
+Context: H : eval (Num 5) = v
+After 'simpl in H.':
+  Context: H : Some (NumV 5) = v
+
+<div class="paragraph"> </div>
+
+Use: When 'discriminate' or 'injection' needs the hypothesis to be
+     reduced first.  'simpl in *' normalises everywhere at once.
+
+<div class="paragraph"> </div>
+
+Common idiom: 'simpl in H; discriminate.' refutes a hypothesis
+     that only becomes contradictory after one reduction step.
+ 
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+apply L in H
+<hr/>
+
+Use a lemma L to transform hypothesis H forward.
+
+<div class="paragraph"> </div>
+
+Context: H : P /\ Q
+         (and library lemma andb_true_iff : A &amp;&amp; B = true &lt;-&gt; A = true /\ B = true)
+After 'apply andb_true_iff in H. destruct H as <span class="inlinecode"><span class="id" title="var">Ha</span></span> <span class="inlinecode"><span class="id" title="var">Hb</span></span>.':
+  Context: Ha : A = true   Hb : B = true
+
+<div class="paragraph"> </div>
+
+Use: Forward reasoning.  Common with 'andb_true_iff', 'orb_false_iff',
+     'String.eqb_eq', 'String.eqb_neq', 'Nat.ltb_lt', 'Nat.eqb_eq'.
+ 
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+rewrite H in H2   /   rewrite H in *
+<hr/>
+
+Substitute equals-for-equals inside a hypothesis (or everywhere).
+
+<div class="paragraph"> </div>
+
+Context: H : eval e = Some v    H2 : P (eval e)
+After 'rewrite H in H2.':
+  Context: H2 : P (Some v)
+
+<div class="paragraph"> </div>
+
+Use: When the evidence you need is in a hypothesis, not the goal.
+     'rewrite H in *' updates both the goal and every hypothesis
+     simultaneously (useful but can be noisy).
+ 
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+pose proof (L args) as H
+<hr/>
+
+Add a fact to the context without changing the goal.
+
+<div class="paragraph"> </div>
+
+After 'pose proof (size_pos e) as Hpos.':
+  Context: Hpos : 0 &lt; size e
+  Goal:    unchanged
+
+<div class="paragraph"> </div>
+
+Use: To introduce a library result or IH application into context
+     before you can use it.  Often paired with 'lia'.
+ 
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+unfold f in *   /   unfold f in H
+<hr/>
+
+Expand a Definition in hypotheses (or a specific hypothesis).
+
+<div class="paragraph"> </div>
+
+Use: Same as 'unfold f' for the goal, but targets hypotheses.
+     'unfold ae_equiv in *.' is the canonical first step when
+     an equivalence relation defined by 'Definition' appears in
+     both a hypothesis and the goal.
+ 
+<div class="paragraph"> </div>
+
+<a id="lab443"></a><h1 class="section">CONTROLLED REDUCTION</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+cbn <span class="inlinecode"><span class="id" title="var">f</span></span>   /   cbn -<span class="inlinecode"><span class="id" title="var">f</span></span>
+<hr/>
+
+Perform beta/iota reduction, unfolding only (or everything except)
+the named definitions.
+
+<div class="paragraph"> </div>
+
+cbn <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span>:
+  Unfolds one top-level call to evalM and reduces, while leaving
+  recursive calls to evalM as-is.  Use this to expose the match
+  on a single constructor without unwinding the whole interpreter.
+
+<div class="paragraph"> </div>
+
+cbn -<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span>:
+  Reduce all beta/iota redexes EXCEPT inside evalM.  This is the
+  workhorse after rewriting the IH in a monotonicity proof: it
+  peels one layer of the outer wrapper (a pair, a monad action)
+  so the next 'destruct' or 'exact H' can fire.
+
+<div class="paragraph"> </div>
+
+Use: Wherever 'simpl' is too aggressive (it unrolls everything) or
+     too weak (it stops at a match it cannot reduce).
+ 
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+cbv beta iota delta <span class="inlinecode"><span class="id" title="var">ops</span></span>
+<hr/>
+
+Unfold exactly the listed definitions and perform all beta/iota
+steps, leaving everything else alone.
+
+<div class="paragraph"> </div>
+
+Example:
+  cbv beta iota delta <span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#bindS"><span class="id" title="definition">bindS</span></a></span> <span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#retS"><span class="id" title="definition">retS</span></a></span> <span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#getS"><span class="id" title="definition">getS</span></a></span> <span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#putS"><span class="id" title="definition">putS</span></a></span> <span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#failS"><span class="id" title="definition">failS</span></a></span>.
+
+<div class="paragraph"> </div>
+
+Use: For monad-law proofs where you need the monad operations to
+     compute down to their underlying pair/option/function
+     manipulations, but you do not want to unfold the semantic
+     function 'evalM' itself.  This is more surgical than 'simpl'
+     and avoids the performance trap of unrolling large fixpoints.
+ 
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+cbn <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#forget"><span class="id" title="definition">forget</span></a></span>
+<hr/>
+
+Project the success branch of a Reader+State+Either computation,
+discarding the error channel.  Appears in the RSEMon refinement
+proof after each 'destruct (evalRSE ...)' to expose what the
+forget-map produces on the Success/Error cases.
+
+<div class="paragraph"> </div>
+
+Idiom:
+  destruct (evalRSE k e env s) as <span class="inlinecode"><span class="id" title="var">msg</span></span> <span class="inlinecode">|</span> <span class="inlinecode">[<span class="id" title="var">v</span></span> <span class="inlinecode"><span class="id" title="var">s'</span>]</span>;
+  cbn <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#forget"><span class="id" title="definition">forget</span></a></span>; try reflexivity.
+
+<div class="paragraph"> </div>
+
+Use: Refinement theorems (evalRSE_refines) only.
+ 
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+eapply L
+<hr/>
+
+Like 'apply', but leaves unresolved arguments as metavariables to
+be filled in later (often by the next tactic or by unification).
+
+<div class="paragraph"> </div>
+
+Example:
+  eapply evalM_app_closure.
+ Rocq figures out the closure components from the goal.
+
+<div class="paragraph"> </div>
+
+Use: When 'apply L' fails because one or more of L's arguments
+     cannot be inferred from the goal alone.  The unknowns appear
+     as '?x' and must be resolved before 'Qed'.
+ 
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+ltac:(tac)
+<hr/>
+
+Run a tactic inline, as a term, inside a larger expression.
+
+<div class="paragraph"> </div>
+
+Example:
+  rewrite (IH k2 env e (NumV a) ltac:(lia) El).
+ 'ltac:(lia)' produces the proof of the arithmetic side-
+     condition (k2 &lt; k1, or 0 &lt; k2, etc.) on the spot.
+
+<div class="paragraph"> </div>
+
+Use: When a lemma requires a proof as one of its arguments and that
+     proof is trivial arithmetic.  Avoids a separate 'assert'.
+ 
+<div class="paragraph"> </div>
+
+<a id="lab444"></a><h1 class="section">COMMON PROOF PATTERNS</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+PATTERN 1: Prove a computation
+================================================================
+
+<div class="paragraph"> </div>
+
+Goal: eval (Num 5) = 5
+
+<div class="paragraph"> </div>
+
+  Proof. reflexivity. Qed.        <span class="comment">(*&nbsp;both&nbsp;sides&nbsp;compute&nbsp;to&nbsp;5&nbsp;*)</span><br/>
+&nbsp;*<br/>
+&nbsp;*&nbsp;Goal:&nbsp;eval&nbsp;(Plus&nbsp;(Num&nbsp;3)&nbsp;(Num&nbsp;4))&nbsp;=&nbsp;7<br/>
+&nbsp;*<br/>
+&nbsp;*&nbsp;&nbsp;&nbsp;Proof.&nbsp;simpl.&nbsp;reflexivity.&nbsp;Qed.&nbsp;<span class="comment">(*&nbsp;or&nbsp;just&nbsp;'reflexivity.'&nbsp;*)</span><br/>
+&nbsp;*)</span><br/>
+
+<div class="paragraph"> </div>
+
+<span class="comment">(**<br/>
+PATTERN&nbsp;2:&nbsp;Prove&nbsp;a&nbsp;property&nbsp;by&nbsp;induction<br/>
+================================================================<br/>
+<br/>
+Goal:&nbsp;forall&nbsp;e,&nbsp;0&nbsp;&lt;=&nbsp;eval&nbsp;e<br/>
+<br/>
+&nbsp;&nbsp;Proof.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;intro&nbsp;e.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;induction&nbsp;e;&nbsp;simpl;&nbsp;lia.<br/>
+&nbsp;&nbsp;Qed.<br/>
+<br/>
+Key:&nbsp;the&nbsp;';'&nbsp;combinator&nbsp;runs&nbsp;'simpl;&nbsp;lia'&nbsp;on&nbsp;EVERY&nbsp;case,&nbsp;including<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;the&nbsp;Plus/Minus&nbsp;cases&nbsp;where&nbsp;the&nbsp;inductive&nbsp;hypotheses&nbsp;are&nbsp;in<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;scope&nbsp;and&nbsp;'lia'&nbsp;can&nbsp;use&nbsp;them.<br/>
+&nbsp;*)</span><br/>
+
+<div class="paragraph"> </div>
+
+<span class="comment">(**<br/>
+PATTERN&nbsp;3:&nbsp;Prove&nbsp;an&nbsp;equivalence<br/>
+================================================================<br/>
+<br/>
+Goal:&nbsp;ae_equiv&nbsp;(Plus&nbsp;e1&nbsp;e2)&nbsp;(Plus&nbsp;e2&nbsp;e1)<br/>
+Definition:&nbsp;ae_equiv&nbsp;e1&nbsp;e2&nbsp;:=&nbsp;eval&nbsp;e1&nbsp;=&nbsp;eval&nbsp;e2.<br/>
+<br/>
+&nbsp;&nbsp;Proof.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;intros&nbsp;e1&nbsp;e2.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;unfold&nbsp;ae_equiv.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;simpl.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;lia.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">(*&nbsp;eval&nbsp;e1&nbsp;+&nbsp;eval&nbsp;e2&nbsp;=&nbsp;eval&nbsp;e2&nbsp;+&nbsp;eval&nbsp;e1&nbsp;*)</span><br/>
+&nbsp;*&nbsp;&nbsp;&nbsp;Qed.<br/>
+&nbsp;*)</span><br/>
+
+<div class="paragraph"> </div>
+
+<span class="comment">(**<br/>
+PATTERN&nbsp;4:&nbsp;Case&nbsp;split&nbsp;with&nbsp;special&nbsp;handling<br/>
+================================================================<br/>
+<br/>
+Goal:&nbsp;forall&nbsp;e,&nbsp;eval&nbsp;(optimize_zero&nbsp;e)&nbsp;=&nbsp;eval&nbsp;e<br/>
+where&nbsp;optimize_zero&nbsp;treats&nbsp;(Plus&nbsp;e1&nbsp;(Num&nbsp;0))&nbsp;specially.<br/>
+<br/>
+&nbsp;&nbsp;Proof.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;intro&nbsp;e.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;induction&nbsp;e&nbsp;as&nbsp;<span class="inlinecode"></span> <span class="inlinecode"><span class="id" title="var">n</span></span> <span class="inlinecode">|</span> <span class="inlinecode"><span class="id" title="var">a</span></span> <span class="inlinecode"><span class="id" title="var">IHa</span></span> <span class="inlinecode"><span class="id" title="var">b</span></span> <span class="inlinecode"><span class="id" title="var">IHb</span></span> <span class="inlinecode">|</span> <span class="inlinecode"><span class="id" title="var">a</span></span> <span class="inlinecode"><span class="id" title="var">IHa</span></span> <span class="inlinecode"><span class="id" title="var">b</span></span> <span class="inlinecode"><span class="id" title="var">IHb</span></span> <span class="inlinecode"></span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;<span class="comment">(*&nbsp;Num&nbsp;*)</span>&nbsp;&nbsp;&nbsp;reflexivity.<br/>
+&nbsp;*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;<span class="comment">(*&nbsp;Plus&nbsp;*)</span>&nbsp;&nbsp;destruct&nbsp;b&nbsp;as&nbsp;<span class="inlinecode"></span> <span class="inlinecode"><span class="id" title="var">m</span></span> <span class="inlinecode">|</span> <span class="inlinecode">|</span> <span class="inlinecode"></span>;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">(*&nbsp;is&nbsp;the&nbsp;rhs&nbsp;a&nbsp;literal?&nbsp;*)</span><br/>
+&nbsp;*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;simpl;&nbsp;...&nbsp;<span class="comment">(*&nbsp;use&nbsp;IHa,&nbsp;IHb&nbsp;*)</span><br/>
+&nbsp;*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;<span class="comment">(*&nbsp;Minus&nbsp;*)</span>&nbsp;simpl;&nbsp;rewrite&nbsp;IHa,&nbsp;IHb;&nbsp;reflexivity.<br/>
+&nbsp;*&nbsp;&nbsp;&nbsp;Abort.&nbsp;&nbsp;<span class="comment">(*&nbsp;sketch&nbsp;only&nbsp;--&nbsp;the&nbsp;real&nbsp;proof&nbsp;is&nbsp;in&nbsp;the&nbsp;solutions&nbsp;*)</span><br/>
+&nbsp;*)</span><br/>
+
+<div class="paragraph"> </div>
+
+<span class="comment">(**<br/>
+PATTERN&nbsp;5:&nbsp;Introduce&nbsp;intermediate&nbsp;facts<br/>
+================================================================<br/>
+<br/>
+Goal:&nbsp;P&nbsp;x&nbsp;where&nbsp;the&nbsp;proof&nbsp;needs&nbsp;a&nbsp;lemma&nbsp;along&nbsp;the&nbsp;way.<br/>
+<br/>
+&nbsp;&nbsp;Proof.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;intro&nbsp;x.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;assert&nbsp;(H1&nbsp;:&nbsp;fact1&nbsp;x).<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;{&nbsp;<span class="comment">(*&nbsp;prove&nbsp;fact1&nbsp;x&nbsp;*)</span>&nbsp;...&nbsp;}<br/>
+&nbsp;*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">(*&nbsp;now&nbsp;H1&nbsp;:&nbsp;fact1&nbsp;x&nbsp;is&nbsp;available&nbsp;*)</span><br/>
+&nbsp;*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;...<br/>
+&nbsp;*&nbsp;&nbsp;&nbsp;Qed.<br/>
+&nbsp;*)</span><br/>
+
+<div class="paragraph"> </div>
+
+<span class="comment">(**<br/>
+PATTERN&nbsp;6:&nbsp;Prove&nbsp;a&nbsp;property&nbsp;about&nbsp;an&nbsp;option-returning&nbsp;evaluator<br/>
+================================================================<br/>
+<br/>
+Goal:&nbsp;eval&nbsp;e&nbsp;=&nbsp;Some&nbsp;v&nbsp;-&gt;&nbsp;isNumV&nbsp;v&nbsp;=&nbsp;true<br/>
+(where&nbsp;eval&nbsp;returns&nbsp;'option&nbsp;Value')<br/>
+<br/>
+&nbsp;&nbsp;Proof.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;intros&nbsp;<span class="inlinecode">|</span> <span class="inlinecode"><span class="id" title="var">k</span></span>&nbsp;env&nbsp;e&nbsp;v&nbsp;H;&nbsp;simpl&nbsp;in&nbsp;H;&nbsp;<span class="inlinecode"><span class="id" title="tactic">discriminate</span></span> <span class="inlinecode">|</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;destruct&nbsp;(evalM&nbsp;k&nbsp;env&nbsp;e1)&nbsp;as&nbsp;<span class="inlinecode">[<span class="id" title="var">n</span></span> <span class="inlinecode">|</span> <span class="inlinecode"><span class="id" title="var">b</span></span> <span class="inlinecode">|</span> <span class="inlinecode"><span class="id" title="var">i</span></span> <span class="inlinecode"><span class="id" title="var">bd</span></span> <span class="inlinecode"><span class="id" title="var">ce</span>]</span> <span class="inlinecode">|</span>&nbsp;eqn:E1;<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;try&nbsp;discriminate.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;injection&nbsp;H&nbsp;as&nbsp;H;&nbsp;subst&nbsp;v.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;reflexivity.<br/>
+&nbsp;&nbsp;Qed.<br/>
+<br/>
+Key&nbsp;steps:<br/>
+&nbsp;&nbsp;1.&nbsp;'simpl&nbsp;in&nbsp;H'&nbsp;exposes&nbsp;the&nbsp;constructor&nbsp;match&nbsp;inside&nbsp;eval.<br/>
+&nbsp;&nbsp;2.&nbsp;'destruct&nbsp;...&nbsp;eqn:E;&nbsp;try&nbsp;discriminate'&nbsp;kills&nbsp;impossible&nbsp;branches.<br/>
+&nbsp;&nbsp;3.&nbsp;'injection&nbsp;H&nbsp;as&nbsp;H;&nbsp;subst&nbsp;v'&nbsp;extracts&nbsp;the&nbsp;exact&nbsp;value.<br/>
+&nbsp;*)</span><br/>
+
+<div class="paragraph"> </div>
+
+<span class="comment">(**<br/>
+PATTERN&nbsp;7:&nbsp;Prove&nbsp;an&nbsp;inductive&nbsp;predicate&nbsp;with&nbsp;'simpl.&nbsp;rewrite&nbsp;H1,&nbsp;H2.'<br/>
+================================================================<br/>
+<br/>
+Goal:&nbsp;exists&nbsp;n,&nbsp;eval&nbsp;(Plus&nbsp;a&nbsp;b)&nbsp;=&nbsp;Some&nbsp;(NumV&nbsp;n)<br/>
+Given:&nbsp;IH1&nbsp;:&nbsp;exists&nbsp;n1,&nbsp;eval&nbsp;a&nbsp;=&nbsp;Some&nbsp;(NumV&nbsp;n1)<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IH2&nbsp;:&nbsp;exists&nbsp;n2,&nbsp;eval&nbsp;b&nbsp;=&nbsp;Some&nbsp;(NumV&nbsp;n2)<br/>
+<br/>
+&nbsp;&nbsp;Proof.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;destruct&nbsp;IH1&nbsp;as&nbsp;<span class="inlinecode"><span class="id" title="var">n1</span></span> <span class="inlinecode"><span class="id" title="var">H1</span></span>.&nbsp;destruct&nbsp;IH2&nbsp;as&nbsp;<span class="inlinecode"><span class="id" title="var">n2</span></span> <span class="inlinecode"><span class="id" title="var">H2</span></span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;exists&nbsp;(n1&nbsp;+&nbsp;n2).<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;simpl.&nbsp;rewrite&nbsp;H1,&nbsp;H2.&nbsp;reflexivity.<br/>
+&nbsp;&nbsp;Qed.<br/>
+<br/>
+Key:&nbsp;'simpl'&nbsp;opens&nbsp;the&nbsp;match;&nbsp;'rewrite&nbsp;H1,&nbsp;H2'&nbsp;fills&nbsp;in&nbsp;the<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;known&nbsp;option&nbsp;results&nbsp;so&nbsp;the&nbsp;remaining&nbsp;goal&nbsp;is&nbsp;'reflexivity'.<br/>
+&nbsp;*)</span><br/>
+
+<div class="paragraph"> </div>
+
+<span class="comment">(**<br/>
+PATTERN&nbsp;8:&nbsp;Fuel&nbsp;monotonicity&nbsp;proof<br/>
+================================================================<br/>
+<br/>
+Goal:&nbsp;forall&nbsp;f1&nbsp;f2&nbsp;env&nbsp;e&nbsp;v,&nbsp;f1&nbsp;&lt;=&nbsp;f2&nbsp;-&gt;&nbsp;evalM&nbsp;f1&nbsp;env&nbsp;e&nbsp;=&nbsp;Some&nbsp;v<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&gt;&nbsp;evalM&nbsp;f2&nbsp;env&nbsp;e&nbsp;=&nbsp;Some&nbsp;v<br/>
+<br/>
+&nbsp;&nbsp;Proof.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;induction&nbsp;f1&nbsp;as&nbsp;<span class="inlinecode">|</span> <span class="inlinecode"><span class="id" title="var">k</span></span> <span class="inlinecode"><span class="id" title="var">IH</span></span>;&nbsp;intros&nbsp;f2&nbsp;env&nbsp;e&nbsp;v&nbsp;Hle&nbsp;H.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;simpl&nbsp;in&nbsp;H.&nbsp;discriminate.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">(*&nbsp;0&nbsp;fuel&nbsp;never&nbsp;succeeds&nbsp;*)</span><br/>
+&nbsp;*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;destruct&nbsp;f2&nbsp;as&nbsp;<span class="inlinecode">|</span> <span class="inlinecode"><span class="id" title="var">k2</span></span>;&nbsp;<span class="inlinecode"><span class="id" title="var">lia</span></span> <span class="inlinecode">|</span>.<br/>
+&nbsp;*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;destruct&nbsp;e;&nbsp;simpl&nbsp;in&nbsp;H&nbsp;|-&nbsp;*.<br/>
+&nbsp;*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;+&nbsp;<span class="comment">(*&nbsp;leaf&nbsp;constructor&nbsp;*)</span>&nbsp;exact&nbsp;H.<br/>
+&nbsp;*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;+&nbsp;<span class="comment">(*&nbsp;binary&nbsp;constructor&nbsp;*)</span><br/>
+&nbsp;*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;destruct&nbsp;(evalM&nbsp;k&nbsp;env&nbsp;e1)&nbsp;as&nbsp;<span class="inlinecode">...</span>&nbsp;eqn:El;&nbsp;try&nbsp;discriminate.<br/>
+&nbsp;*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;rewrite&nbsp;(IH&nbsp;k2&nbsp;env&nbsp;e1&nbsp;_&nbsp;ltac:(lia)&nbsp;El).<br/>
+&nbsp;*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cbn&nbsp;-<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span>.<br/>
+&nbsp;*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;rewrite&nbsp;(IH&nbsp;k2&nbsp;env&nbsp;e2&nbsp;_&nbsp;ltac:(lia)&nbsp;Er).<br/>
+&nbsp;*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cbn&nbsp;-<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span>.&nbsp;exact&nbsp;H.<br/>
+&nbsp;*&nbsp;&nbsp;&nbsp;Qed.<br/>
+&nbsp;*<br/>
+&nbsp;*&nbsp;Key&nbsp;recipe:<br/>
+&nbsp;*&nbsp;&nbsp;&nbsp;1.&nbsp;Induction&nbsp;on&nbsp;the&nbsp;SMALLER&nbsp;fuel&nbsp;f1.<br/>
+&nbsp;*&nbsp;&nbsp;&nbsp;2.&nbsp;Base&nbsp;(f1=0):&nbsp;'simpl&nbsp;in&nbsp;H;&nbsp;discriminate'&nbsp;since&nbsp;0&nbsp;fuel&nbsp;yields&nbsp;None.<br/>
+&nbsp;*&nbsp;&nbsp;&nbsp;3.&nbsp;Step:&nbsp;peel&nbsp;f2&nbsp;with&nbsp;'destruct&nbsp;f2&nbsp;as&nbsp;<span class="inlinecode">|</span> <span class="inlinecode"><span class="id" title="var">k2</span></span>';&nbsp;kill&nbsp;f2=0&nbsp;with&nbsp;'lia'.<br/>
+&nbsp;*&nbsp;&nbsp;&nbsp;4.&nbsp;For&nbsp;each&nbsp;sub-computation:&nbsp;'destruct&nbsp;...&nbsp;eqn:E;&nbsp;try&nbsp;discriminate'<br/>
+&nbsp;*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;to&nbsp;get&nbsp;the&nbsp;intermediate&nbsp;result;&nbsp;apply&nbsp;IH&nbsp;with&nbsp;'ltac:(lia)';&nbsp;then<br/>
+&nbsp;*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'cbn&nbsp;-<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span>'&nbsp;to&nbsp;expose&nbsp;the&nbsp;next&nbsp;step&nbsp;without&nbsp;expanding&nbsp;evalM.<br/>
+&nbsp;*)</span><br/>
+
+<div class="paragraph"> </div>
+
+<span class="comment">(**<br/>
+PATTERN&nbsp;9:&nbsp;Monadic&nbsp;law&nbsp;proof<br/>
+================================================================<br/>
+<br/>
+Goal:&nbsp;bindM&nbsp;(retM&nbsp;a)&nbsp;f&nbsp;=&nbsp;f&nbsp;a<br/>
+(where&nbsp;retM&nbsp;and&nbsp;bindM&nbsp;are&nbsp;defined&nbsp;as&nbsp;functions&nbsp;over&nbsp;option/state/reader/either)<br/>
+<br/>
+&nbsp;&nbsp;Proof.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;intros&nbsp;ctx.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;cbv&nbsp;beta&nbsp;iota&nbsp;delta&nbsp;<span class="inlinecode"><span class="id" title="var">bindM</span></span> <span class="inlinecode"><span class="id" title="var">retM</span></span> <span class="inlinecode"><span class="id" title="var">askM</span></span> <span class="inlinecode"><span class="id" title="var">localM</span></span> <span class="inlinecode"><span class="id" title="var">failM</span></span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;reflexivity.<br/>
+&nbsp;&nbsp;Qed.<br/>
+<br/>
+Key:&nbsp;'cbv&nbsp;beta&nbsp;iota&nbsp;delta&nbsp;<span class="inlinecode"><span class="id" title="var">ops</span></span>'&nbsp;unfolds&nbsp;ONLY&nbsp;the&nbsp;listed&nbsp;monad<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;combinators,&nbsp;reducing&nbsp;the&nbsp;goal&nbsp;to&nbsp;an&nbsp;equality&nbsp;that<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'reflexivity'&nbsp;can&nbsp;close.&nbsp;&nbsp;Avoid&nbsp;'simpl'&nbsp;here&nbsp;—&nbsp;it&nbsp;tends&nbsp;to<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;over-unfold&nbsp;and&nbsp;produce&nbsp;unreadable&nbsp;goals.<br/>
+&nbsp;*)</span><br/>
+
+<div class="paragraph"> </div>
+
+<span class="comment">(**<br/>
+PATTERN&nbsp;10:&nbsp;Agreement&nbsp;theorem<br/>
+================================================================<br/>
+<br/>
+Goal:&nbsp;forall&nbsp;e&nbsp;env,&nbsp;evalMonad&nbsp;e&nbsp;env&nbsp;=&nbsp;evalDirect&nbsp;e&nbsp;env<br/>
+(prove&nbsp;that&nbsp;a&nbsp;monadic&nbsp;refactor&nbsp;computes&nbsp;the&nbsp;same&nbsp;answer)<br/>
+<br/>
+&nbsp;&nbsp;Proof.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;induction&nbsp;e;&nbsp;intros&nbsp;env.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;<span class="comment">(*&nbsp;leaf&nbsp;*)</span>&nbsp;reflexivity.<br/>
+&nbsp;*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;<span class="comment">(*&nbsp;unary&nbsp;*)</span><br/>
+&nbsp;*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;simpl.&nbsp;rewrite&nbsp;&lt;-&nbsp;IHe.&nbsp;reflexivity.<br/>
+&nbsp;*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;<span class="comment">(*&nbsp;binary&nbsp;*)</span><br/>
+&nbsp;*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;simpl.&nbsp;rewrite&nbsp;&lt;-&nbsp;IHe1,&nbsp;&lt;-&nbsp;IHe2.&nbsp;reflexivity.<br/>
+&nbsp;*&nbsp;&nbsp;&nbsp;Qed.<br/>
+&nbsp;*<br/>
+&nbsp;*&nbsp;Key:&nbsp;'simpl'&nbsp;unfolds&nbsp;both&nbsp;evaluators&nbsp;to&nbsp;the&nbsp;same&nbsp;shape;&nbsp;the&nbsp;IHs<br/>
+&nbsp;*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;close&nbsp;each&nbsp;sub-expression.&nbsp;&nbsp;When&nbsp;the&nbsp;goal&nbsp;does&nbsp;not&nbsp;line&nbsp;up<br/>
+&nbsp;*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;automatically,&nbsp;'unfold&nbsp;bindM,&nbsp;retM.'&nbsp;before&nbsp;'simpl'&nbsp;often<br/>
+&nbsp;*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;helps.&nbsp;&nbsp;See&nbsp;RMon/EMon/SMon/RSMon/RSEMon&nbsp;for&nbsp;real&nbsp;instances.<br/>
+&nbsp;*)</span><br/>
+
+<div class="paragraph"> </div>
+
+<span class="comment">(**<br/>
+PATTERN&nbsp;11:&nbsp;Refinement&nbsp;theorem&nbsp;(forget&nbsp;map)<br/>
+================================================================<br/>
+<br/>
+Goal:&nbsp;forall&nbsp;e&nbsp;env&nbsp;s,<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;forget&nbsp;(evalRSE&nbsp;e&nbsp;env&nbsp;s)&nbsp;=&nbsp;evalRS&nbsp;e&nbsp;env&nbsp;s<br/>
+(prove&nbsp;that&nbsp;dropping&nbsp;the&nbsp;error&nbsp;channel&nbsp;recovers&nbsp;the&nbsp;simpler&nbsp;semantics)<br/>
+<br/>
+&nbsp;&nbsp;Proof.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;induction&nbsp;e;&nbsp;intros&nbsp;env&nbsp;s;&nbsp;simpl.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;reflexivity.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;rewrite&nbsp;&lt;-&nbsp;IHe1.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;destruct&nbsp;(evalRSE&nbsp;_&nbsp;e1&nbsp;env&nbsp;s)&nbsp;as&nbsp;<span class="inlinecode"><span class="id" title="var">msg</span></span> <span class="inlinecode">|</span> <span class="inlinecode">[<span class="id" title="var">v</span></span> <span class="inlinecode"><span class="id" title="var">s1</span>]</span>;<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cbn&nbsp;<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#forget"><span class="id" title="definition">forget</span></a></span>;&nbsp;try&nbsp;reflexivity.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;rewrite&nbsp;&lt;-&nbsp;IHe2.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;destruct&nbsp;(evalRSE&nbsp;_&nbsp;e2&nbsp;env&nbsp;s1)&nbsp;as&nbsp;<span class="inlinecode"><span class="id" title="var">m2</span></span> <span class="inlinecode">|</span> <span class="inlinecode">[<span class="id" title="var">v2</span></span> <span class="inlinecode"><span class="id" title="var">s2</span>]</span>;<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cbn&nbsp;<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#forget"><span class="id" title="definition">forget</span></a></span>;&nbsp;reflexivity.<br/>
+&nbsp;&nbsp;Qed.<br/>
+<br/>
+Key&nbsp;recipe:<br/>
+&nbsp;&nbsp;1.&nbsp;'rewrite&nbsp;&lt;-&nbsp;IH'&nbsp;aligns&nbsp;the&nbsp;sub-expression&nbsp;before&nbsp;destructing.<br/>
+&nbsp;&nbsp;2.&nbsp;'destruct&nbsp;(evalRSE&nbsp;...)&nbsp;as&nbsp;<span class="inlinecode"><span class="id" title="var">msg</span></span> <span class="inlinecode">|</span> <span class="inlinecode">[<span class="id" title="var">v</span></span> <span class="inlinecode"><span class="id" title="var">s'</span>]</span>'&nbsp;splits&nbsp;on&nbsp;error/success.<br/>
+&nbsp;&nbsp;3.&nbsp;'cbn&nbsp;<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#forget"><span class="id" title="definition">forget</span></a></span>'&nbsp;reduces&nbsp;the&nbsp;projection&nbsp;on&nbsp;each&nbsp;branch.<br/>
+&nbsp;&nbsp;4.&nbsp;'try&nbsp;reflexivity'&nbsp;closes&nbsp;trivial&nbsp;branches;&nbsp;non-trivial&nbsp;ones<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;recurse&nbsp;into&nbsp;the&nbsp;next&nbsp;'destruct'.<br/>
+&nbsp;*)</span><br/>
+
+<div class="paragraph"> </div>
+
+<span class="comment">(**<br/>
+PATTERN&nbsp;12:&nbsp;String&nbsp;identifier&nbsp;case&nbsp;split<br/>
+================================================================<br/>
+<br/>
+Goal:&nbsp;subst&nbsp;i&nbsp;v&nbsp;(Id&nbsp;j)&nbsp;=&nbsp;if&nbsp;i&nbsp;==&nbsp;j&nbsp;then&nbsp;v&nbsp;else&nbsp;Id&nbsp;j<br/>
+or&nbsp;any&nbsp;property&nbsp;involving&nbsp;identifier&nbsp;equality&nbsp;(String.eqb).<br/>
+<br/>
+&nbsp;&nbsp;Proof.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;intros&nbsp;i&nbsp;j&nbsp;v.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;destruct&nbsp;(String.eqb&nbsp;i&nbsp;j)&nbsp;eqn:E.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;apply&nbsp;String.eqb_eq&nbsp;in&nbsp;E.&nbsp;subst.&nbsp;simpl.&nbsp;rewrite&nbsp;String.eqb_refl.&nbsp;reflexivity.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;apply&nbsp;String.eqb_neq&nbsp;in&nbsp;E.&nbsp;simpl.&nbsp;rewrite&nbsp;E.&nbsp;reflexivity.<br/>
+&nbsp;&nbsp;Qed.<br/>
+<br/>
+Key&nbsp;library&nbsp;lemmas:<br/>
+&nbsp;&nbsp;String.eqb_eq&nbsp;&nbsp;:&nbsp;String.eqb&nbsp;x&nbsp;y&nbsp;=&nbsp;true&nbsp;&nbsp;-&gt;&nbsp;x&nbsp;=&nbsp;y<br/>
+&nbsp;&nbsp;String.eqb_neq&nbsp;:&nbsp;String.eqb&nbsp;x&nbsp;y&nbsp;=&nbsp;false&nbsp;-&gt;&nbsp;x&nbsp;&lt;&gt;&nbsp;y<br/>
+&nbsp;&nbsp;String.eqb_refl&nbsp;:&nbsp;String.eqb&nbsp;x&nbsp;x&nbsp;=&nbsp;true<br/>
+&nbsp;*)</span><br/>
+
+<div class="paragraph"> </div>
+
+<span class="comment">(**&nbsp;*&nbsp;COMMON&nbsp;MISTAKES&nbsp;&amp;&nbsp;FIXES&nbsp;*)</span><br/>
+
+<div class="paragraph"> </div>
+
+<span class="comment">(**<br/>
+MISTAKE&nbsp;1:&nbsp;Forgetting&nbsp;to&nbsp;simplify&nbsp;the&nbsp;definition<br/>
+================================================================<br/>
+<br/>
+If&nbsp;the&nbsp;goal&nbsp;still&nbsp;mentions&nbsp;'eval&nbsp;(Plus&nbsp;...)'&nbsp;and&nbsp;'reflexivity'<br/>
+fails,&nbsp;run&nbsp;'simpl.'&nbsp;(or&nbsp;'unfold&nbsp;eval.')&nbsp;first&nbsp;so&nbsp;the&nbsp;recursive<br/>
+definition&nbsp;is&nbsp;computed&nbsp;away.<br/>
+&nbsp;*)</span><br/>
+
+<div class="paragraph"> </div>
+
+<span class="comment">(**<br/>
+MISTAKE&nbsp;2:&nbsp;Not&nbsp;using&nbsp;the&nbsp;inductive&nbsp;hypotheses<br/>
+================================================================<br/>
+<br/>
+A&nbsp;property&nbsp;like&nbsp;'forall&nbsp;e,&nbsp;0&nbsp;&lt;=&nbsp;eval&nbsp;e'&nbsp;needs&nbsp;'induction&nbsp;e',&nbsp;not<br/>
+'destruct&nbsp;e'&nbsp;--&nbsp;only&nbsp;induction&nbsp;gives&nbsp;you&nbsp;IHa/IHb&nbsp;for&nbsp;the&nbsp;subterms.<br/>
+&nbsp;*)</span><br/>
+
+<div class="paragraph"> </div>
+
+<span class="comment">(**<br/>
+MISTAKE&nbsp;3:&nbsp;Using&nbsp;induction&nbsp;where&nbsp;case&nbsp;analysis&nbsp;suffices<br/>
+================================================================<br/>
+<br/>
+If&nbsp;you&nbsp;never&nbsp;use&nbsp;an&nbsp;inductive&nbsp;hypothesis,&nbsp;'destruct&nbsp;e'&nbsp;is&nbsp;clearer<br/>
+(and&nbsp;avoids&nbsp;dangling&nbsp;IHs)&nbsp;than&nbsp;'induction&nbsp;e'.<br/>
+&nbsp;*)</span><br/>
+
+<div class="paragraph"> </div>
+
+<span class="comment">(**<br/>
+MISTAKE&nbsp;4:&nbsp;Expecting&nbsp;'simpl'&nbsp;to&nbsp;finish&nbsp;the&nbsp;goal<br/>
+================================================================<br/>
+<br/>
+'simpl'&nbsp;only&nbsp;reduces;&nbsp;it&nbsp;does&nbsp;not&nbsp;prove&nbsp;arithmetic.&nbsp;&nbsp;The&nbsp;usual<br/>
+idiom&nbsp;is&nbsp;'simpl;&nbsp;lia.'&nbsp;(reduce,&nbsp;then&nbsp;let&nbsp;lia&nbsp;close&nbsp;it).&nbsp;&nbsp;If&nbsp;'simpl'<br/>
+over-reduces&nbsp;and&nbsp;obscures&nbsp;the&nbsp;goal,&nbsp;use&nbsp;'cbn&nbsp;<span class="inlinecode"><span class="id" title="tactic">eval</span></span>'&nbsp;or&nbsp;'unfold<br/>
+eval'&nbsp;to&nbsp;control&nbsp;exactly&nbsp;what&nbsp;unfolds.<br/>
+&nbsp;*)</span><br/>
+
+<div class="paragraph"> </div>
+
+<span class="comment">(**&nbsp;*&nbsp;WORKFLOW:&nbsp;Proving&nbsp;a&nbsp;Lemma&nbsp;*)</span><br/>
+
+<div class="paragraph"> </div>
+
+<span class="comment">(**<br/>
+STEP-BY-STEP&nbsp;WORKFLOW:<br/>
+<br/>
+1.&nbsp;READ&nbsp;the&nbsp;goal&nbsp;carefully.<br/>
+&nbsp;&nbsp;&nbsp;e.g.&nbsp;Goal:&nbsp;eval&nbsp;(Plus&nbsp;e1&nbsp;e2)&nbsp;=&nbsp;eval&nbsp;e1&nbsp;+&nbsp;eval&nbsp;e2<br/>
+&nbsp;&nbsp;&nbsp;"What&nbsp;does&nbsp;this&nbsp;mean?&nbsp;&nbsp;Which&nbsp;part&nbsp;is&nbsp;hard?"<br/>
+<br/>
+2.&nbsp;INTRODUCE&nbsp;variables&nbsp;and&nbsp;hypotheses.<br/>
+&nbsp;&nbsp;&nbsp;intros&nbsp;e1&nbsp;e2.<br/>
+<br/>
+3.&nbsp;SIMPLIFY&nbsp;the&nbsp;goal.<br/>
+&nbsp;&nbsp;&nbsp;simpl.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">(*&nbsp;unfold&nbsp;eval&nbsp;to&nbsp;expose&nbsp;the&nbsp;arithmetic&nbsp;*)</span><br/>
+&nbsp;*<br/>
+&nbsp;*&nbsp;4.&nbsp;CHECK&nbsp;if&nbsp;reflexivity&nbsp;closes&nbsp;it.<br/>
+&nbsp;*&nbsp;&nbsp;&nbsp;&nbsp;reflexivity.&nbsp;<span class="comment">(*&nbsp;if&nbsp;both&nbsp;sides&nbsp;are&nbsp;equal&nbsp;by&nbsp;computation&nbsp;*)</span><br/>
+&nbsp;*<br/>
+&nbsp;*&nbsp;5.&nbsp;IF&nbsp;NOT,&nbsp;reach&nbsp;for&nbsp;lia&nbsp;or&nbsp;induction.<br/>
+&nbsp;*&nbsp;&nbsp;&nbsp;&nbsp;lia.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">(*&nbsp;arithmetic&nbsp;goal&nbsp;*)</span><br/>
+&nbsp;*&nbsp;&nbsp;&nbsp;&nbsp;induction&nbsp;e&nbsp;as&nbsp;<span class="inlinecode">...</span>.&nbsp;<span class="comment">(*&nbsp;structural&nbsp;property&nbsp;over&nbsp;all&nbsp;e&nbsp;*)</span><br/>
+&nbsp;*<br/>
+&nbsp;*&nbsp;6.&nbsp;IN&nbsp;INDUCTION,&nbsp;discharge&nbsp;each&nbsp;case.<br/>
+&nbsp;*&nbsp;&nbsp;&nbsp;&nbsp;Often&nbsp;'induction&nbsp;e;&nbsp;simpl;&nbsp;lia.'&nbsp;handles&nbsp;all&nbsp;of&nbsp;them&nbsp;at&nbsp;once.<br/>
+&nbsp;*<br/>
+&nbsp;*&nbsp;7.&nbsp;WHEN&nbsp;STUCK,&nbsp;introduce&nbsp;an&nbsp;intermediate&nbsp;fact.<br/>
+&nbsp;*&nbsp;&nbsp;&nbsp;&nbsp;assert&nbsp;(H&nbsp;:&nbsp;useful_fact).&nbsp;{&nbsp;...&nbsp;}<br/>
+&nbsp;*)</span><br/>
+
+<div class="paragraph"> </div>
+
+<span class="comment">(**&nbsp;*&nbsp;DECISION&nbsp;TREE:&nbsp;WHICH&nbsp;TACTIC&nbsp;TO&nbsp;USE?&nbsp;*)</span><br/>
+
+<div class="paragraph"> </div>
+
+<span class="comment">(**<br/>
+Is&nbsp;the&nbsp;goal&nbsp;an&nbsp;equality?<br/>
+|-&nbsp;Yes,&nbsp;both&nbsp;sides&nbsp;compute&nbsp;to&nbsp;the&nbsp;same&nbsp;thing<br/>
+|&nbsp;&nbsp;&nbsp;-&gt;&nbsp;reflexivity<br/>
+|-&nbsp;Yes,&nbsp;need&nbsp;to&nbsp;compute&nbsp;eval&nbsp;first<br/>
+|&nbsp;&nbsp;&nbsp;-&gt;&nbsp;simpl.&nbsp;reflexivity&nbsp;&nbsp;&nbsp;(or&nbsp;just&nbsp;reflexivity)<br/>
+|-&nbsp;Yes,&nbsp;reduces&nbsp;to&nbsp;an&nbsp;arithmetic&nbsp;identity<br/>
+|&nbsp;&nbsp;&nbsp;-&gt;&nbsp;simpl.&nbsp;lia<br/>
+|-&nbsp;No&nbsp;-&gt;&nbsp;next&nbsp;question<br/>
+<br/>
+Is&nbsp;it&nbsp;"forall&nbsp;x,&nbsp;..."&nbsp;&nbsp;or&nbsp;&nbsp;"P&nbsp;-&gt;&nbsp;Q"?<br/>
+|-&nbsp;Yes&nbsp;-&gt;&nbsp;intro&nbsp;x&nbsp;&nbsp;/&nbsp;&nbsp;intros&nbsp;&nbsp;&nbsp;(then&nbsp;handle&nbsp;the&nbsp;body)<br/>
+|-&nbsp;No&nbsp;&nbsp;-&gt;&nbsp;next&nbsp;question<br/>
+<br/>
+Is&nbsp;it&nbsp;a&nbsp;linear&nbsp;arithmetic&nbsp;fact&nbsp;(+,&nbsp;-,&nbsp;&lt;,&nbsp;&gt;,&nbsp;=,&nbsp;&gt;=,&nbsp;&lt;=)?<br/>
+|-&nbsp;Yes&nbsp;-&gt;&nbsp;lia<br/>
+|-&nbsp;No&nbsp;&nbsp;-&gt;&nbsp;next&nbsp;question<br/>
+<br/>
+Does&nbsp;it&nbsp;depend&nbsp;on&nbsp;the&nbsp;structure&nbsp;of&nbsp;e?<br/>
+|-&nbsp;Yes,&nbsp;must&nbsp;hold&nbsp;for&nbsp;all&nbsp;e&nbsp;and&nbsp;needs&nbsp;facts&nbsp;about&nbsp;subterms<br/>
+|&nbsp;&nbsp;&nbsp;-&gt;&nbsp;intro&nbsp;e.&nbsp;induction&nbsp;e&nbsp;as&nbsp;<span class="inlinecode">...</span><br/>
+|-&nbsp;Yes,&nbsp;just&nbsp;a&nbsp;per-constructor&nbsp;case&nbsp;split<br/>
+|&nbsp;&nbsp;&nbsp;-&gt;&nbsp;destruct&nbsp;e&nbsp;as&nbsp;<span class="inlinecode">...</span><br/>
+|-&nbsp;No&nbsp;-&gt;&nbsp;next&nbsp;question<br/>
+<br/>
+Is&nbsp;there&nbsp;an&nbsp;option-valued&nbsp;sub-computation&nbsp;to&nbsp;case-split?<br/>
+|-&nbsp;Yes&nbsp;-&gt;&nbsp;destruct&nbsp;(evalM&nbsp;k&nbsp;env&nbsp;e)&nbsp;as&nbsp;<span class="inlinecode">[<span class="id" title="var">n</span></span> <span class="inlinecode">|</span> <span class="inlinecode"><span class="id" title="var">b</span></span> <span class="inlinecode">|</span> <span class="inlinecode">...]</span> <span class="inlinecode">|</span>&nbsp;eqn:E;<br/>
+|&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;try&nbsp;discriminate.<br/>
+|&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(then&nbsp;injection&nbsp;/&nbsp;subst&nbsp;/&nbsp;rewrite&nbsp;for&nbsp;the&nbsp;success&nbsp;branch)<br/>
+|-&nbsp;No&nbsp;&nbsp;-&gt;&nbsp;next&nbsp;question<br/>
+<br/>
+Does&nbsp;a&nbsp;hypothesis&nbsp;contain&nbsp;a&nbsp;contradictory&nbsp;equality?<br/>
+|-&nbsp;Yes,&nbsp;directly&nbsp;(Some&nbsp;x&nbsp;=&nbsp;None,&nbsp;NumV&nbsp;n&nbsp;=&nbsp;BoolV&nbsp;b)<br/>
+|&nbsp;&nbsp;&nbsp;-&gt;&nbsp;discriminate.<br/>
+|-&nbsp;Yes,&nbsp;but&nbsp;only&nbsp;after&nbsp;reduction<br/>
+|&nbsp;&nbsp;&nbsp;-&gt;&nbsp;simpl&nbsp;in&nbsp;H.&nbsp;discriminate.<br/>
+|-&nbsp;No&nbsp;-&gt;&nbsp;next&nbsp;question<br/>
+<br/>
+Is&nbsp;it&nbsp;an&nbsp;equivalence&nbsp;(ae_equiv&nbsp;/&nbsp;abe_equiv&nbsp;/&nbsp;...)&nbsp;goal?<br/>
+|-&nbsp;Yes&nbsp;-&gt;&nbsp;unfold&nbsp;ae_equiv&nbsp;in&nbsp;*.&nbsp;simpl.&nbsp;(then&nbsp;reflexivity&nbsp;/&nbsp;lia)<br/>
+|-&nbsp;No&nbsp;&nbsp;-&gt;&nbsp;next&nbsp;question<br/>
+<br/>
+Is&nbsp;it&nbsp;a&nbsp;monadic&nbsp;agreement&nbsp;or&nbsp;law&nbsp;goal?<br/>
+|-&nbsp;Law&nbsp;(bind&nbsp;(ret&nbsp;a)&nbsp;f&nbsp;=&nbsp;f&nbsp;a,&nbsp;etc.)<br/>
+|&nbsp;&nbsp;&nbsp;-&gt;&nbsp;intros.&nbsp;cbv&nbsp;beta&nbsp;iota&nbsp;delta&nbsp;<span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#bind"><span class="id" title="definition">bind</span></a></span> <span class="inlinecode"><span class="id" title="var">ret</span></span> <span class="inlinecode">...</span>.&nbsp;reflexivity.<br/>
+|-&nbsp;Agreement&nbsp;(evalMonadic&nbsp;=&nbsp;evalDirect)<br/>
+|&nbsp;&nbsp;&nbsp;-&gt;&nbsp;induction&nbsp;e;&nbsp;simpl;&nbsp;rewrite&nbsp;&lt;-&nbsp;IHe&nbsp;(or&nbsp;IHe1,&nbsp;IHe2);&nbsp;reflexivity.<br/>
+|-&nbsp;Refinement&nbsp;(forget&nbsp;(evalRSE&nbsp;...)&nbsp;=&nbsp;evalRS&nbsp;...)<br/>
+|&nbsp;&nbsp;&nbsp;-&gt;&nbsp;induction&nbsp;e;&nbsp;rewrite&nbsp;&lt;-&nbsp;IH;&nbsp;destruct&nbsp;evalRSE;&nbsp;cbn&nbsp;<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#forget"><span class="id" title="definition">forget</span></a></span>;&nbsp;...<br/>
+|-&nbsp;No&nbsp;-&gt;&nbsp;next&nbsp;question<br/>
+<br/>
+Is&nbsp;there&nbsp;a&nbsp;relevant&nbsp;lemma&nbsp;L?<br/>
+|-&nbsp;It&nbsp;matches&nbsp;the&nbsp;goal&nbsp;exactly&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&gt;&nbsp;exact&nbsp;L&nbsp;&nbsp;&nbsp;(or&nbsp;apply&nbsp;L)<br/>
+|-&nbsp;It&nbsp;is&nbsp;one&nbsp;step&nbsp;of&nbsp;the&nbsp;proof&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&gt;&nbsp;apply&nbsp;L<br/>
+|-&nbsp;It&nbsp;applies&nbsp;to&nbsp;a&nbsp;hypothesis&nbsp;H&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&gt;&nbsp;apply&nbsp;L&nbsp;in&nbsp;H<br/>
+|-&nbsp;You&nbsp;must&nbsp;combine&nbsp;it&nbsp;with&nbsp;other&nbsp;facts&nbsp;-&gt;&nbsp;assert&nbsp;(...)&nbsp;by&nbsp;apply&nbsp;L;&nbsp;...<br/>
+|-&nbsp;It&nbsp;needs&nbsp;an&nbsp;arithmetic&nbsp;side-condition&nbsp;inline<br/>
+|&nbsp;&nbsp;&nbsp;-&gt;&nbsp;rewrite&nbsp;(L&nbsp;args&nbsp;ltac:(lia)&nbsp;...).<br/>
+&nbsp;*)</span><br/>
+
+<div class="paragraph"> </div>
+
+<span class="comment">(**&nbsp;*&nbsp;QUICK&nbsp;REFERENCE&nbsp;TABLE&nbsp;*)</span><br/>
+
+<div class="paragraph"> </div>
+
+<span class="comment">(**<br/>
+TACTIC&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;USE&nbsp;WHEN&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;EXAMPLE<br/>
+==============================|================================|============================<br/>
+reflexivity&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;both&nbsp;sides&nbsp;equal&nbsp;by&nbsp;comp.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;eval&nbsp;(Num&nbsp;5)&nbsp;=&nbsp;5<br/>
+simpl&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;need&nbsp;to&nbsp;unfold&nbsp;eval&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;eval&nbsp;(Plus&nbsp;...)&nbsp;=&nbsp;...<br/>
+simpl&nbsp;in&nbsp;H&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;simplify&nbsp;a&nbsp;hypothesis&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;simpl&nbsp;in&nbsp;H;&nbsp;discriminate<br/>
+lia&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;linear&nbsp;arithmetic&nbsp;goal&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;n&nbsp;+&nbsp;5&nbsp;&gt;=&nbsp;n<br/>
+intro&nbsp;x&nbsp;/&nbsp;intros&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;goal&nbsp;is&nbsp;forall&nbsp;/&nbsp;-&gt;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;forall&nbsp;x,&nbsp;P&nbsp;x<br/>
+induction&nbsp;e&nbsp;as&nbsp;<span class="inlinecode">...</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;property&nbsp;for&nbsp;all&nbsp;e&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;forall&nbsp;e,&nbsp;0&nbsp;&lt;=&nbsp;eval&nbsp;e<br/>
+destruct&nbsp;e&nbsp;as&nbsp;<span class="inlinecode">...</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;per-constructor&nbsp;split&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;handle&nbsp;Num/Plus/Minus<br/>
+destruct&nbsp;(f&nbsp;x)&nbsp;as&nbsp;<span class="inlinecode"><span class="id" title="var">v</span>|</span>&nbsp;eqn:E&nbsp;&nbsp;|&nbsp;option&nbsp;case&nbsp;split&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;destruct&nbsp;(eval&nbsp;e)&nbsp;as&nbsp;<span class="inlinecode"><span class="id" title="var">v</span>|</span><br/>
+discriminate&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;hypothesis&nbsp;equates&nbsp;two&nbsp;ctors&nbsp;&nbsp;&nbsp;|&nbsp;Some&nbsp;x&nbsp;=&nbsp;None&nbsp;-&gt;&nbsp;...<br/>
+injection&nbsp;H&nbsp;as&nbsp;H;&nbsp;subst&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;extract&nbsp;inner&nbsp;equality&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;Some&nbsp;v&nbsp;=&nbsp;Some&nbsp;w&nbsp;-&gt;&nbsp;v=w<br/>
+unfold&nbsp;d&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;expose&nbsp;a&nbsp;Definition&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;unfold&nbsp;ae_equiv<br/>
+unfold&nbsp;d&nbsp;in&nbsp;*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;expose&nbsp;Definition&nbsp;in&nbsp;hyps&nbsp;too&nbsp;&nbsp;|&nbsp;unfold&nbsp;ae_equiv&nbsp;in&nbsp;*<br/>
+rewrite&nbsp;H&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;substitute&nbsp;via&nbsp;equality&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;rewrite&nbsp;Nat.add_comm<br/>
+rewrite&nbsp;H&nbsp;in&nbsp;H2&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;rewrite&nbsp;inside&nbsp;a&nbsp;hypothesis&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;rewrite&nbsp;Ev&nbsp;in&nbsp;H<br/>
+apply&nbsp;L&nbsp;in&nbsp;H&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;forward&nbsp;reasoning&nbsp;from&nbsp;hyp&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;apply&nbsp;andb_true_iff&nbsp;in&nbsp;H<br/>
+pose&nbsp;proof&nbsp;(L&nbsp;args)&nbsp;as&nbsp;H&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;add&nbsp;fact&nbsp;to&nbsp;context&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;pose&nbsp;proof&nbsp;(size_pos&nbsp;e)<br/>
+assert&nbsp;(H&nbsp;:&nbsp;P)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;need&nbsp;an&nbsp;intermediate&nbsp;fact&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;assert&nbsp;(H&nbsp;:&nbsp;0&nbsp;&lt;=&nbsp;eval&nbsp;e)<br/>
+cbn&nbsp;<span class="inlinecode"><span class="id" title="var">f</span></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;unfold&nbsp;only&nbsp;f,&nbsp;reduce&nbsp;rest&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;cbn&nbsp;<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span><br/>
+cbn&nbsp;-<span class="inlinecode"><span class="id" title="var">f</span></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;reduce&nbsp;all&nbsp;except&nbsp;f&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;cbn&nbsp;-<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span><br/>
+cbv&nbsp;beta&nbsp;iota&nbsp;delta&nbsp;<span class="inlinecode"><span class="id" title="var">ops</span></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;unfold&nbsp;exact&nbsp;monad&nbsp;ops&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;cbv&nbsp;beta&nbsp;iota&nbsp;delta&nbsp;<span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#bindS"><span class="id" title="definition">bindS</span></a></span><br/>
+eapply&nbsp;L&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;apply&nbsp;with&nbsp;unresolved&nbsp;args&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;eapply&nbsp;evalM_app_closure<br/>
+ltac:(tac)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;tactic&nbsp;as&nbsp;inline&nbsp;term&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;rewrite&nbsp;(IH&nbsp;_&nbsp;ltac:(lia)&nbsp;H)<br/>
+try&nbsp;tac&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;attempt,&nbsp;continue&nbsp;on&nbsp;failure&nbsp;&nbsp;&nbsp;|&nbsp;try&nbsp;discriminate<br/>
+&nbsp;*)</span><br/>
+
+<div class="paragraph"> </div>
+
+<span class="comment">(**&nbsp;*&nbsp;FINAL&nbsp;TIPS&nbsp;*)</span><br/>
+
+<div class="paragraph"> </div>
+
+<span class="comment">(**<br/>
+TIP&nbsp;1:&nbsp;If&nbsp;stuck,&nbsp;'simpl'&nbsp;first&nbsp;to&nbsp;see&nbsp;the&nbsp;real&nbsp;arithmetic.<br/>
+TIP&nbsp;2:&nbsp;Then&nbsp;try&nbsp;'lia'&nbsp;--&nbsp;it&nbsp;is&nbsp;excellent&nbsp;at&nbsp;arithmetic&nbsp;reasoning.<br/>
+TIP&nbsp;3:&nbsp;If&nbsp;'lia'&nbsp;cannot&nbsp;help,&nbsp;the&nbsp;goal&nbsp;is&nbsp;structural:&nbsp;use&nbsp;induction.<br/>
+TIP&nbsp;4:&nbsp;Name&nbsp;your&nbsp;inductive&nbsp;hypotheses&nbsp;clearly:&nbsp;IHa,&nbsp;IHb&nbsp;beat&nbsp;H1,&nbsp;H2.<br/>
+TIP&nbsp;5:&nbsp;The&nbsp;';'&nbsp;combinator&nbsp;(e.g.&nbsp;'induction&nbsp;e;&nbsp;simpl;&nbsp;lia')&nbsp;applies&nbsp;a<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;tactic&nbsp;to&nbsp;every&nbsp;generated&nbsp;subgoal&nbsp;--&nbsp;great&nbsp;for&nbsp;uniform&nbsp;cases.<br/>
+TIP&nbsp;6:&nbsp;Check&nbsp;the&nbsp;goal&nbsp;after&nbsp;each&nbsp;tactic&nbsp;to&nbsp;confirm&nbsp;you&nbsp;are&nbsp;making<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;progress&nbsp;(the&nbsp;IDE&nbsp;shows&nbsp;it&nbsp;live).<br/>
+TIP&nbsp;7:&nbsp;Ask&nbsp;your&nbsp;instructor&nbsp;for&nbsp;a&nbsp;worked&nbsp;solution&nbsp;if&nbsp;a&nbsp;proof<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;balloons&nbsp;--&nbsp;there&nbsp;is&nbsp;usually&nbsp;a&nbsp;shorter&nbsp;way.<br/>
+TIP&nbsp;8:&nbsp;When&nbsp;eval&nbsp;returns&nbsp;'option&nbsp;Value',&nbsp;your&nbsp;first&nbsp;move&nbsp;is&nbsp;nearly<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;always&nbsp;'destruct&nbsp;(eval&nbsp;...)&nbsp;as&nbsp;<span class="inlinecode"><span class="id" title="var">v</span></span> <span class="inlinecode">|</span>&nbsp;eqn:E;&nbsp;try&nbsp;discriminate.'<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;It&nbsp;kills&nbsp;the&nbsp;impossible&nbsp;branches&nbsp;immediately.<br/>
+TIP&nbsp;9:&nbsp;'injection&nbsp;H&nbsp;as&nbsp;H;&nbsp;subst&nbsp;v.'&nbsp;is&nbsp;the&nbsp;idiom&nbsp;to&nbsp;extract&nbsp;a&nbsp;value<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;from&nbsp;'Some&nbsp;v&nbsp;=&nbsp;Some&nbsp;w';&nbsp;do&nbsp;them&nbsp;together,&nbsp;not&nbsp;separately.<br/>
+TIP&nbsp;10:&nbsp;Prefer&nbsp;'cbn&nbsp;<span class="inlinecode"><span class="id" title="var">f</span></span>'&nbsp;over&nbsp;'simpl'&nbsp;when&nbsp;you&nbsp;only&nbsp;want&nbsp;one<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;definition&nbsp;to&nbsp;unfold&nbsp;--&nbsp;'simpl'&nbsp;can&nbsp;cascade&nbsp;unpredictably.<br/>
+TIP&nbsp;11:&nbsp;'cbn&nbsp;-<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span>'&nbsp;after&nbsp;rewriting&nbsp;an&nbsp;IH&nbsp;in&nbsp;a&nbsp;monotonicity&nbsp;proof<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;peels&nbsp;one&nbsp;wrapper&nbsp;layer&nbsp;without&nbsp;unrolling&nbsp;the&nbsp;interpreter.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;It&nbsp;is&nbsp;the&nbsp;bridge&nbsp;between&nbsp;each&nbsp;'destruct&nbsp;...&nbsp;eqn:E'&nbsp;step.<br/>
+TIP&nbsp;12:&nbsp;For&nbsp;monad&nbsp;law&nbsp;proofs&nbsp;use&nbsp;'cbv&nbsp;beta&nbsp;iota&nbsp;delta&nbsp;<span class="inlinecode"><span class="id" title="var">ops</span></span>.'&nbsp;with<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ONLY&nbsp;the&nbsp;monad&nbsp;combinators&nbsp;listed&nbsp;--&nbsp;never&nbsp;'simpl'&nbsp;or&nbsp;plain<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'unfold',&nbsp;which&nbsp;can&nbsp;pull&nbsp;in&nbsp;evalM&nbsp;and&nbsp;blow&nbsp;up&nbsp;the&nbsp;goal.<br/>
+TIP&nbsp;13:&nbsp;'ltac:(lia)'&nbsp;lets&nbsp;you&nbsp;discharge&nbsp;arithmetic&nbsp;side-conditions<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;inline&nbsp;inside&nbsp;a&nbsp;'rewrite&nbsp;(IH&nbsp;k2&nbsp;...&nbsp;ltac:(lia)&nbsp;...).'<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;without&nbsp;a&nbsp;separate&nbsp;'assert'.<br/>
+TIP&nbsp;14:&nbsp;'try&nbsp;tac.'&nbsp;after&nbsp;a&nbsp;uniform&nbsp;'destruct'&nbsp;eliminates&nbsp;impossible<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;branches&nbsp;silently.&nbsp;&nbsp;'try&nbsp;discriminate.'&nbsp;and&nbsp;'try&nbsp;reflexivity.'<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;together&nbsp;close&nbsp;most&nbsp;of&nbsp;the&nbsp;off-type&nbsp;sub-goals&nbsp;in&nbsp;one&nbsp;shot.<br/>
+TIP&nbsp;15:&nbsp;'apply&nbsp;L&nbsp;in&nbsp;H.'&nbsp;(forward)&nbsp;vs&nbsp;'apply&nbsp;L.'&nbsp;(backward)&nbsp;--&nbsp;use<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;forward&nbsp;when&nbsp;you&nbsp;have&nbsp;the&nbsp;evidence&nbsp;and&nbsp;need&nbsp;the&nbsp;conclusion;<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;backward&nbsp;when&nbsp;you&nbsp;have&nbsp;the&nbsp;conclusion&nbsp;and&nbsp;need&nbsp;to&nbsp;produce<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;evidence.&nbsp;&nbsp;'andb_true_iff',&nbsp;'orb_false_iff',&nbsp;'String.eqb_eq'<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;are&nbsp;almost&nbsp;always&nbsp;used&nbsp;forward.<br/>
+&nbsp;*)</span><br/>
+</div>
+<div class="code">
+</div>
+</div><!-- #main -->
+<div id="sitefooter">
+A machine-checked development of programming languages in the Rocq&nbsp;prover
+(EECS&nbsp;662, University of Kansas). Generated from the Rocq sources with coqdoc.
+</div>
+</div><!-- #page -->
+</body>
+</html>

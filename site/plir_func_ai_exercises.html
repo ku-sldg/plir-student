@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="preconnect" href="https://rsms.me/"/>
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css"/>
+<link href="coqdoc.css" rel="stylesheet" type="text/css"/>
+<title>Programming Languages in Rocq</title>
+</head>
+<body>
+<div id="page">
+<div id="topnav"><div class="navwrap">
+<a class="brand" href="index.html">Programming Languages in Rocq</a>
+<a href="index.html">Home</a>
+<a href="toc.html">Contents</a>
+</div></div>
+<div id="main">
+<h1 class="libtitle">plir_func_ai_exercises</h1>
+
+<div class="code">
+</div>
+
+<div class="doc">
+<a id="lab200"></a><h1 class="section">Programming Languages in Rocq - Func AI-Assisted Exercises</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+This file contains five AI-assisted exercises for the Func chapter.
+Each exercise pairs a Rocq proof task with a structured dialogue you will
+hold with Claude (or another AI assistant).  The goals are:
+
+<div class="paragraph"> </div>
+
+<ol>
+<li>Understand static vs dynamic scoping by constructing and analyzing a
+     new witness term.</li>
+<li>Understand elaboration (desugaring <span class="inlinecode"><span class="id" title="keyword">Bind</span></span> into <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#App"><span class="id" title="constructor">App</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Lambda"><span class="id" title="constructor">Lambda</span></a></span>) through
+     an idempotence property.</li>
+<li>Understand <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Lambda"><span class="id" title="constructor">Lambda</span></a></span> as a variable binder by proving <span class="inlinecode"><a class="idref" href="plir_func_lecture.html#free_in"><span class="id" title="definition">free_in</span></a></span> properties
+     for the new FBAE constructors.</li>
+<li>Reflect on the design choices made in this chapter and their practical
+     consequences.</li>
+<li>Extend the skill you wrote in the AE, ABE, IDs and Env units so that an AI assistant writes interpreters for languages with functions the way this book does: closures, static scoping and fuel.</li>
+</ol>
+
+<div class="paragraph"> </div>
+
+HOW TO USE THIS FILE
+<hr/>
+
+Read the "Ask Claude:" prompts before opening Rocq.  Hold the dialogue first,
+then attempt the Rocq tasks.  Each lemma ends in <span class="inlinecode"><span class="id" title="var">Admitted</span></span>; students who
+complete the proof replace <span class="inlinecode"><span class="id" title="var">Admitted</span></span> with a complete proof.  The file
+compiles as given.
+
+<div class="paragraph"> </div>
+
+Difficulty: ★★ = a few tactic steps, ★★★ = case analysis or induction.
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">String</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">List</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">Arith</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">Lia</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">Bool</span>.<br/>
+<span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <a class="idref" href="plir_rocq_func_shared.html#"><span class="id" title="library">plir_rocq_func_shared</span></a>.<br/>
+<span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <a class="idref" href="plir_func_lecture.html#"><span class="id" title="library">plir_func_lecture</span></a>.<br/>
+
+<br/>
+<span class="id" title="keyword">Local Open</span> <span class="id" title="keyword">Scope</span> <span class="id" title="var">string_scope</span>.<br/>
+<span class="id" title="keyword">Import</span> <span class="id" title="module">ListNotations</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab201"></a><h1 class="section">EXERCISE 1 (★★★): A New Scoping Witness</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+The lecture's <span class="inlinecode"><a class="idref" href="plir_func_lecture.html#scopeTest"><span class="id" title="definition">scopeTest</span></a></span> binds <span class="inlinecode"><span class="id" title="var">n</span></span> twice and shows that the static
+interpreter (<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span>) returns 4 while the dynamic interpreter (<span class="inlinecode"><a class="idref" href="plir_func_lecture.html#evalDyn"><span class="id" title="definition">evalDyn</span></a></span>)
+returns 5.
+
+<div class="paragraph"> </div>
+
+<br/>
+<span class="inlinecode">&nbsp;&nbsp;<a class="idref" href="plir_rocq_ae_shared.html#bind"><span class="id" title="definition">bind</span></a> <span class="id" title="var">n</span> = 1 <span class="id" title="tactic">in</span><br/>
+&nbsp;&nbsp;<a class="idref" href="plir_rocq_ae_shared.html#bind"><span class="id" title="definition">bind</span></a> <span class="id" title="var">f</span> = <span class="id" title="var">lambda</span> <span class="id" title="var">x</span> <span class="id" title="tactic">in</span> <span class="id" title="var">x</span> + <span class="id" title="var">n</span> <span class="id" title="tactic">in</span><br/>
+&nbsp;&nbsp;<a class="idref" href="plir_rocq_ae_shared.html#bind"><span class="id" title="definition">bind</span></a> <span class="id" title="var">n</span> = 2 <span class="id" title="tactic">in</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">f</span> 3
+<div class="paragraph"> </div>
+
+</span>
+<div class="paragraph"> </div>
+
+Here is a <i>different</i> witness, <span class="inlinecode"><a class="idref" href="plir_func_ai_exercises.html#scope2"><span class="id" title="definition">scope2</span></a></span>, built on <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a></span> and a different
+numeric structure:
+
+<div class="paragraph"> </div>
+
+<br/>
+<span class="inlinecode">&nbsp;&nbsp;<a class="idref" href="plir_rocq_ae_shared.html#bind"><span class="id" title="definition">bind</span></a> <span class="id" title="var">y</span> = 10 <span class="id" title="tactic">in</span><br/>
+&nbsp;&nbsp;<a class="idref" href="plir_rocq_ae_shared.html#bind"><span class="id" title="definition">bind</span></a> <span class="id" title="var">f</span>  = <span class="id" title="var">lambda</span> <span class="id" title="var">x</span> <span class="id" title="tactic">in</span> <span class="id" title="var">x</span> - <span class="id" title="var">y</span> <span class="id" title="tactic">in</span><br/>
+&nbsp;&nbsp;<a class="idref" href="plir_rocq_ae_shared.html#bind"><span class="id" title="definition">bind</span></a> <span class="id" title="var">y</span> = 3  <span class="id" title="tactic">in</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">f</span> 100
+<div class="paragraph"> </div>
+
+</span> 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Definition</span> <a id="scope2" class="idref" href="#scope2"><span class="id" title="definition">scope2</span></a> : <a class="idref" href="plir_func_lecture.html#FBAE"><span class="id" title="inductive">FBAE</span></a> :=<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_func_lecture.html#Bind"><span class="id" title="constructor">Bind</span></a> "y" (<a class="idref" href="plir_func_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 10)<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;(<a class="idref" href="plir_func_lecture.html#Bind"><span class="id" title="constructor">Bind</span></a> "f" (<a class="idref" href="plir_func_lecture.html#Lambda"><span class="id" title="constructor">Lambda</span></a> "x" (<a class="idref" href="plir_func_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a> (<a class="idref" href="plir_func_lecture.html#Id"><span class="id" title="constructor">Id</span></a> "x") (<a class="idref" href="plir_func_lecture.html#Id"><span class="id" title="constructor">Id</span></a> "y")))<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(<a class="idref" href="plir_func_lecture.html#Bind"><span class="id" title="constructor">Bind</span></a> "y" (<a class="idref" href="plir_func_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 3)<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(<a class="idref" href="plir_func_lecture.html#App"><span class="id" title="constructor">App</span></a> (<a class="idref" href="plir_func_lecture.html#Id"><span class="id" title="constructor">Id</span></a> "f") (<a class="idref" href="plir_func_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 100)))).<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+Ask Claude:
+<ol>
+<li>"Trace <span class="inlinecode"><a class="idref" href="plir_func_ai_exercises.html#scope2"><span class="id" title="definition">scope2</span></a></span> step by step under <i>static</i> scoping (<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span>).
+     Which value of <span class="inlinecode"><span class="id" title="var">y</span></span> does the closure for <span class="inlinecode"><span class="id" title="var">f</span></span> capture when it is
+     defined?  What does <span class="inlinecode"><span class="id" title="var">f</span></span> <span class="inlinecode">100</span> compute?"</li>
+<li>"Trace <span class="inlinecode"><a class="idref" href="plir_func_ai_exercises.html#scope2"><span class="id" title="definition">scope2</span></a></span> step by step under <i>dynamic</i> scoping (<span class="inlinecode"><a class="idref" href="plir_func_lecture.html#evalDyn"><span class="id" title="definition">evalDyn</span></a></span>).
+     Which value of <span class="inlinecode"><span class="id" title="var">y</span></span> is in scope at the <i>call site</i> <span class="inlinecode"><span class="id" title="var">f</span></span> <span class="inlinecode">100</span>?  What
+     does <span class="inlinecode"><span class="id" title="var">f</span></span> <span class="inlinecode">100</span> compute?"</li>
+<li>"Prove <span class="inlinecode"><a class="idref" href="plir_func_ai_exercises.html#ai1_scope2_static"><span class="id" title="lemma">ai1_scope2_static</span></a></span> and <span class="inlinecode"><a class="idref" href="plir_func_ai_exercises.html#ai1_scope2_dynamic"><span class="id" title="lemma">ai1_scope2_dynamic</span></a></span>.  Both proofs
+     are a single tactic."</li>
+</ol>
+
+<div class="paragraph"> </div>
+
+Verify Claude's predictions before proving them.  If Claude gives the wrong
+answer for either interpreter, ask it to trace the evaluation rule for <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#App"><span class="id" title="constructor">App</span></a></span>
+step by step, paying attention to <i>which</i> environment the closure body runs
+in.
+
+<div class="paragraph"> </div>
+
+<i>Reflect</i>:
+<ol>
+<li>Under static scoping, the closure for <span class="inlinecode"><span class="id" title="var">f</span></span> is formed when <span class="inlinecode"><span class="id" title="var">f</span></span> is
+   <i>defined</i> (inside <span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#bind"><span class="id" title="definition">bind</span></a></span> <span class="inlinecode"><span class="id" title="var">y</span></span> <span class="inlinecode">=</span> <span class="inlinecode">10</span>).  Under dynamic scoping, <span class="inlinecode"><span class="id" title="var">f</span></span> <span class="inlinecode">100</span>
+   runs inside <span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#bind"><span class="id" title="definition">bind</span></a></span> <span class="inlinecode"><span class="id" title="var">y</span></span> <span class="inlinecode">=</span> <span class="inlinecode">3</span>.  Explain in your own words which binding
+   each interpreter uses and why.</li>
+<li>Python and JavaScript both use static scoping for functions.  Ask
+   Claude: is there a mainstream language that uses dynamic scoping by
+   default?  In what kinds of programs is dynamic scoping actually useful?</li>
+<li>Nat.sub in Rocq truncates at zero.  Do the answers 90 and 97 avoid
+   that corner case for <span class="inlinecode"><a class="idref" href="plir_func_ai_exercises.html#scope2"><span class="id" title="definition">scope2</span></a></span>?  What would happen if you wrote
+   <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Id"><span class="id" title="constructor">Id</span></a></span> <span class="inlinecode">&quot;<span class="id" title="var">y</span>&quot;)</span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Id"><span class="id" title="constructor">Id</span></a></span> <span class="inlinecode">&quot;<span class="id" title="var">x</span>&quot;)</span> instead of <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Id"><span class="id" title="constructor">Id</span></a></span> <span class="inlinecode">&quot;<span class="id" title="var">x</span>&quot;)</span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Id"><span class="id" title="constructor">Id</span></a></span> <span class="inlinecode">&quot;<span class="id" title="var">y</span>&quot;)</span>?</li>
+</ol>
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Lemma</span> <a id="ai1_scope2_static" class="idref" href="#ai1_scope2_static"><span class="id" title="lemma">ai1_scope2_static</span></a> : <a class="idref" href="plir_func_lecture.html#eval"><span class="id" title="definition">eval</span></a> <a class="idref" href="plir_func_ai_exercises.html#scope2"><span class="id" title="definition">scope2</span></a> <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_func_lecture.html#NumV"><span class="id" title="constructor">NumV</span></a> 90).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Lemma</span> <a id="ai1_scope2_dynamic" class="idref" href="#ai1_scope2_dynamic"><span class="id" title="lemma">ai1_scope2_dynamic</span></a> : <a class="idref" href="plir_func_lecture.html#evalDyn"><span class="id" title="definition">evalDyn</span></a> 100 <span class="id" title="constructor">nil</span> <a class="idref" href="plir_func_ai_exercises.html#scope2"><span class="id" title="definition">scope2</span></a> <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_func_lecture.html#DNumV"><span class="id" title="constructor">DNumV</span></a> 97).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab202"></a><h1 class="section">EXERCISE 2 (★★★): Elaboration Idempotence</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+The lecture proves two key facts about <span class="inlinecode"><a class="idref" href="plir_func_lecture.html#elab"><span class="id" title="definition">elab</span></a></span>:
+<ol>
+<li><span class="inlinecode"><a class="idref" href="plir_func_lecture.html#elab_bindFree"><span class="id" title="lemma">elab_bindFree</span></a></span>: elaboration always produces a <span class="inlinecode"><span class="id" title="keyword">Bind</span></span>-free term.</li>
+<li><span class="inlinecode"><a class="idref" href="plir_func_lecture.html#elab_preserves"><span class="id" title="lemma">elab_preserves</span></a></span>: elaboration preserves meaning up to lifting <span class="inlinecode"><a class="idref" href="plir_func_lecture.html#elab"><span class="id" title="definition">elab</span></a></span>
+   into values.</li>
+</ol>
+
+<div class="paragraph"> </div>
+
+This exercise asks you to prove a <i>third</i> property: <span class="inlinecode"><a class="idref" href="plir_func_lecture.html#elab"><span class="id" title="definition">elab</span></a></span> is <i>idempotent</i>
+on terms that are already <span class="inlinecode"><span class="id" title="keyword">Bind</span></span>-free.  Together with <span class="inlinecode"><a class="idref" href="plir_func_lecture.html#elab_bindFree"><span class="id" title="lemma">elab_bindFree</span></a></span> this
+will imply <span class="inlinecode"><a class="idref" href="plir_func_lecture.html#elab"><span class="id" title="definition">elab</span></a></span> <span class="inlinecode">(<a class="idref" href="plir_func_lecture.html#elab"><span class="id" title="definition">elab</span></a></span> <span class="inlinecode"><span class="id" title="var">e</span>)</span> <span class="inlinecode">=</span> <span class="inlinecode"><a class="idref" href="plir_func_lecture.html#elab"><span class="id" title="definition">elab</span></a></span> <span class="inlinecode"><span class="id" title="var">e</span></span> for <i>all</i> <span class="inlinecode"><span class="id" title="var">e</span></span>.
+
+<div class="paragraph"> </div>
+
+Ask Claude:
+<ol>
+<li>"Prove <span class="inlinecode"><a class="idref" href="plir_func_ai_exercises.html#ai2_elab_idem"><span class="id" title="lemma">ai2_elab_idem</span></a></span> by induction on <span class="inlinecode"><span class="id" title="var">e</span></span> using the following hints:
+<ul class="doclist">
+<li> <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> and <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Id"><span class="id" title="constructor">Id</span></a></span> cases: <span class="inlinecode"><span class="id" title="tactic">simpl</span>;</span> <span class="inlinecode"><span class="id" title="tactic">reflexivity</span></span>.
+
+</li>
+<li> <span class="inlinecode"><span class="id" title="keyword">Bind</span></span> case: <span class="inlinecode"><a class="idref" href="plir_func_lecture.html#bindFree"><span class="id" title="definition">bindFree</span></a></span> <span class="inlinecode">(<span class="id" title="keyword">Bind</span></span> <span class="inlinecode"><span class="id" title="var">_</span></span> <span class="inlinecode"><span class="id" title="var">_</span></span> <span class="inlinecode"><span class="id" title="var">_</span>)</span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="constructor">false</span></span>, so the hypothesis is
+       false.  Close it with <span class="inlinecode"><span class="id" title="tactic">simpl</span></span> <span class="inlinecode"><span class="id" title="tactic">in</span></span> <span class="inlinecode"><span class="id" title="var">H</span>;</span> <span class="inlinecode"><span class="id" title="tactic">discriminate</span></span>.
+
+</li>
+<li> <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#App"><span class="id" title="constructor">App</span></a></span> cases: split the conjunction in the hypothesis
+       with <span class="inlinecode"><span class="id" title="tactic">apply</span></span> <span class="inlinecode"><span class="id" title="lemma">andb_prop</span></span> <span class="inlinecode"><span class="id" title="tactic">in</span></span> <span class="inlinecode"><span class="id" title="var">H</span>;</span> <span class="inlinecode"><span class="id" title="tactic">destruct</span></span> <span class="inlinecode"><span class="id" title="var">H</span></span> <span class="inlinecode"><span class="id" title="keyword">as</span></span> <span class="inlinecode">[<span class="id" title="var">Hl</span></span> <span class="inlinecode"><span class="id" title="var">Hr</span>]</span>, apply the
+       induction hypotheses, then finish with <span class="inlinecode"><span class="id" title="tactic">simpl</span>;</span> <span class="inlinecode"><span class="id" title="tactic">congruence</span></span>.
+
+</li>
+<li> <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Lambda"><span class="id" title="constructor">Lambda</span></a></span> case: <span class="inlinecode"><a class="idref" href="plir_func_lecture.html#bindFree"><span class="id" title="definition">bindFree</span></a></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Lambda"><span class="id" title="constructor">Lambda</span></a></span> <span class="inlinecode"><span class="id" title="var">i</span></span> <span class="inlinecode"><span class="id" title="var">b</span>)</span> <span class="inlinecode">=</span> <span class="inlinecode"><a class="idref" href="plir_func_lecture.html#bindFree"><span class="id" title="definition">bindFree</span></a></span> <span class="inlinecode"><span class="id" title="var">b</span></span>, so the hypothesis
+       reduces directly; apply the IH and finish with <span class="inlinecode"><span class="id" title="tactic">simpl</span>;</span> <span class="inlinecode"><span class="id" title="tactic">congruence</span></span>.
+
+</li>
+</ul>
+     Do not use <span class="inlinecode"><span class="id" title="tactic">tauto</span></span> or <span class="inlinecode"><span class="id" title="tactic">auto</span></span>.  Name your induction with
+     <span class="inlinecode"><span class="id" title="tactic">induction</span></span> <span class="inlinecode"><span class="id" title="var">e</span></span> <span class="inlinecode"><span class="id" title="keyword">as</span></span> <span class="inlinecode">[<span class="id" title="var">n</span></span> <span class="inlinecode">|</span> <span class="inlinecode"><span class="id" title="var">l</span></span> <span class="inlinecode"><span class="id" title="var">IHl</span></span> <span class="inlinecode"><span class="id" title="var">r</span></span> <span class="inlinecode"><span class="id" title="var">IHr</span></span> <span class="inlinecode">|</span> <span class="inlinecode"><span class="id" title="var">l</span></span> <span class="inlinecode"><span class="id" title="var">IHl</span></span> <span class="inlinecode"><span class="id" title="var">r</span></span> <span class="inlinecode"><span class="id" title="var">IHr</span></span> <span class="inlinecode">|</span> <span class="inlinecode"><span class="id" title="var">i</span></span> <span class="inlinecode"><span class="id" title="var">v</span></span> <span class="inlinecode"><span class="id" title="var">IHv</span></span> <span class="inlinecode"><span class="id" title="var">b</span></span> <span class="inlinecode"><span class="id" title="var">IHb</span></span> <span class="inlinecode">|</span>
+                       <span class="inlinecode"><span class="id" title="var">i</span></span> <span class="inlinecode"><span class="id" title="var">b</span></span> <span class="inlinecode"><span class="id" title="var">IHb</span></span> <span class="inlinecode">|</span> <span class="inlinecode"><span class="id" title="var">f</span></span> <span class="inlinecode"><span class="id" title="var">IHf</span></span> <span class="inlinecode"><span class="id" title="var">a</span></span> <span class="inlinecode"><span class="id" title="var">IHa</span></span> <span class="inlinecode">|</span> <span class="inlinecode"><span class="id" title="var">x</span>]</span>."</li>
+<li>After Claude gives you a proof, check it in Rocq.  If any case is
+     wrong, paste the error message back and ask Claude to fix it.</li>
+<li>"Explain why <span class="inlinecode"><a class="idref" href="plir_func_ai_exercises.html#ai2_elab_idem"><span class="id" title="lemma">ai2_elab_idem</span></a></span> and <span class="inlinecode"><a class="idref" href="plir_func_lecture.html#elab_bindFree"><span class="id" title="lemma">elab_bindFree</span></a></span> together imply that
+     <span class="inlinecode"><a class="idref" href="plir_func_lecture.html#elab"><span class="id" title="definition">elab</span></a></span> <span class="inlinecode">(<a class="idref" href="plir_func_lecture.html#elab"><span class="id" title="definition">elab</span></a></span> <span class="inlinecode"><span class="id" title="var">e</span>)</span> <span class="inlinecode">=</span> <span class="inlinecode"><a class="idref" href="plir_func_lecture.html#elab"><span class="id" title="definition">elab</span></a></span> <span class="inlinecode"><span class="id" title="var">e</span></span> for ALL <span class="inlinecode"><span class="id" title="var">e</span></span>, not just <span class="inlinecode"><span class="id" title="keyword">Bind</span></span>-free ones.
+     Walk me through the argument."</li>
+</ol>
+
+<div class="paragraph"> </div>
+
+<i>Reflect</i>:
+<ol>
+<li>A function <span class="inlinecode"><span class="id" title="var">f</span></span> is a <i>retraction</i> when <span class="inlinecode"><span class="id" title="var">f</span></span> <span class="inlinecode">(<span class="id" title="var">f</span></span> <span class="inlinecode"><span class="id" title="var">x</span>)</span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="var">f</span></span> <span class="inlinecode"><span class="id" title="var">x</span></span> for all <span class="inlinecode"><span class="id" title="var">x</span></span>.
+   <span class="inlinecode"><a class="idref" href="plir_func_lecture.html#elab"><span class="id" title="definition">elab</span></a></span> is a retraction on FBAE terms.  Ask Claude: what other compiler
+   passes have this property, and why is idempotence useful when composing
+   compiler transformations?</li>
+<li><span class="inlinecode"><a class="idref" href="plir_func_lecture.html#elab_preserves"><span class="id" title="lemma">elab_preserves</span></a></span> finds, for each source fuel <span class="inlinecode"><span class="id" title="var">f</span></span>, an elaborated fuel
+   <span class="inlinecode"><span class="id" title="var">f'</span></span> that works — but it cannot promise <span class="inlinecode"><span class="id" title="var">f'</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="var">f</span></span> because each <span class="inlinecode"><span class="id" title="keyword">Bind</span></span>
+   becomes an extra <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#App"><span class="id" title="constructor">App</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Lambda"><span class="id" title="constructor">Lambda</span></a></span> layer.  Ask Claude: could there be a
+   variant of <span class="inlinecode"><a class="idref" href="plir_func_lecture.html#elab"><span class="id" title="definition">elab</span></a></span> that never increases fuel use?  What would it have
+   to do differently?</li>
+</ol>
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Lemma</span> <a id="ai2_elab_idem" class="idref" href="#ai2_elab_idem"><span class="id" title="lemma">ai2_elab_idem</span></a> : <span class="id" title="keyword">∀</span> <a id="e:1" class="idref" href="#e:1"><span class="id" title="binder">e</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_func_lecture.html#bindFree"><span class="id" title="definition">bindFree</span></a> <a class="idref" href="plir_func_ai_exercises.html#e:1"><span class="id" title="variable">e</span></a> <span class="id" title="notation">=</span> <span class="id" title="constructor">true</span> <span class="id" title="notation">→</span><br/>
+&nbsp;&nbsp;<a class="idref" href="plir_func_lecture.html#elab"><span class="id" title="definition">elab</span></a> <a class="idref" href="plir_func_ai_exercises.html#e:1"><span class="id" title="variable">e</span></a> <span class="id" title="notation">=</span> <a class="idref" href="plir_func_ai_exercises.html#e:1"><span class="id" title="variable">e</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab203"></a><h1 class="section">EXERCISE 3 (★★): <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Lambda"><span class="id" title="constructor">Lambda</span></a></span> as a Variable Binder</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+FBAE has two binders: <span class="inlinecode"><span class="id" title="keyword">Bind</span></span> <span class="inlinecode"><span class="id" title="var">i</span></span> <span class="inlinecode"><span class="id" title="var">v</span></span> <span class="inlinecode"><span class="id" title="var">b</span></span> (from earlier chapters) and <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Lambda"><span class="id" title="constructor">Lambda</span></a></span> <span class="inlinecode"><span class="id" title="var">i</span></span> <span class="inlinecode"><span class="id" title="var">b</span></span>
+(new here).  Both prevent <span class="inlinecode"><a class="idref" href="plir_func_lecture.html#free_in"><span class="id" title="definition">free_in</span></a></span> from descending into <span class="inlinecode"><span class="id" title="var">b</span></span> when the outer
+variable name matches <span class="inlinecode"><span class="id" title="var">i</span></span>:
+
+<div class="paragraph"> </div>
+
+<br/>
+<span class="inlinecode">&nbsp;&nbsp;<a class="idref" href="plir_func_lecture.html#free_in"><span class="id" title="definition">free_in</span></a> <span class="id" title="var">x</span> (<span class="id" title="keyword">Bind</span>  <span class="id" title="var">i</span> <span class="id" title="var">_</span> <span class="id" title="var">b</span>) = ... || <span class="id" title="keyword">if</span> <span class="id" title="var">x</span> = <span class="id" title="var">i</span> <span class="id" title="keyword">then</span> <span class="id" title="constructor">false</span> <span class="id" title="keyword">else</span> <a class="idref" href="plir_func_lecture.html#free_in"><span class="id" title="definition">free_in</span></a> <span class="id" title="var">x</span> <span class="id" title="var">b</span><br/>
+&nbsp;&nbsp;<a class="idref" href="plir_func_lecture.html#free_in"><span class="id" title="definition">free_in</span></a> <span class="id" title="var">x</span> (<a class="idref" href="plir_rsemon_lecture.html#Lambda"><span class="id" title="constructor">Lambda</span></a> <span class="id" title="var">i</span>   <span class="id" title="var">b</span>) =        <span class="id" title="keyword">if</span> <span class="id" title="var">x</span> = <span class="id" title="var">i</span> <span class="id" title="keyword">then</span> <span class="id" title="constructor">false</span> <span class="id" title="keyword">else</span> <a class="idref" href="plir_func_lecture.html#free_in"><span class="id" title="definition">free_in</span></a> <span class="id" title="var">x</span> <span class="id" title="var">b</span>
+<div class="paragraph"> </div>
+
+</span>
+<div class="paragraph"> </div>
+
+Three lemmas make this precise.
+
+<div class="paragraph"> </div>
+
+Ask Claude:
+<ol>
+<li>"Prove <span class="inlinecode"><a class="idref" href="plir_func_ai_exercises.html#ai3a_lambda_binds_itself"><span class="id" title="lemma">ai3a_lambda_binds_itself</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_func_ai_exercises.html#ai3b_lambda_other"><span class="id" title="lemma">ai3b_lambda_other</span></a></span>, and
+     <span class="inlinecode"><a class="idref" href="plir_func_ai_exercises.html#ai3c_free_app"><span class="id" title="lemma">ai3c_free_app</span></a></span> using only <span class="inlinecode"><span class="id" title="tactic">simpl</span></span>, <span class="inlinecode"><span class="id" title="tactic">rewrite</span></span>, <span class="inlinecode"><span class="id" title="tactic">reflexivity</span></span>, and the
+     lemma <span class="inlinecode"><a class="idref" href="plir_rocq_ids_shared.html#string_eqb_refl"><span class="id" title="lemma">string_eqb_refl</span></a></span>.  For <span class="inlinecode"><a class="idref" href="plir_ae_ai_exercises.html#ai3b"><span class="id" title="lemma">ai3b</span></a></span>, the hypothesis is
+     <span class="inlinecode"><span class="id" title="var">H</span></span> <span class="inlinecode">:</span> <span class="inlinecode"><span class="id" title="var">String.eqb</span></span> <span class="inlinecode"><span class="id" title="var">x</span></span> <span class="inlinecode"><span class="id" title="var">i</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="constructor">false</span></span>."</li>
+<li>After Claude gives the proofs, ask: "Why must <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Lambda"><span class="id" title="constructor">Lambda</span></a></span> stop the
+     <span class="inlinecode"><a class="idref" href="plir_func_lecture.html#free_in"><span class="id" title="definition">free_in</span></a></span> scan when the parameter name matches?  What would go wrong
+     during substitution or evaluation if <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Lambda"><span class="id" title="constructor">Lambda</span></a></span> did not bind its
+     parameter?"</li>
+<li>"Compare the <span class="inlinecode"><span class="id" title="keyword">Bind</span></span> and <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Lambda"><span class="id" title="constructor">Lambda</span></a></span> cases in <span class="inlinecode"><a class="idref" href="plir_func_lecture.html#free_in"><span class="id" title="definition">free_in</span></a></span>.  The <span class="inlinecode"><span class="id" title="keyword">Bind</span></span> case
+     scans the bound expression <span class="inlinecode"><span class="id" title="var">v</span></span> even when <span class="inlinecode"><span class="id" title="var">x</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="var">i</span></span>, but <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Lambda"><span class="id" title="constructor">Lambda</span></a></span> has no
+     such component.  What does this tell us about the difference between
+     <span class="inlinecode"><span class="id" title="keyword">let</span></span> <span class="inlinecode"><span class="id" title="var">x</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="var">v</span></span> <span class="inlinecode"><span class="id" title="tactic">in</span></span> <span class="inlinecode"><span class="id" title="var">b</span></span> and <span class="inlinecode"><span class="id" title="var">lambda</span></span> <span class="inlinecode"><span class="id" title="var">x</span></span> <span class="inlinecode"><span class="id" title="tactic">in</span></span> <span class="inlinecode"><span class="id" title="var">b</span></span> as binding constructs?"</li>
+</ol>
+
+<div class="paragraph"> </div>
+
+<i>Reflect</i>:
+<ol>
+<li><span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Lambda"><span class="id" title="constructor">Lambda</span></a></span> <span class="inlinecode"><span class="id" title="var">i</span></span> <span class="inlinecode"><span class="id" title="var">b</span></span> binds <span class="inlinecode"><span class="id" title="var">i</span></span> in <span class="inlinecode"><span class="id" title="var">b</span></span> with no counterpart to the <span class="inlinecode"><span class="id" title="var">v</span></span> in
+   <span class="inlinecode"><span class="id" title="keyword">Bind</span></span> <span class="inlinecode"><span class="id" title="var">i</span></span> <span class="inlinecode"><span class="id" title="var">v</span></span> <span class="inlinecode"><span class="id" title="var">b</span></span>.  Ask Claude: what language term corresponds to the
+   "value" of a lambda parameter, and when does that value become known
+   relative to the definition of the lambda?</li>
+<li>The elaboration <span class="inlinecode"><span class="id" title="keyword">Bind</span></span> <span class="inlinecode"><span class="id" title="var">i</span></span> <span class="inlinecode"><span class="id" title="var">v</span></span> <span class="inlinecode"><span class="id" title="var">b</span></span> <span class="inlinecode">~&gt;</span> <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#App"><span class="id" title="constructor">App</span></a></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Lambda"><span class="id" title="constructor">Lambda</span></a></span> <span class="inlinecode"><span class="id" title="var">i</span></span> <span class="inlinecode"><span class="id" title="var">b</span>)</span> <span class="inlinecode"><span class="id" title="var">v</span></span> moves <span class="inlinecode"><span class="id" title="var">v</span></span> from
+   inside the binder to the argument position of an <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#App"><span class="id" title="constructor">App</span></a></span>.  Ask Claude
+   how this shift is reflected in <span class="inlinecode"><a class="idref" href="plir_func_lecture.html#free_in"><span class="id" title="definition">free_in</span></a></span>: does elaboration change
+   which variables appear free?</li>
+</ol>
+ 
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Lambda"><span class="id" title="constructor">Lambda</span></a></span> <span class="inlinecode"><span class="id" title="var">i</span></span> <span class="inlinecode"><span class="id" title="var">b</span></span> is a binder: <span class="inlinecode"><span class="id" title="var">i</span></span> is not free in <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Lambda"><span class="id" title="constructor">Lambda</span></a></span> <span class="inlinecode"><span class="id" title="var">i</span></span> <span class="inlinecode"><span class="id" title="var">b</span></span>.
+Hint: <span class="inlinecode"><span class="id" title="tactic">simpl</span>;</span> <span class="inlinecode"><span class="id" title="tactic">rewrite</span></span> <span class="inlinecode"><a class="idref" href="plir_rocq_ids_shared.html#string_eqb_refl"><span class="id" title="lemma">string_eqb_refl</span></a>;</span> <span class="inlinecode"><span class="id" title="tactic">reflexivity</span></span>.
+ 
+</div>
+<div class="code">
+<span class="id" title="keyword">Lemma</span> <a id="ai3a_lambda_binds_itself" class="idref" href="#ai3a_lambda_binds_itself"><span class="id" title="lemma">ai3a_lambda_binds_itself</span></a> : <span class="id" title="keyword">∀</span> <a id="i:2" class="idref" href="#i:2"><span class="id" title="binder">i</span></a> <a id="b:3" class="idref" href="#b:3"><span class="id" title="binder">b</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_func_lecture.html#free_in"><span class="id" title="definition">free_in</span></a> <a class="idref" href="plir_func_ai_exercises.html#i:2"><span class="id" title="variable">i</span></a> (<a class="idref" href="plir_func_lecture.html#Lambda"><span class="id" title="constructor">Lambda</span></a> <a class="idref" href="plir_func_ai_exercises.html#i:2"><span class="id" title="variable">i</span></a> <a class="idref" href="plir_func_ai_exercises.html#b:3"><span class="id" title="variable">b</span></a>) <span class="id" title="notation">=</span> <span class="id" title="constructor">false</span>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+When <span class="inlinecode"><span class="id" title="var">x</span></span> is not the lambda parameter, <span class="inlinecode"><a class="idref" href="plir_func_lecture.html#free_in"><span class="id" title="definition">free_in</span></a></span> passes through to the body.
+Hint: <span class="inlinecode"><span class="id" title="tactic">simpl</span>;</span> <span class="inlinecode"><span class="id" title="tactic">rewrite</span></span> <span class="inlinecode"><span class="id" title="var">H</span>;</span> <span class="inlinecode"><span class="id" title="tactic">reflexivity</span></span>, where <span class="inlinecode"><span class="id" title="var">H</span></span> <span class="inlinecode">:</span> <span class="inlinecode"><span class="id" title="var">String.eqb</span></span> <span class="inlinecode"><span class="id" title="var">x</span></span> <span class="inlinecode"><span class="id" title="var">i</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="constructor">false</span></span>.
+ 
+</div>
+<div class="code">
+<span class="id" title="keyword">Lemma</span> <a id="ai3b_lambda_other" class="idref" href="#ai3b_lambda_other"><span class="id" title="lemma">ai3b_lambda_other</span></a> : <span class="id" title="keyword">∀</span> <a id="x:4" class="idref" href="#x:4"><span class="id" title="binder">x</span></a> <a id="i:5" class="idref" href="#i:5"><span class="id" title="binder">i</span></a> <a id="b:6" class="idref" href="#b:6"><span class="id" title="binder">b</span></a>,<br/>
+&nbsp;&nbsp;<span class="id" title="definition">String.eqb</span> <a class="idref" href="plir_func_ai_exercises.html#x:4"><span class="id" title="variable">x</span></a> <a class="idref" href="plir_func_ai_exercises.html#i:5"><span class="id" title="variable">i</span></a> <span class="id" title="notation">=</span> <span class="id" title="constructor">false</span> <span class="id" title="notation">→</span><br/>
+&nbsp;&nbsp;<a class="idref" href="plir_func_lecture.html#free_in"><span class="id" title="definition">free_in</span></a> <a class="idref" href="plir_func_ai_exercises.html#x:4"><span class="id" title="variable">x</span></a> (<a class="idref" href="plir_func_lecture.html#Lambda"><span class="id" title="constructor">Lambda</span></a> <a class="idref" href="plir_func_ai_exercises.html#i:5"><span class="id" title="variable">i</span></a> <a class="idref" href="plir_func_ai_exercises.html#b:6"><span class="id" title="variable">b</span></a>) <span class="id" title="notation">=</span> <a class="idref" href="plir_func_lecture.html#free_in"><span class="id" title="definition">free_in</span></a> <a class="idref" href="plir_func_ai_exercises.html#x:4"><span class="id" title="variable">x</span></a> <a class="idref" href="plir_func_ai_exercises.html#b:6"><span class="id" title="variable">b</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#App"><span class="id" title="constructor">App</span></a></span> is not a binder: both sub-expressions contribute free variables.
+Hint: <span class="inlinecode"><span class="id" title="tactic">reflexivity</span></span>.
+ 
+</div>
+<div class="code">
+<span class="id" title="keyword">Lemma</span> <a id="ai3c_free_app" class="idref" href="#ai3c_free_app"><span class="id" title="lemma">ai3c_free_app</span></a> : <span class="id" title="keyword">∀</span> <a id="x:7" class="idref" href="#x:7"><span class="id" title="binder">x</span></a> <a id="f:8" class="idref" href="#f:8"><span class="id" title="binder">f</span></a> <a id="a:9" class="idref" href="#a:9"><span class="id" title="binder">a</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_func_lecture.html#free_in"><span class="id" title="definition">free_in</span></a> <a class="idref" href="plir_func_ai_exercises.html#x:7"><span class="id" title="variable">x</span></a> (<a class="idref" href="plir_func_lecture.html#App"><span class="id" title="constructor">App</span></a> <a class="idref" href="plir_func_ai_exercises.html#f:8"><span class="id" title="variable">f</span></a> <a class="idref" href="plir_func_ai_exercises.html#a:9"><span class="id" title="variable">a</span></a>) <span class="id" title="notation">=</span> <a class="idref" href="plir_func_lecture.html#free_in"><span class="id" title="definition">free_in</span></a> <a class="idref" href="plir_func_ai_exercises.html#x:7"><span class="id" title="variable">x</span></a> <a class="idref" href="plir_func_ai_exercises.html#f:8"><span class="id" title="variable">f</span></a> <span class="id" title="notation">||</span> <a class="idref" href="plir_func_lecture.html#free_in"><span class="id" title="definition">free_in</span></a> <a class="idref" href="plir_func_ai_exercises.html#x:7"><span class="id" title="variable">x</span></a> <a class="idref" href="plir_func_ai_exercises.html#a:9"><span class="id" title="variable">a</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab204"></a><h1 class="section">EXERCISE 4 (Written): Language Design Dialogue</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+This exercise has no Rocq proof task.  Hold a dialogue with Claude and write a
+short reflection covering all four questions.
+
+<div class="paragraph"> </div>
+
+Ask Claude:
+<ol>
+<li>"FBAE has both a substitution interpreter <span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#evalS"><span class="id" title="definition">evalS</span></a></span> and a closure-based
+     environment interpreter <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span>, and the lecture proves they agree on
+     first-order programs.  Which design would you choose for a real language
+     implementation, and why?  What does each make easier or harder to reason
+     about formally?"</li>
+<li>"The <span class="inlinecode"><a class="idref" href="plir_func_lecture.html#elab"><span class="id" title="definition">elab</span></a></span> function desugars <span class="inlinecode"><span class="id" title="keyword">Bind</span></span> into <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#App"><span class="id" title="constructor">App</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Lambda"><span class="id" title="constructor">Lambda</span></a></span>, and
+     <span class="inlinecode"><a class="idref" href="plir_func_lecture.html#elab_preserves"><span class="id" title="lemma">elab_preserves</span></a></span> certifies this is correct.  This means <span class="inlinecode"><span class="id" title="keyword">Bind</span></span> is not
+     truly primitive.  Can you name a real programming language specification
+     that defines <span class="inlinecode"><span class="id" title="keyword">let</span></span> <span class="inlinecode"><span class="id" title="var">x</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="var">v</span></span> <span class="inlinecode"><span class="id" title="tactic">in</span></span> <span class="inlinecode"><span class="id" title="var">b</span></span> as syntactic sugar for <span class="inlinecode">(<span class="id" title="keyword">fun</span></span> <span class="inlinecode"><span class="id" title="var">x</span></span> <span class="inlinecode">→</span> <span class="inlinecode"><span class="id" title="var">b</span>)</span> <span class="inlinecode"><span class="id" title="var">v</span></span>,
+     or where the semantics says something equivalent?"</li>
+<li>"FBAE's <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span> is strict: it evaluates the argument before passing it
+     to the function.  <span class="inlinecode"><a class="idref" href="plir_rec_lecture.html#evalL"><span class="id" title="definition">evalL</span></a></span> is lazy: arguments become thunks forced on
+     demand.  Name one mainstream language that uses lazy evaluation by
+     default and describe one practical advantage this gives that strict
+     evaluation cannot provide."</li>
+<li>"The <span class="inlinecode"><a class="idref" href="plir_rec_lecture.html#omega"><span class="id" title="definition">omega</span></a></span> term diverges under both <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span> and <span class="inlinecode"><a class="idref" href="plir_rec_lecture.html#evalL"><span class="id" title="definition">evalL</span></a></span>.  Yet in
+     <span class="inlinecode"><a class="idref" href="plir_rec_lecture.html#evalL"><span class="id" title="definition">evalL</span></a></span>, binding <span class="inlinecode"><a class="idref" href="plir_rec_lecture.html#omega"><span class="id" title="definition">omega</span></a></span> to <span class="inlinecode"><span class="id" title="var">z</span></span> and never using <span class="inlinecode"><span class="id" title="var">z</span></span> terminates.  Does
+     lazy evaluation <i>avoid</i> divergence or merely <i>defer</i> it?  Give an
+     example of a term that terminates under lazy evaluation but diverges
+     under strict evaluation, and explain why."</li>
+</ol>
+
+<div class="paragraph"> </div>
+
+Write your reflection as a comment below in your own words.  You do not need
+to reproduce Claude's answers verbatim; synthesise them into an explanation
+you could give to a classmate.
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="comment">(*<br/>
+&nbsp;&nbsp;STUDENT&nbsp;REFLECTION&nbsp;(replace&nbsp;this&nbsp;comment&nbsp;with&nbsp;your&nbsp;answer&nbsp;after&nbsp;the&nbsp;dialogue):<br/>
+<br/>
+&nbsp;&nbsp;(1)&nbsp;Substitution&nbsp;interpreter&nbsp;vs&nbsp;closure&nbsp;interpreter&nbsp;—&nbsp;design&nbsp;tradeoffs:<br/>
+<br/>
+&nbsp;&nbsp;(2)&nbsp;<span class="inlinecode"><span class="id" title="keyword">Bind</span></span>&nbsp;as&nbsp;syntactic&nbsp;sugar&nbsp;in&nbsp;a&nbsp;real&nbsp;language:<br/>
+<br/>
+&nbsp;&nbsp;(3)&nbsp;Lazy&nbsp;evaluation&nbsp;in&nbsp;a&nbsp;real&nbsp;language&nbsp;—&nbsp;one&nbsp;practical&nbsp;advantage:<br/>
+<br/>
+&nbsp;&nbsp;(4)&nbsp;Lazy&nbsp;evaluation&nbsp;and&nbsp;divergence&nbsp;—&nbsp;avoidance&nbsp;vs&nbsp;deferral:<br/>
+*)</span><br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab205"></a><h1 class="section">EXERCISE 5 (★★★★, Written): Extend Your Skill for Functions</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+In the AE unit you wrote a <i>skill</i> that makes an AI assistant create and
+extend interpreters the way this book does, and the ABE, IDs and Env units
+extended it.  Do not start a new one.  Extend the skill you already have.
+
+<div class="paragraph"> </div>
+
+Func adds functions.  A function value has to remember the bindings in force
+where it was written, so a value is now a <i>closure</i>, and a call runs the
+closure's body in the closure's own bindings, not the caller's: scoping is
+static.  The body of a call is not a subterm of the call, so the interpreter is
+no longer a structural recursion.  It takes a <i>fuel</i> again, which the Env
+chapter let you drop, and a skill that still says "never use fuel" is now wrong
+for these requests.  It is not wrong for every request: the Env interpreter and
+its lecture are still in the project, and a language with no functions still
+wants no fuel.  Your skill has to say when each design applies.  The assistant
+can only learn this from the project's own files, as in the earlier units.
+
+<div class="paragraph"> </div>
+
+The chapter has more than one interpreter: the substitution interpreter <span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#evalS"><span class="id" title="definition">evalS</span></a></span>,
+the closure interpreter <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span>, the dynamically scoped <span class="inlinecode"><a class="idref" href="plir_func_lecture.html#evalDyn"><span class="id" title="definition">evalDyn</span></a></span> and the lazy
+<span class="inlinecode"><a class="idref" href="plir_rec_lecture.html#evalL"><span class="id" title="definition">evalL</span></a></span>.  Which of them a request wants is part of what you have to find out.
+
+<div class="paragraph"> </div>
+
+The working guide, practice requests and scripts are in
+<span class="inlinecode"><span class="id" title="var">skill_unit</span>/<span class="id" title="var">Func</span>/<span class="id" title="var">student</span>/</span>.  This file gives the shape of the work and the
+questions you answer.
+
+<div class="paragraph"> </div>
+
+<i>Part A: Find what is new</i>.  Read <span class="inlinecode"><span class="id" title="var">plir_func_lecture.v</span></span> and Exercises 1 to 4
+above as an author, not a student.  List what the files do that the
+mathematics does not require and that your skill does not yet say, and which
+earlier rules they replace or narrow.  For each item, note which kinds of task
+it applies to.
+
+<div class="paragraph"> </div>
+
+<i>Part B: Run the skill you have</i>.  Run your skill from the Env unit,
+unchanged, on the three Func practice requests.  Record what each output gets
+wrong, and which of those faults are missing rules and which are old rules
+applied where they no longer fit.
+
+<div class="paragraph"> </div>
+
+<i>Part C: Extend the skill</i>.  Add what Func introduces, one separate rule at a
+time, each saying when it applies.  After each change, run the Func practice
+requests again.  Then run the AE, ABE, IDs and Env practice requests with the
+extended skill.  A rule added for Func that breaks an earlier task is a scoping
+fault, and you should fix it before you finish.  Delete instructions that
+change nothing, since the skill has to keep growing through later chapters.
+
+<div class="paragraph"> </div>
+
+<i>Part D: Reflect</i>.
+
+<div class="paragraph"> </div>
+
+<ol>
+<li>Which old rule did the assistant apply wrongly on a Func task, or which new rule conflicted with an old one?  How did you change the scope of the rule?</li>
+<li>A function body can run in the closure's bindings or in the caller's.  Asked for an interpreter with functions, what does the assistant do without guidance?  What does your skill tell it to do, and what in the lecture justifies that choice?  Which example would catch the wrong choice?</li>
+<li>A theorem that compiles can still be weaker than the one you wanted.  For fuel monotonicity of an interpreter you asked for, give a weaker statement that also compiles, and say whether a script could catch it or only a reader.</li>
+<li>Ask the assistant to prove that one more unit of fuel never changes the answer, for every fuel, environment and term: <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span> <span class="inlinecode">(<span class="id" title="constructor">S</span></span> <span class="inlinecode"><span class="id" title="var">f</span>)</span> <span class="inlinecode"><span class="id" title="var">env</span></span> <span class="inlinecode"><span class="id" title="var">e</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span> <span class="inlinecode"><span class="id" title="var">f</span></span> <span class="inlinecode"><span class="id" title="var">env</span></span> <span class="inlinecode"><span class="id" title="var">e</span></span>.  What does your skill make it do?  Under what hypothesis is the claim true, and should your skill ask for that lemma too?</li>
+</ol>
+
+<div class="paragraph"> </div>
+
+<i>Deliverables</i>: the extended <span class="inlinecode"><span class="id" title="var">SKILL.md</span></span>; a table of the new rules, each
+with when it applies, whether your earlier skill already got it right, and how
+a script could check it; a note on the AE, ABE, IDs and Env regression run; and
+your written answers below.
+
+<div class="paragraph"> </div>
+
+<i>Grading</i>: your instructor runs your extended skill, and runs no skill, on
+tasks you have not seen, and scores the output against the house rules.
+The AE, ABE, IDs and Env tasks are run again, so a skill that breaks them loses
+credit.  A skill earns credit for the rules the assistant now follows that it
+did not follow before, not for proofs that would have compiled anyway.
+ 
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+STUDENT ANSWER (replace this text with your rule table and prose):
+
+<div class="paragraph"> </div>
+
+New rules (rule / when it applies / did the earlier skill already cover it? /
+how a script could check it):
+
+<div class="paragraph"> </div>
+
+AE, ABE, IDs and Env regression run: ...
+
+<div class="paragraph"> </div>
+
+Part D (1) An old rule applied wrongly: ...
+
+<div class="paragraph"> </div>
+
+Part D (2) Closure bindings or caller bindings: the assistant ... and my skill
+says ...
+
+<div class="paragraph"> </div>
+
+Part D (3) A weaker monotonicity statement that also compiles: ...
+
+<div class="paragraph"> </div>
+
+Part D (4) For <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span> <span class="inlinecode">(<span class="id" title="constructor">S</span></span> <span class="inlinecode"><span class="id" title="var">f</span>)</span> <span class="inlinecode"><span class="id" title="var">env</span></span> <span class="inlinecode"><span class="id" title="var">e</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span> <span class="inlinecode"><span class="id" title="var">f</span></span> <span class="inlinecode"><span class="id" title="var">env</span></span> <span class="inlinecode"><span class="id" title="var">e</span></span>, my skill makes the
+assistant ...
+ 
+</div>
+<div class="code">
+</div>
+</div><!-- #main -->
+<div id="sitefooter">
+A machine-checked development of programming languages in the Rocq&nbsp;prover
+(EECS&nbsp;662, University of Kansas). Generated from the Rocq sources with coqdoc.
+</div>
+</div><!-- #page -->
+</body>
+</html>

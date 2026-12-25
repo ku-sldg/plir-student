@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="preconnect" href="https://rsms.me/"/>
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css"/>
+<link href="coqdoc.css" rel="stylesheet" type="text/css"/>
+<title>Programming Languages in Rocq</title>
+</head>
+<body>
+<div id="page">
+<div id="topnav"><div class="navwrap">
+<a class="brand" href="index.html">Programming Languages in Rocq</a>
+<a href="index.html">Home</a>
+<a href="toc.html">Contents</a>
+</div></div>
+<div id="main">
+<h1 class="libtitle">plir_state_summary</h1>
+
+<div class="code">
+</div>
+
+<div class="doc">
+PLIH in Rocq: State (Mutable State) Module
+Complete Summary and Organization
+
+<div class="paragraph"> </div>
+
+Documentation only - no Rocq code, so this file compiles trivially.
+
+<div class="paragraph"> </div>
+
+FILES (in State/):
+<ol>
+<li>plir_rocq_state_shared.v      -- shared infra (re-exports Rec) + the store plumbing <span class="inlinecode"><a class="idref" href="plir_rocq_state_shared.html#update_at"><span class="id" title="definition">update_at</span></a></span></li>
+<li>plir_state_lecture.v          -- lecture: cells, store threading, mutable vars, state + recursion</li>
+<li>plir_state_exercises.v        -- student problem set (Admitted stubs)</li>
+<li>plir_state_summary.v          -- this file</li>
+</ol>
+
+<div class="paragraph"> </div>
+
+Source chapter (PLIH, Haskell):
+  https://ku-sldg.github.io/plih//state/
+ 
+<div class="paragraph"> </div>
+
+<a id="lab368"></a><h1 class="section">QUICK START</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+FOR STUDENTS:
+<ol>
+<li>Finish the Rec chapter first - this chapter reuses FBAEC's arithmetic, conditional, closures, the fuel-driven interpreter, and the Z combinator, and adds mutation on top.</li>
+<li>Read plir_state_lecture.v.</li>
+<li>Work plir_state_exercises.v (<span class="inlinecode"><span class="id" title="var">Admitted</span></span> -&gt; <span class="inlinecode"><span class="id" title="keyword">Qed</span></span>).</li>
+</ol>
+ 
+<div class="paragraph"> </div>
+
+<a id="lab369"></a><h1 class="section">SUGGESTED LECTURE SCHEDULE (75-MINUTE TUE/THU)</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+Three meetings (one and a half weeks of Tue/Thu).
+
+<div class="paragraph"> </div>
+
+Week 1, Tue: Sections 1-3 (FBAES syntax, values and the store, the
+  store-threading interpreter).  Assign exercise Part 1.
+Week 1, Thu: Sections 4-6 (running the basics, fuel monotonicity that
+  preserves the store, mutable variables as a derived form).  Assign
+  Part 2.
+Week 2, Tue: Sections 7-10 (state meets recursion, concrete syntax,
+  the while loop, pointer variables).  Assign Parts 3-4.
+ 
+<div class="paragraph"> </div>
+
+<a id="lab370"></a><h1 class="section">THE BIG IDEA</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+Every earlier language had <i>immutable</i> bindings: an environment only ever
+grows, a stored value never changes.  <i>Mutable state</i> needs a second
+structure - a <i>store</i> (a heap of reference cells) - that can be <i>read and
+written</i>.  Because it is written, the store cannot be threaded implicitly
+like the read-only environment: the interpreter must take a store <i>in</i> and
+hand a possibly-changed store back <i>out</i>, so it returns a (value, store)
+<i>pair</i> and passes each subexpression the store its predecessor left.
+
+<div class="paragraph"> </div>
+
+The primitive is the <i>reference cell</i>:
+<ul class="doclist">
+<li> <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#New"><span class="id" title="constructor">New</span></a></span> <span class="inlinecode"><span class="id" title="var">e</span></span>      allocate a fresh cell, return its <i>location</i>;
+
+</li>
+<li> <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Deref"><span class="id" title="constructor">Deref</span></a></span> <span class="inlinecode"><span class="id" title="var">e</span></span>    read the cell a location points to;
+
+</li>
+<li> <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Assign"><span class="id" title="constructor">Assign</span></a></span> <span class="inlinecode"><span class="id" title="var">l</span></span> <span class="inlinecode"><span class="id" title="var">e</span></span> overwrite that cell;
+
+</li>
+<li> <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Seq"><span class="id" title="constructor">Seq</span></a></span> <span class="inlinecode"><span class="id" title="var">a</span></span> <span class="inlinecode"><span class="id" title="var">b</span></span>    run <span class="inlinecode"><span class="id" title="var">a</span></span> for its store-effect, then <span class="inlinecode"><span class="id" title="var">b</span></span>.
+
+</li>
+</ul>
+
+<div class="paragraph"> </div>
+
+<i>Mutable variables</i> are then just a <i>derived form</i> - a name bound to a cell
+(<span class="inlinecode"><a class="idref" href="plir_state_lecture.html#MutBind"><span class="id" title="definition">MutBind</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_state_lecture.html#Get"><span class="id" title="definition">Get</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_state_lecture.html#SetVar"><span class="id" title="definition">SetVar</span></a></span> = sugar over <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#New"><span class="id" title="constructor">New</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Deref"><span class="id" title="constructor">Deref</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Assign"><span class="id" title="constructor">Assign</span></a></span>) - and
+<i>aliasing</i> (two names, one cell) falls out for free, something immutable
+<span class="inlinecode"><span class="id" title="keyword">Bind</span></span> can never express.
+ 
+<div class="paragraph"> </div>
+
+<a id="lab371"></a><h1 class="section">WHAT CARRIES OVER, WHAT IS NEW</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+CARRIES OVER FROM Rec:
+<ul class="doclist">
+<li> the FBAEC core (arithmetic, <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#IsZero"><span class="id" title="constructor">IsZero</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#If"><span class="id" title="constructor">If</span></a></span>, closures);
+
+</li>
+<li> <i>fuel</i>-driven partial interpretation and <i>fuel monotonicity</i>;
+
+</li>
+<li> the Z fixpoint combinator for recursion.
+
+</li>
+</ul>
+
+<div class="paragraph"> </div>
+
+NEW HERE:
+<ul class="doclist">
+<li> <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#FBAES"><span class="id" title="inductive">FBAES</span></a></span> = FBAEC + <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Seq"><span class="id" title="constructor">Seq</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#New"><span class="id" title="constructor">New</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Deref"><span class="id" title="constructor">Deref</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Assign"><span class="id" title="constructor">Assign</span></a></span>;
+
+</li>
+<li> locations <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#LocV"><span class="id" title="constructor">LocV</span></a></span> in the value domain, and the <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Store"><span class="id" title="definition">Store</span></a></span>;
+
+</li>
+<li> the <i>store-threading</i> interpreter returning (value, store);
+
+</li>
+<li> mutable variables as a derived form, and <i>aliasing</i>;
+
+</li>
+<li> the store plumbing <span class="inlinecode"><a class="idref" href="plir_rocq_state_shared.html#update_at"><span class="id" title="definition">update_at</span></a></span> with its length/read lemmas.
+
+</li>
+</ul>
+ 
+<div class="paragraph"> </div>
+
+<a id="lab372"></a><h1 class="section">KEY DEFINITIONS AND RESULTS</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+  <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#FBAES"><span class="id" title="inductive">FBAES</span></a></span>        -- syntax (Section 1)
+  <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#RVal"><span class="id" title="inductive">RVal</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Store"><span class="id" title="definition">Store</span></a></span> -- values (with <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#LocV"><span class="id" title="constructor">LocV</span></a></span>) and the store (Section 2)
+  <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span>/<span class="inlinecode"><span class="id" title="tactic">eval</span></span> -- store-threading interpreter + wrapper (Section 3)
+  <span class="inlinecode"><a class="idref" href="plir_state_lecture.html#evalM_mono"><span class="id" title="lemma">evalM_mono</span></a></span>   -- fuel monotonicity, preserving the store (Section 5)
+  <span class="inlinecode"><a class="idref" href="plir_state_lecture.html#MutBind"><span class="id" title="definition">MutBind</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_state_lecture.html#Get"><span class="id" title="definition">Get</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_state_lecture.html#SetVar"><span class="id" title="definition">SetVar</span></a></span> -- mutable variables as sugar (Section 6)
+  <span class="inlinecode"><a class="idref" href="plir_state_lecture.html#ev_aliasing"><span class="id" title="definition">ev_aliasing</span></a></span>  -- two names, one cell (Section 6)
+  <span class="inlinecode"><a class="idref" href="plir_state_lecture.html#Zc"><span class="id" title="definition">Zc</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_state_lecture.html#incTo"><span class="id" title="definition">incTo</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_state_lecture.html#counterProg"><span class="id" title="definition">counterProg</span></a></span> -- state meets recursion (Section 7)
+  <span class="inlinecode"><a class="idref" href="plir_rocq_state_shared.html#update_at"><span class="id" title="definition">update_at</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_rocq_state_shared.html#update_at_length"><span class="id" title="lemma">update_at_length</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_rocq_state_shared.html#nth_error_snoc"><span class="id" title="lemma">nth_error_snoc</span></a></span> -- store plumbing
+  concrete syntax -- FBAES notation parser (Section 8): Rec's grammar
+    plus <span class="inlinecode"><span class="id" title="var">new</span></span> <span class="inlinecode"><span class="id" title="var">e</span></span>, <span class="inlinecode">!</span> <span class="inlinecode"><span class="id" title="var">e</span></span>, <span class="inlinecode"><span class="id" title="var">l</span></span> <span class="inlinecode">:=</span> <span class="inlinecode"><span class="id" title="var">e</span></span>, <span class="inlinecode"><span class="id" title="var">a</span></span> <span class="inlinecode">;</span> <span class="inlinecode"><span class="id" title="var">b</span></span> (exercises 13-16)
+ 
+<div class="paragraph"> </div>
+
+<a id="lab373"></a><h1 class="section">WHERE THIS GOES NEXT</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+The explicit store-threading works but is <i>painful</i>: every case names
+intermediate stores <span class="inlinecode"><span class="id" title="var">s1</span></span>, <span class="inlinecode"><span class="id" title="var">s2</span></span>, ... and threads them by hand, and a
+single wrong store variable is a silent bug the types will not catch.
+The follow-on SMon chapter packages the threading into a <i>state monad</i>
+(<span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#State"><span class="id" title="definition">State</span></a></span> <span class="inlinecode"><span class="id" title="constructor">S</span></span> <span class="inlinecode"><span class="id" title="var">A</span></span> <span class="inlinecode">:=</span> <span class="inlinecode"><span class="id" title="constructor">S</span></span> <span class="inlinecode">→</span> <span class="inlinecode"><span class="id" title="inductive">option</span></span> <span class="inlinecode">(<span class="id" title="var">A</span></span> <span class="inlinecode">×</span> <span class="inlinecode"><span class="id" title="constructor">S</span>)</span> with <span class="inlinecode"><span class="id" title="var">get</span></span>/<span class="inlinecode"><span class="id" title="var">put</span></span>), so the
+interpreter reads like the pure ones again - and an agreement theorem
+shows the monadic version computes exactly what this one does.
+ 
+</div>
+<div class="code">
+</div>
+</div><!-- #main -->
+<div id="sitefooter">
+A machine-checked development of programming languages in the Rocq&nbsp;prover
+(EECS&nbsp;662, University of Kansas). Generated from the Rocq sources with coqdoc.
+</div>
+</div><!-- #page -->
+</body>
+</html>

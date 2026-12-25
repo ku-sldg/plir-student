@@ -1,0 +1,1553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="preconnect" href="https://rsms.me/"/>
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css"/>
+<link href="coqdoc.css" rel="stylesheet" type="text/css"/>
+<title>Programming Languages in Rocq</title>
+</head>
+<body>
+<div id="page">
+<div id="topnav"><div class="navwrap">
+<a class="brand" href="index.html">Programming Languages in Rocq</a>
+<a href="index.html">Home</a>
+<a href="toc.html">Contents</a>
+</div></div>
+<div id="main">
+<div id="toc">
+<h2><a href="plir_rocq_ae_shared.html">plir_rocq_ae_shared</a></h2>
+<ul class="doclist">
+<li><a href="plir_rocq_ae_shared.html#lab1">PART 1: Monadic Operations</a>
+
+</li>
+<li><a href="plir_rocq_ae_shared.html#lab2">PART 2: Basic Monad Laws (Proven for Reference)</a>
+
+</li>
+<li><a href="plir_rocq_ae_shared.html#lab3">PART 3: Decidable Equality for Basic Types</a>
+
+</li>
+<li><a href="plir_rocq_ae_shared.html#lab4">PART 4: List Utilities</a>
+
+</li>
+<li><a href="plir_rocq_ae_shared.html#lab5">PART 5: Exported Interface</a>
+
+</li>
+</ul>
+<h2><a href="plir_ae_lecture.html">plir_ae_lecture</a></h2>
+<ul class="doclist">
+<li><a href="plir_ae_lecture.html#lab6">Programming Languages in Rocq - Arithmetic Expressions</a>
+
+</li>
+<li><a href="plir_ae_lecture.html#lab7">SECTION 1: SYNTAX - Defining the Language</a>
+<ul class="doclist">
+<li><a href="plir_ae_lecture.html#lab8">Inductive Types</a>
+
+</li>
+<li><a href="plir_ae_lecture.html#lab9">From an English expression to abstract syntax</a>
+
+</li>
+<li><a href="plir_ae_lecture.html#lab10">How <span class="inlinecode"><span class="id" title="keyword">Definition</span></span> works</a>
+
+</li>
+</ul>
+
+</li>
+<li><a href="plir_ae_lecture.html#lab11">SECTION 2: SEMANTICS - Defining Evaluation</a>
+
+</li>
+<li><a href="plir_ae_lecture.html#lab12">SECTION 3: SIMPLE PROPERTIES</a>
+<ul class="doclist">
+<li><a href="plir_ae_lecture.html#lab13">PROPERTY 1: Evaluation is deterministic</a>
+
+</li>
+<li><a href="plir_ae_lecture.html#lab14">PROPERTY 2: Eval distributes over Plus</a>
+
+</li>
+<li><a href="plir_ae_lecture.html#lab15">PROPERTY 3: Plus is commutative on AE</a>
+
+</li>
+<li><a href="plir_ae_lecture.html#lab16">PROPERTY 4: Plus is associative on AE</a>
+
+</li>
+<li><a href="plir_ae_lecture.html#lab17">PROPERTY 5: Minus is not commutative (obviously).</a>
+
+</li>
+<li><a href="plir_ae_lecture.html#lab18">PROPERTY 6: Every AE evaluates to some natural number</a>
+
+</li>
+</ul>
+
+</li>
+<li><a href="plir_ae_lecture.html#lab19">SECTION 4: INDUCTION OVER AE</a>
+<ul class="doclist">
+<li><a href="plir_ae_lecture.html#lab20">PROPERTY 7: Every AE is &gt;= 0 (when interpreted)</a>
+
+</li>
+<li><a href="plir_ae_lecture.html#lab21">PROPERTY 8: Multiplication distributes over addition</a>
+
+</li>
+<li><a href="plir_ae_lecture.html#lab22">PROPERTY 9: Zero is identity for addition</a>
+
+</li>
+</ul>
+
+</li>
+<li><a href="plir_ae_lecture.html#lab23">SECTION 5: AUXILIARY FUNCTIONS AND THEIR PROPERTIES</a>
+
+</li>
+<li><a href="plir_ae_lecture.html#lab24">SECTION 6: EQUIVALENCE OF EXPRESSIONS</a>
+
+</li>
+<li><a href="plir_ae_lecture.html#lab25">SECTION 7: PROVING INEQUALITIES</a>
+
+</li>
+<li><a href="plir_ae_lecture.html#lab26">SECTION 8: OPTIMIZATIONS AND CORRECTNESS PROOFS</a>
+
+</li>
+<li><a href="plir_ae_lecture.html#lab27">SECTION 9: REFLECTION / DECISION PROCEDURES</a>
+
+</li>
+<li><a href="plir_ae_lecture.html#lab28">SECTION 10: CONCRETE SYNTAX - A NOTATION PARSER</a>
+
+</li>
+<li><a href="plir_ae_lecture.html#lab29">SUMMARY</a>
+
+</li>
+<li><a href="plir_ae_lecture.html#lab30">PROOF TACTICS INTRODUCED IN THIS CHAPTER</a>
+
+</li>
+</ul>
+<h2><a href="plir_ae_exercises.html">plir_ae_exercises</a></h2>
+<ul class="doclist">
+<li><a href="plir_ae_exercises.html#lab31">WARM-UP: DIRECT EVALUATION</a>
+
+</li>
+<li><a href="plir_ae_exercises.html#lab32">PART 1: SIMPLE LEMMAS</a>
+
+</li>
+<li><a href="plir_ae_exercises.html#lab33">PART 2: SIMPLE INDUCTION PROOFS</a>
+
+</li>
+<li><a href="plir_ae_exercises.html#lab34">PART 3: PROPERTIES OF OPERATIONS</a>
+
+</li>
+<li><a href="plir_ae_exercises.html#lab35">PART 4: INEQUALITIES</a>
+
+</li>
+<li><a href="plir_ae_exercises.html#lab36">PART 5: AUXILIARY FUNCTIONS</a>
+
+</li>
+<li><a href="plir_ae_exercises.html#lab37">PART 6: OPTIMIZATION CORRECTNESS</a>
+
+</li>
+<li><a href="plir_ae_exercises.html#lab38">PART 7: EQUIVALENCE RELATION</a>
+
+</li>
+<li><a href="plir_ae_exercises.html#lab39">PART 8: CREATIVE PROBLEMS</a>
+
+</li>
+<li><a href="plir_ae_exercises.html#lab40">CHALLENGE PROBLEMS</a>
+
+</li>
+<li><a href="plir_ae_exercises.html#lab41">CONCRETE SYNTAX</a>
+
+</li>
+<li><a href="plir_ae_exercises.html#lab42">SUBMISSION GUIDELINES</a>
+
+</li>
+</ul>
+<h2><a href="plir_ae_ai_exercises.html">plir_ae_ai_exercises</a></h2>
+<ul class="doclist">
+<li><a href="plir_ae_ai_exercises.html#lab43">Exercise 1 (★★★): Extending AE with Multiplication</a>
+
+</li>
+<li><a href="plir_ae_ai_exercises.html#lab44">Exercise 2 (★★★): Constant Folding</a>
+
+</li>
+<li><a href="plir_ae_ai_exercises.html#lab45">Exercise 3 (★★): Natural-Number Subtraction Surprises</a>
+
+</li>
+<li><a href="plir_ae_ai_exercises.html#lab46">Exercise 4 (Written): Why is <span class="inlinecode"><span class="id" title="tactic">eval</span></span> Total?</a>
+
+</li>
+<li><a href="plir_ae_ai_exercises.html#lab47">Exercise 5 (★★★★, Written): Teach Your Assistant to Write Interpreters</a>
+
+</li>
+</ul>
+<h2><a href="plir_ae_summary.html">plir_ae_summary</a></h2>
+<ul class="doclist">
+<li><a href="plir_ae_summary.html#lab48">QUICK START</a>
+
+</li>
+<li><a href="plir_ae_summary.html#lab49">MODULE STRUCTURE</a>
+
+</li>
+<li><a href="plir_ae_summary.html#lab50">SUGGESTED LECTURE SCHEDULE (75-MINUTE TUE/THU)</a>
+
+</li>
+<li><a href="plir_ae_summary.html#lab51">KEY CONCEPTS TESTED BY EXERCISES</a>
+
+</li>
+<li><a href="plir_ae_summary.html#lab52">COMMON PROOF PATTERNS IN AE (ROCQ TACTICS)</a>
+
+</li>
+<li><a href="plir_ae_summary.html#lab53">TRANSITION TO NEXT SECTION</a>
+
+</li>
+<li><a href="plir_ae_summary.html#lab54">FINAL NOTES</a>
+
+</li>
+</ul>
+<h2><a href="plir_rocq_abe_shared.html">plir_rocq_abe_shared</a></h2>
+<ul class="doclist">
+<li><a href="plir_rocq_abe_shared.html#lab55">PART 1: VALUE TYPES FOR ABE</a>
+
+</li>
+<li><a href="plir_rocq_abe_shared.html#lab56">PART 2: VALUE OPERATIONS</a>
+
+</li>
+<li><a href="plir_rocq_abe_shared.html#lab57">PART 3: ERROR HANDLING WITH OPTION</a>
+
+</li>
+<li><a href="plir_rocq_abe_shared.html#lab58">PART 4: TYPE CLASSIFICATION</a>
+
+</li>
+<li><a href="plir_rocq_abe_shared.html#lab59">PART 5: BOOLEAN OPERATIONS</a>
+
+</li>
+<li><a href="plir_rocq_abe_shared.html#lab60">PART 6: COMPARISON OPERATORS</a>
+
+</li>
+<li><a href="plir_rocq_abe_shared.html#lab61">PART 7: ERROR ANALYSIS</a>
+
+</li>
+<li><a href="plir_rocq_abe_shared.html#lab62">PART 8: USEFUL LEMMAS ABOUT VALUES</a>
+
+</li>
+<li><a href="plir_rocq_abe_shared.html#lab63">PART 9: BOOLEAN ALGEBRA PROPERTIES</a>
+
+</li>
+<li><a href="plir_rocq_abe_shared.html#lab64">PART 10: EXPORTED INTERFACE</a>
+
+</li>
+</ul>
+<h2><a href="plir_abe_lecture.html">plir_abe_lecture</a></h2>
+<ul class="doclist">
+<li><a href="plir_abe_lecture.html#lab65">Programming Languages in Rocq - Arithmetic + Boolean Expressions</a>
+
+</li>
+<li><a href="plir_abe_lecture.html#lab66">SECTION 1: SYNTAX - EXTENDED LANGUAGE</a>
+
+</li>
+<li><a href="plir_abe_lecture.html#lab67">SECTION 2: SEMANTICS - EVALUATION WITH MULTIPLE TYPES</a>
+
+</li>
+<li><a href="plir_abe_lecture.html#lab68">SECTION 3: INDUCTIVE PREDICATES</a>
+
+</li>
+<li><a href="plir_abe_lecture.html#lab69">SECTION 4: WORKING WITH CONDITIONALS</a>
+
+</li>
+<li><a href="plir_abe_lecture.html#lab70">SECTION 5: TYPE CONSISTENCY</a>
+
+</li>
+<li><a href="plir_abe_lecture.html#lab71">SECTION 6: EQUIVALENCE AND OPTIMIZATION</a>
+
+</li>
+<li><a href="plir_abe_lecture.html#lab72">SECTION 7: BOOLEAN PROPERTIES</a>
+
+</li>
+<li><a href="plir_abe_lecture.html#lab73">SECTION 8: COMPARISON PROPERTIES</a>
+
+</li>
+<li><a href="plir_abe_lecture.html#lab74">SECTION 9: CONDITIONAL SEMANTICS</a>
+
+</li>
+<li><a href="plir_abe_lecture.html#lab75">SECTION 10: SIZE AND COMPLEXITY METRICS</a>
+
+</li>
+<li><a href="plir_abe_lecture.html#lab76">SECTION 11: CONCRETE SYNTAX - A NOTATION PARSER</a>
+
+</li>
+<li><a href="plir_abe_lecture.html#lab77">SUMMARY</a>
+
+</li>
+<li><a href="plir_abe_lecture.html#lab78">NEW PROOF TACTICS IN THIS CHAPTER</a>
+
+</li>
+</ul>
+<h2><a href="plir_abe_exercises.html">plir_abe_exercises</a></h2>
+<ul class="doclist">
+<li><a href="plir_abe_exercises.html#lab79">PART 1: BASIC BOOLEAN EVALUATION</a>
+
+</li>
+<li><a href="plir_abe_exercises.html#lab80">PART 2: TYPE MISMATCHES (Error Handling)</a>
+
+</li>
+<li><a href="plir_abe_exercises.html#lab81">PART 3: CONDITIONALS</a>
+
+</li>
+<li><a href="plir_abe_exercises.html#lab82">PART 4: COMPARISON OPERATIONS</a>
+
+</li>
+<li><a href="plir_abe_exercises.html#lab83">PART 5: BOOLEAN ALGEBRA</a>
+
+</li>
+<li><a href="plir_abe_exercises.html#lab84">PART 6: CONDITIONAL PROPERTIES</a>
+
+</li>
+<li><a href="plir_abe_exercises.html#lab85">PART 7: COMBINING FEATURES</a>
+
+</li>
+<li><a href="plir_abe_exercises.html#lab86">PART 8: TYPE CONSISTENCY PROOFS</a>
+
+</li>
+<li><a href="plir_abe_exercises.html#lab87">PART 9: EQUIVALENCE PROOFS</a>
+
+</li>
+<li><a href="plir_abe_exercises.html#lab88">PART 10: COMPLEXITY AND SIZE</a>
+
+</li>
+<li><a href="plir_abe_exercises.html#lab89">PART 11: OPTIMIZATION</a>
+
+</li>
+<li><a href="plir_abe_exercises.html#lab90">PART 12: CREATIVE PROBLEMS</a>
+
+</li>
+<li><a href="plir_abe_exercises.html#lab91">CHALLENGE PROBLEMS</a>
+
+</li>
+<li><a href="plir_abe_exercises.html#lab92">PART 13: CONCRETE SYNTAX</a>
+
+</li>
+<li><a href="plir_abe_exercises.html#lab93">SUBMISSION GUIDELINES</a>
+
+</li>
+</ul>
+<h2><a href="plir_abe_ai_exercises.html">plir_abe_ai_exercises</a></h2>
+<ul class="doclist">
+<li><a href="plir_abe_ai_exercises.html#lab94">Exercise 1 (★★★): Extending ABE with Exclusive-Or</a>
+
+</li>
+<li><a href="plir_abe_ai_exercises.html#lab95">Exercise 2 (★★): Double Negation Needs a Hypothesis</a>
+
+</li>
+<li><a href="plir_abe_ai_exercises.html#lab96">Exercise 3 (★★★): De Morgan's Law for Disjunction</a>
+
+</li>
+<li><a href="plir_abe_ai_exercises.html#lab97">Exercise 4 (★★): A More Complex Ill-Typed Expression</a>
+
+</li>
+<li><a href="plir_abe_ai_exercises.html#lab98">Exercise 5 (★★★★, Written): Extend Your Skill for Booleans and Errors</a>
+
+</li>
+</ul>
+<h2><a href="plir_abe_summary.html">plir_abe_summary</a></h2>
+<ul class="doclist">
+<li><a href="plir_abe_summary.html#lab99">QUICK START</a>
+
+</li>
+<li><a href="plir_abe_summary.html#lab100">SUGGESTED LECTURE SCHEDULE (75-MINUTE TUE/THU)</a>
+
+</li>
+<li><a href="plir_abe_summary.html#lab101">FILE STRUCTURE</a>
+
+</li>
+<li><a href="plir_abe_summary.html#lab102">CONCEPTUAL PROGRESSION</a>
+
+</li>
+<li><a href="plir_abe_summary.html#lab103">KEY CONCEPTS IN ABE</a>
+
+</li>
+<li><a href="plir_abe_summary.html#lab104">KEY PROOF PATTERNS IN ABE (ROCQ TACTICS)</a>
+
+</li>
+<li><a href="plir_abe_summary.html#lab105">TIPS FOR SUCCESS</a>
+
+</li>
+<li><a href="plir_abe_summary.html#lab106">SUMMARY</a>
+
+</li>
+</ul>
+<h2><a href="plir_rocq_ids_shared.html">plir_rocq_ids_shared</a></h2>
+<ul class="doclist">
+<li><a href="plir_rocq_ids_shared.html#lab107">PART 1: NAMES</a>
+
+</li>
+<li><a href="plir_rocq_ids_shared.html#lab108">PART 2: EXPORTED INTERFACE</a>
+
+</li>
+</ul>
+<h2><a href="plir_ids_lecture.html">plir_ids_lecture</a></h2>
+<ul class="doclist">
+<li><a href="plir_ids_lecture.html#lab109">Programming Languages in Rocq - Adding Identifiers</a>
+
+</li>
+<li><a href="plir_ids_lecture.html#lab110">SECTION 1: SYNTAX - The BAE Language</a>
+
+</li>
+<li><a href="plir_ids_lecture.html#lab111">SECTION 2: FREE IDENTIFIERS AND CLOSED TERMS</a>
+
+</li>
+<li><a href="plir_ids_lecture.html#lab112">SECTION 3: SUBSTITUTION</a>
+
+</li>
+<li><a href="plir_ids_lecture.html#lab113">SECTION 4: SIZE AND A KEY SUBSTITUTION INVARIANT</a>
+
+</li>
+<li><a href="plir_ids_lecture.html#lab114">SECTION 5: SEMANTICS - A SUBSTITUTION INTERPRETER (WITH FUEL)</a>
+
+</li>
+<li><a href="plir_ids_lecture.html#lab115">SECTION 6: TESTING THE INTERPRETER</a>
+
+</li>
+<li><a href="plir_ids_lecture.html#lab116">SECTION 7: PROPERTIES OF SUBSTITUTION</a>
+
+</li>
+<li><a href="plir_ids_lecture.html#lab117">SECTION 8: PROPERTIES OF EVALUATION</a>
+
+</li>
+<li><a href="plir_ids_lecture.html#lab118">SECTION 9: EXPRESSION EQUIVALENCE</a>
+
+</li>
+<li><a href="plir_ids_lecture.html#lab119">SECTION 10: CONCRETE SYNTAX - A NOTATION PARSER</a>
+
+</li>
+<li><a href="plir_ids_lecture.html#lab120">SUMMARY</a>
+
+</li>
+<li><a href="plir_ids_lecture.html#lab121">NEW PROOF TACTICS IN THIS CHAPTER</a>
+
+</li>
+</ul>
+<h2><a href="plir_ids_exercises.html">plir_ids_exercises</a></h2>
+<ul class="doclist">
+<li><a href="plir_ids_exercises.html#lab122">WARM-UP: RUNNING THE INTERPRETER</a>
+
+</li>
+<li><a href="plir_ids_exercises.html#lab123">PART 1: SUBSTITUTION</a>
+
+</li>
+<li><a href="plir_ids_exercises.html#lab124">PART 2: FREE VARIABLES AND CLOSED TERMS</a>
+
+</li>
+<li><a href="plir_ids_exercises.html#lab125">PART 3: EVALUATION EQUATIONS</a>
+
+</li>
+<li><a href="plir_ids_exercises.html#lab126">PART 4: EQUIVALENCE</a>
+
+</li>
+<li><a href="plir_ids_exercises.html#lab127">PART 5: FREE VARIABLES UNDER SUBSTITUTION</a>
+
+</li>
+<li><a href="plir_ids_exercises.html#lab128">CHALLENGE PROBLEMS</a>
+
+</li>
+<li><a href="plir_ids_exercises.html#lab129">PART 6: CONCRETE SYNTAX</a>
+
+</li>
+<li><a href="plir_ids_exercises.html#lab130">SUBMISSION GUIDELINES</a>
+
+</li>
+</ul>
+<h2><a href="plir_ids_ai_exercises.html">plir_ids_ai_exercises</a></h2>
+<ul class="doclist">
+<li><a href="plir_ids_ai_exercises.html#lab131">Programming Languages in Rocq - IDs AI-Assisted Exercises</a>
+
+</li>
+<li><a href="plir_ids_ai_exercises.html#lab132">EXERCISE 1 (★★★): Counting free occurrences</a>
+
+</li>
+<li><a href="plir_ids_ai_exercises.html#lab133">EXERCISE 2 (★★): Substitution of a non-free variable does not change evaluation</a>
+
+</li>
+<li><a href="plir_ids_ai_exercises.html#lab134">EXERCISE 3 (★★★): Renaming a bound variable</a>
+
+</li>
+<li><a href="plir_ids_ai_exercises.html#lab135">EXERCISE 4 (Written): Why does the substitution interpreter need fuel?</a>
+
+</li>
+<li><a href="plir_ids_ai_exercises.html#lab136">EXERCISE 5 (★★★★, Written): Extend Your Skill for Identifiers and Substitution</a>
+
+</li>
+</ul>
+<h2><a href="plir_ids_summary.html">plir_ids_summary</a></h2>
+<ul class="doclist">
+<li><a href="plir_ids_summary.html#lab137">QUICK START</a>
+
+</li>
+<li><a href="plir_ids_summary.html#lab138">SUGGESTED LECTURE SCHEDULE (75-MINUTE TUE/THU)</a>
+
+</li>
+<li><a href="plir_ids_summary.html#lab139">WHAT IS NEW RELATIVE TO AE / ABE</a>
+
+</li>
+<li><a href="plir_ids_summary.html#lab140">MODULE STRUCTURE</a>
+
+</li>
+<li><a href="plir_ids_summary.html#lab141">KEY CONCEPTS TESTED BY EXERCISES</a>
+
+</li>
+<li><a href="plir_ids_summary.html#lab142">TRANSITION TO NEXT SECTION</a>
+
+</li>
+</ul>
+<h2><a href="plir_rocq_env_shared.html">plir_rocq_env_shared</a></h2>
+<h2><a href="plir_env_lecture.html">plir_env_lecture</a></h2>
+<ul class="doclist">
+<li><a href="plir_env_lecture.html#lab143">Programming Languages in Rocq - Adding Environments</a>
+
+</li>
+<li><a href="plir_env_lecture.html#lab144">SECTION 1: ENVIRONMENTS</a>
+
+</li>
+<li><a href="plir_env_lecture.html#lab145">SECTION 2: THE ENVIRONMENT INTERPRETER</a>
+
+</li>
+<li><a href="plir_env_lecture.html#lab146">SECTION 3: TESTING THE INTERPRETER</a>
+
+</li>
+<li><a href="plir_env_lecture.html#lab147">SECTION 4: ENVIRONMENT LEMMAS</a>
+
+</li>
+<li><a href="plir_env_lecture.html#lab148">SECTION 5: ENVIRONMENTS DEFER SUBSTITUTION</a>
+
+</li>
+<li><a href="plir_env_lecture.html#lab149">SECTION 6: AGREEMENT OF THE TWO INTERPRETERS</a>
+
+</li>
+<li><a href="plir_env_lecture.html#lab150">SECTION 7: PROPERTIES OF THE ENVIRONMENT INTERPRETER</a>
+
+</li>
+<li><a href="plir_env_lecture.html#lab151">SECTION 8: CONCRETE SYNTAX (INHERITED)</a>
+
+</li>
+<li><a href="plir_env_lecture.html#lab152">SUMMARY</a>
+
+</li>
+<li><a href="plir_env_lecture.html#lab153">NEW PROOF TACTICS IN THIS CHAPTER</a>
+
+</li>
+</ul>
+<h2><a href="plir_env_exercises.html">plir_env_exercises</a></h2>
+<ul class="doclist">
+<li><a href="plir_env_exercises.html#lab154">WARM-UP: RUNNING THE ENVIRONMENT INTERPRETER</a>
+
+</li>
+<li><a href="plir_env_exercises.html#lab155">PART 1: EQUATIONS FOR evalE</a>
+
+</li>
+<li><a href="plir_env_exercises.html#lab156">PART 2: EXTENSIONALITY, SHADOWING, SWAPPING</a>
+
+</li>
+<li><a href="plir_env_exercises.html#lab157">PART 3: AGREEMENT WITH THE SUBSTITUTION INTERPRETER</a>
+
+</li>
+<li><a href="plir_env_exercises.html#lab158">PART 4: A PRELUDE (PROVIDED)</a>
+
+</li>
+<li><a href="plir_env_exercises.html#lab159">PART 5: AN ERROR-REPORTING INTERPRETER (PROVIDED)</a>
+
+</li>
+<li><a href="plir_env_exercises.html#lab160">CHALLENGE PROBLEMS</a>
+
+</li>
+<li><a href="plir_env_exercises.html#lab161">PART 6: CONCRETE SYNTAX (INHERITED)</a>
+
+</li>
+<li><a href="plir_env_exercises.html#lab162">SUBMISSION GUIDELINES</a>
+
+</li>
+</ul>
+<h2><a href="plir_env_ai_exercises.html">plir_env_ai_exercises</a></h2>
+<ul class="doclist">
+<li><a href="plir_env_ai_exercises.html#lab163">Programming Languages in Rocq - Env AI-Assisted Exercises</a>
+
+</li>
+<li><a href="plir_env_ai_exercises.html#lab164">EXERCISE 1 (★★): Lookup properties from first principles</a>
+
+</li>
+<li><a href="plir_env_ai_exercises.html#lab165">EXERCISE 2 (★★★): The environment interpreter ignores irrelevant bindings</a>
+
+</li>
+<li><a href="plir_env_ai_exercises.html#lab166">EXERCISE 3 (★★): Agreement for specific expression forms</a>
+
+</li>
+<li><a href="plir_env_ai_exercises.html#lab167">EXERCISE 4 (Written): Comparing the two interpreter designs</a>
+
+</li>
+<li><a href="plir_env_ai_exercises.html#lab168">EXERCISE 5 (★★★★, Written): Extend Your Skill for Environments</a>
+
+</li>
+</ul>
+<h2><a href="plir_env_summary.html">plir_env_summary</a></h2>
+<ul class="doclist">
+<li><a href="plir_env_summary.html#lab169">QUICK START</a>
+
+</li>
+<li><a href="plir_env_summary.html#lab170">SUGGESTED LECTURE SCHEDULE (75-MINUTE TUE/THU)</a>
+
+</li>
+<li><a href="plir_env_summary.html#lab171">THE BIG IDEA</a>
+
+</li>
+<li><a href="plir_env_summary.html#lab172">MODULE STRUCTURE</a>
+
+</li>
+<li><a href="plir_env_summary.html#lab173">KEY CONCEPTS TESTED BY EXERCISES</a>
+
+</li>
+<li><a href="plir_env_summary.html#lab174">TRANSITION TO NEXT SECTION</a>
+
+</li>
+</ul>
+<h2><a href="plir_rocq_func_shared.html">plir_rocq_func_shared</a></h2>
+<h2><a href="plir_func_lecture.html">plir_func_lecture</a></h2>
+<ul class="doclist">
+<li><a href="plir_func_lecture.html#lab175">Programming Languages in Rocq - Adding Functions</a>
+
+</li>
+<li><a href="plir_func_lecture.html#lab176">SECTION 1: SYNTAX - The FBAE Language</a>
+
+</li>
+<li><a href="plir_func_lecture.html#lab177">SECTION 2: FREE IDENTIFIERS, SIZE, AND SUBSTITUTION</a>
+
+</li>
+<li><a href="plir_func_lecture.html#lab178">SECTION 3: THE SUBSTITUTION INTERPRETER (WITH FUEL)</a>
+
+</li>
+<li><a href="plir_func_lecture.html#lab179">SECTION 4: VALUES AND CLOSURES; THE ENVIRONMENT INTERPRETER</a>
+
+</li>
+<li><a href="plir_func_lecture.html#lab180">SECTION 5: RUNNING THE INTERPRETERS</a>
+
+</li>
+<li><a href="plir_func_lecture.html#lab181">SECTION 6: FUEL MONOTONICITY (THE HEADLINE METATHEOREM)</a>
+
+</li>
+<li><a href="plir_func_lecture.html#lab182">SECTION 7: STATIC vs DYNAMIC SCOPING</a>
+
+</li>
+<li><a href="plir_func_lecture.html#lab183">SECTION 8: CURRYING</a>
+
+</li>
+<li><a href="plir_func_lecture.html#lab184">SECTION 9: ELABORATION - DESUGARING <span class="inlinecode"><span class="id" title="keyword">Bind</span></span> INTO <span class="inlinecode"><span class="id" title="var">App</span></span>/<span class="inlinecode"><span class="id" title="var">Lambda</span></span></a>
+
+</li>
+<li><a href="plir_func_lecture.html#lab185">SECTION 10: DIVERGENCE, STRICT vs LAZY</a>
+
+</li>
+<li><a href="plir_func_lecture.html#lab186">SECTION 11: TOWARD RECURSION (TEASER)</a>
+
+</li>
+<li><a href="plir_func_lecture.html#lab187">SECTION 12: CONCRETE SYNTAX - A NOTATION PARSER</a>
+
+</li>
+<li><a href="plir_func_lecture.html#lab188">SUMMARY</a>
+
+</li>
+<li><a href="plir_func_lecture.html#lab189">NEW PROOF TACTICS IN THIS CHAPTER</a>
+
+</li>
+</ul>
+<h2><a href="plir_func_exercises.html">plir_func_exercises</a></h2>
+<ul class="doclist">
+<li><a href="plir_func_exercises.html#lab190">WARM-UP: RUNNING THE INTERPRETER</a>
+
+</li>
+<li><a href="plir_func_exercises.html#lab191">PART 1: EQUATIONS AND VALUES</a>
+
+</li>
+<li><a href="plir_func_exercises.html#lab192">PART 2: FUEL MONOTONICITY AND DETERMINISM</a>
+
+</li>
+<li><a href="plir_func_exercises.html#lab193">PART 3: STATIC vs DYNAMIC SCOPING</a>
+
+</li>
+<li><a href="plir_func_exercises.html#lab194">PART 4: CURRYING</a>
+
+</li>
+<li><a href="plir_func_exercises.html#lab195">PART 5: DIVERGENCE, STRICT BINDING</a>
+
+</li>
+<li><a href="plir_func_exercises.html#lab196">PART 6: AN ERROR-REPORTING INTERPRETER (PROVIDED)</a>
+
+</li>
+<li><a href="plir_func_exercises.html#lab197">CHALLENGE PROBLEMS</a>
+
+</li>
+<li><a href="plir_func_exercises.html#lab198">PART 7: CONCRETE SYNTAX</a>
+
+</li>
+<li><a href="plir_func_exercises.html#lab199">SUBMISSION GUIDELINES</a>
+
+</li>
+</ul>
+<h2><a href="plir_func_ai_exercises.html">plir_func_ai_exercises</a></h2>
+<ul class="doclist">
+<li><a href="plir_func_ai_exercises.html#lab200">Programming Languages in Rocq - Func AI-Assisted Exercises</a>
+
+</li>
+<li><a href="plir_func_ai_exercises.html#lab201">EXERCISE 1 (★★★): A New Scoping Witness</a>
+
+</li>
+<li><a href="plir_func_ai_exercises.html#lab202">EXERCISE 2 (★★★): Elaboration Idempotence</a>
+
+</li>
+<li><a href="plir_func_ai_exercises.html#lab203">EXERCISE 3 (★★): <span class="inlinecode"><span class="id" title="var">Lambda</span></span> as a Variable Binder</a>
+
+</li>
+<li><a href="plir_func_ai_exercises.html#lab204">EXERCISE 4 (Written): Language Design Dialogue</a>
+
+</li>
+<li><a href="plir_func_ai_exercises.html#lab205">EXERCISE 5 (★★★★, Written): Extend Your Skill for Functions</a>
+
+</li>
+</ul>
+<h2><a href="plir_func_summary.html">plir_func_summary</a></h2>
+<ul class="doclist">
+<li><a href="plir_func_summary.html#lab206">QUICK START</a>
+
+</li>
+<li><a href="plir_func_summary.html#lab207">SUGGESTED LECTURE SCHEDULE (75-MINUTE TUE/THU)</a>
+
+</li>
+<li><a href="plir_func_summary.html#lab208">THE BIG IDEA</a>
+
+</li>
+<li><a href="plir_func_summary.html#lab209">MODULE STRUCTURE</a>
+
+</li>
+<li><a href="plir_func_summary.html#lab210">KEY CONCEPTS TESTED BY EXERCISES</a>
+
+</li>
+<li><a href="plir_func_summary.html#lab211">WHAT'S DIFFERENT FROM THE EARLIER CHAPTERS</a>
+
+</li>
+<li><a href="plir_func_summary.html#lab212">TRANSITION TO NEXT SECTION</a>
+
+</li>
+</ul>
+<h2><a href="plir_rocq_rec_shared.html">plir_rocq_rec_shared</a></h2>
+<h2><a href="plir_rec_lecture.html">plir_rec_lecture</a></h2>
+<ul class="doclist">
+<li><a href="plir_rec_lecture.html#lab213">Programming Languages in Rocq - Untyped Recursion</a>
+
+</li>
+<li><a href="plir_rec_lecture.html#lab214">SECTION 1: SYNTAX - The FBAEC Language</a>
+
+</li>
+<li><a href="plir_rec_lecture.html#lab215">SECTION 2: THE STRICT (CALL-BY-VALUE) INTERPRETER</a>
+
+</li>
+<li><a href="plir_rec_lecture.html#lab216">SECTION 3: THE LAZY (CALL-BY-NAME) INTERPRETER</a>
+
+</li>
+<li><a href="plir_rec_lecture.html#lab217">SECTION 4: RUNNING THE BASICS</a>
+
+</li>
+<li><a href="plir_rec_lecture.html#lab218">SECTION 5: FUEL MONOTONICITY (STRICT INTERPRETER)</a>
+
+</li>
+<li><a href="plir_rec_lecture.html#lab219">SECTION 6: OMEGA AND THE FIXPOINT COMBINATORS</a>
+
+</li>
+<li><a href="plir_rec_lecture.html#lab220">SECTION 7: PRODUCTIVE RECURSION</a>
+
+</li>
+<li><a href="plir_rec_lecture.html#lab221">SECTION 8: CONCRETE SYNTAX - A NOTATION PARSER</a>
+
+</li>
+<li><a href="plir_rec_lecture.html#lab222">SUMMARY</a>
+
+</li>
+<li><a href="plir_rec_lecture.html#lab223">NEW PROOF TACTICS IN THIS CHAPTER</a>
+
+</li>
+</ul>
+<h2><a href="plir_rec_exercises.html">plir_rec_exercises</a></h2>
+<ul class="doclist">
+<li><a href="plir_rec_exercises.html#lab224">PART 1: RUNNING THE INTERPRETERS</a>
+
+</li>
+<li><a href="plir_rec_exercises.html#lab225">PART 2: VALUE AND BRANCH LAWS</a>
+
+</li>
+<li><a href="plir_rec_exercises.html#lab226">PART 3: FUEL MONOTONICITY</a>
+
+</li>
+<li><a href="plir_rec_exercises.html#lab227">PART 4: CONCRETE SYNTAX</a>
+
+</li>
+</ul>
+<h2><a href="plir_rec_ai_exercises.html">plir_rec_ai_exercises</a></h2>
+<ul class="doclist">
+<li><a href="plir_rec_ai_exercises.html#lab228">Programming Languages in Rocq - Rec AI-Assisted Exercises</a>
+
+</li>
+<li><a href="plir_rec_ai_exercises.html#lab229">EXERCISE 1 (★★★): A New Recursive Generator — Powers of Two</a>
+
+</li>
+<li><a href="plir_rec_ai_exercises.html#lab230">EXERCISE 2 (★★): <span class="inlinecode"><span class="id" title="var">If</span></span> Evaluates Only the Selected Branch</a>
+
+</li>
+<li><a href="plir_rec_ai_exercises.html#lab231">EXERCISE 3 (★★★): The <span class="inlinecode"><span class="id" title="var">If</span></span> Case of Fuel Monotonicity</a>
+
+</li>
+<li><a href="plir_rec_ai_exercises.html#lab232">EXERCISE 4 (Written): Fixpoint Combinators and Real Languages</a>
+
+</li>
+<li><a href="plir_rec_ai_exercises.html#lab233">EXERCISE 5 (★★★★, Written): Extend Your Skill for Recursion</a>
+
+</li>
+</ul>
+<h2><a href="plir_rec_summary.html">plir_rec_summary</a></h2>
+<ul class="doclist">
+<li><a href="plir_rec_summary.html#lab234">QUICK START</a>
+
+</li>
+<li><a href="plir_rec_summary.html#lab235">SUGGESTED LECTURE SCHEDULE (75-MINUTE TUE/THU)</a>
+
+</li>
+<li><a href="plir_rec_summary.html#lab236">THE BIG IDEA</a>
+
+</li>
+<li><a href="plir_rec_summary.html#lab237">WHAT CARRIES OVER, WHAT IS NEW</a>
+
+</li>
+<li><a href="plir_rec_summary.html#lab238">KEY DEFINITIONS AND RESULTS</a>
+
+</li>
+<li><a href="plir_rec_summary.html#lab239">WHERE THIS GOES NEXT</a>
+
+</li>
+</ul>
+<h2><a href="plir_rocq_tfun_shared.html">plir_rocq_tfun_shared</a></h2>
+<h2><a href="plir_tfun_lecture.html">plir_tfun_lecture</a></h2>
+<ul class="doclist">
+<li><a href="plir_tfun_lecture.html#lab240">Programming Languages in Rocq - Typed Functions</a>
+
+</li>
+<li><a href="plir_tfun_lecture.html#lab241">SECTION 1: THE TYPE LANGUAGE</a>
+
+</li>
+<li><a href="plir_tfun_lecture.html#lab242">SECTION 2: THE TYPED TERM LANGUAGE</a>
+
+</li>
+<li><a href="plir_tfun_lecture.html#lab243">SECTION 3: THE TYPE CHECKER</a>
+
+</li>
+<li><a href="plir_tfun_lecture.html#lab244">SECTION 4: THE STRICT INTERPRETER</a>
+
+</li>
+<li><a href="plir_tfun_lecture.html#lab245">SECTION 5: FUEL MONOTONICITY (well-definedness of <span class="inlinecode"><span class="id" title="var">evalM</span></span>)</a>
+
+</li>
+<li><a href="plir_tfun_lecture.html#lab246">SECTION 6: TYPE CHECKING IN ACTION</a>
+
+</li>
+<li><a href="plir_tfun_lecture.html#lab247">SECTION 7: TYPE SOUNDNESS (well-typed programs do not get stuck)</a>
+
+</li>
+<li><a href="plir_tfun_lecture.html#lab248">SECTION 8: CONCRETE SYNTAX - TERMS AND TYPES</a>
+
+</li>
+<li><a href="plir_tfun_lecture.html#lab249">SUMMARY</a>
+
+</li>
+<li><a href="plir_tfun_lecture.html#lab250">NEW PROOF TACTICS IN THIS CHAPTER</a>
+
+</li>
+</ul>
+<h2><a href="plir_tfun_exercises.html">plir_tfun_exercises</a></h2>
+<ul class="doclist">
+<li><a href="plir_tfun_exercises.html#lab251">PART 1: THE TYPE CHECKER - ACCEPTING AND REJECTING</a>
+
+</li>
+<li><a href="plir_tfun_exercises.html#lab252">PART 2: THE STRICT INTERPRETER</a>
+
+</li>
+<li><a href="plir_tfun_exercises.html#lab253">PART 3: METATHEORY</a>
+
+</li>
+<li><a href="plir_tfun_exercises.html#lab254">CHALLENGE PROBLEMS</a>
+
+</li>
+<li><a href="plir_tfun_exercises.html#lab255">PART 4: CONCRETE SYNTAX</a>
+
+</li>
+</ul>
+<h2><a href="plir_tfun_summary.html">plir_tfun_summary</a></h2>
+<ul class="doclist">
+<li><a href="plir_tfun_summary.html#lab256">QUICK START</a>
+
+</li>
+<li><a href="plir_tfun_summary.html#lab257">SUGGESTED LECTURE SCHEDULE (75-MINUTE TUE/THU)</a>
+
+</li>
+<li><a href="plir_tfun_summary.html#lab258">THE BIG IDEA</a>
+
+</li>
+<li><a href="plir_tfun_summary.html#lab259">WHAT CARRIES OVER, WHAT IS NEW</a>
+
+</li>
+<li><a href="plir_tfun_summary.html#lab260">KEY DEFINITIONS AND RESULTS</a>
+
+</li>
+<li><a href="plir_tfun_summary.html#lab261">WHERE THIS GOES NEXT</a>
+
+</li>
+</ul>
+<h2><a href="plir_rocq_trec_shared.html">plir_rocq_trec_shared</a></h2>
+<h2><a href="plir_trec_lecture.html">plir_trec_lecture</a></h2>
+<ul class="doclist">
+<li><a href="plir_trec_lecture.html#lab262">Programming Languages in Rocq - Typed Recursion</a>
+
+</li>
+<li><a href="plir_trec_lecture.html#lab263">SECTION 1: THE TYPE LANGUAGE (unchanged from TFun)</a>
+
+</li>
+<li><a href="plir_trec_lecture.html#lab264">SECTION 2: THE TERM LANGUAGE + SUBSTITUTION</a>
+
+</li>
+<li><a href="plir_trec_lecture.html#lab265">SECTION 3: THE TYPE CHECKER</a>
+
+</li>
+<li><a href="plir_trec_lecture.html#lab266">SECTION 4: THE STRICT INTERPRETER</a>
+
+</li>
+<li><a href="plir_trec_lecture.html#lab267">SECTION 5: FUEL MONOTONICITY (well-definedness of <span class="inlinecode"><span class="id" title="var">evalM</span></span>)</a>
+
+</li>
+<li><a href="plir_trec_lecture.html#lab268">SECTION 6: TYPED RECURSION IN ACTION</a>
+
+</li>
+<li><a href="plir_trec_lecture.html#lab269">SECTION 7: THE TRADE-OFF (safety kept, normalization lost)</a>
+
+</li>
+<li><a href="plir_trec_lecture.html#lab270">SECTION 8: TYPE SOUNDNESS, WITNESSED</a>
+
+</li>
+<li><a href="plir_trec_lecture.html#lab271">SECTION 9: CONCRETE SYNTAX - TERMS AND TYPES</a>
+
+</li>
+<li><a href="plir_trec_lecture.html#lab272">SUMMARY</a>
+
+</li>
+<li><a href="plir_trec_lecture.html#lab273">NEW PROOF TACTICS IN THIS CHAPTER</a>
+
+</li>
+</ul>
+<h2><a href="plir_trec_exercises.html">plir_trec_exercises</a></h2>
+<ul class="doclist">
+<li><a href="plir_trec_exercises.html#lab274">PART 1: TYPING RECURSION</a>
+
+</li>
+<li><a href="plir_trec_exercises.html#lab275">PART 2: RUNNING RECURSION</a>
+
+</li>
+<li><a href="plir_trec_exercises.html#lab276">PART 3: METATHEORY</a>
+
+</li>
+<li><a href="plir_trec_exercises.html#lab277">PART 4: CONCRETE SYNTAX</a>
+
+</li>
+</ul>
+<h2><a href="plir_trec_summary.html">plir_trec_summary</a></h2>
+<ul class="doclist">
+<li><a href="plir_trec_summary.html#lab278">QUICK START</a>
+
+</li>
+<li><a href="plir_trec_summary.html#lab279">SUGGESTED LECTURE SCHEDULE (75-MINUTE TUE/THU)</a>
+
+</li>
+<li><a href="plir_trec_summary.html#lab280">THE BIG IDEA</a>
+
+</li>
+<li><a href="plir_trec_summary.html#lab281">THE ARC OF THE COURSE SO FAR</a>
+
+</li>
+<li><a href="plir_trec_summary.html#lab282">KEY DEFINITIONS AND RESULTS</a>
+
+</li>
+<li><a href="plir_trec_summary.html#lab283">WHERE THIS GOES NEXT</a>
+
+</li>
+</ul>
+<h2><a href="plir_rocq_ds_shared.html">plir_rocq_ds_shared</a></h2>
+<h2><a href="plir_ds_lecture.html">plir_ds_lecture</a></h2>
+<ul class="doclist">
+<li><a href="plir_ds_lecture.html#lab284">Programming Languages in Rocq - TADS: Typed Algebraic Data Structures</a>
+
+</li>
+<li><a href="plir_ds_lecture.html#lab285">SECTION 1: EXTENDING THE TYPE LANGUAGE</a>
+
+</li>
+<li><a href="plir_ds_lecture.html#lab286">SECTION 2: THE TERM LANGUAGE</a>
+
+</li>
+<li><a href="plir_ds_lecture.html#lab287">SECTION 3: THE TYPE CHECKER</a>
+
+</li>
+<li><a href="plir_ds_lecture.html#lab288">SECTION 4: THE EVALUATOR</a>
+
+</li>
+<li><a href="plir_ds_lecture.html#lab289">SECTION 5: UNIT IN ACTION</a>
+
+</li>
+<li><a href="plir_ds_lecture.html#lab290">SECTION 6: PRODUCTS IN ACTION</a>
+
+</li>
+<li><a href="plir_ds_lecture.html#lab291">SECTION 7: SUMS IN ACTION</a>
+
+</li>
+<li><a href="plir_ds_lecture.html#lab292">SECTION 8: LISTS AS SUMS OF PRODUCTS</a>
+
+</li>
+<li><a href="plir_ds_lecture.html#lab293">SECTION 9: POLYMORPHIC LISTS</a>
+
+</li>
+<li><a href="plir_ds_lecture.html#lab294">SECTION 10: RECURSIVE LIST OPERATIONS</a>
+
+</li>
+<li><a href="plir_ds_lecture.html#lab295">SECTION 11: FUEL MONOTONICITY</a>
+
+</li>
+<li><a href="plir_ds_lecture.html#lab296">SECTION 12: CONCRETE SYNTAX</a>
+
+</li>
+<li><a href="plir_ds_lecture.html#lab297">SUMMARY</a>
+
+</li>
+<li><a href="plir_ds_lecture.html#lab298">NEW PROOF TACTICS IN THIS CHAPTER</a>
+
+</li>
+</ul>
+<h2><a href="plir_ds_exercises.html">plir_ds_exercises</a></h2>
+<ul class="doclist">
+<li><ul class="doclist">
+<li><ul class="doclist">
+<li><a href="plir_ds_exercises.html#lab299">multi-step proof.</a>
+
+</li>
+</ul>
+
+</li>
+</ul>
+
+</li>
+<li><a href="plir_ds_exercises.html#lab300">PART 1: RUNNING THE TYPE CHECKER</a>
+
+</li>
+<li><a href="plir_ds_exercises.html#lab301">PART 2: RUNNING THE EVALUATOR</a>
+
+</li>
+<li><a href="plir_ds_exercises.html#lab302">PART 3: TYPING JUDGEMENTS</a>
+
+</li>
+<li><a href="plir_ds_exercises.html#lab303">PART 4: PRODUCTS</a>
+
+</li>
+<li><a href="plir_ds_exercises.html#lab304">PART 5: SUMS</a>
+
+</li>
+<li><a href="plir_ds_exercises.html#lab305">PART 6: LISTS</a>
+
+</li>
+<li><a href="plir_ds_exercises.html#lab306">PART 7: LISTS AS SUMS OF PRODUCTS</a>
+
+</li>
+<li><a href="plir_ds_exercises.html#lab307">PART 8: INDUCTIONS</a>
+
+</li>
+</ul>
+<h2><a href="plir_ds_summary.html">plir_ds_summary</a></h2>
+<ul class="doclist">
+<li><a href="plir_ds_summary.html#lab308">QUICK START</a>
+
+</li>
+<li><a href="plir_ds_summary.html#lab309">SUGGESTED LECTURE SCHEDULE (75-MINUTE TUE/THU)</a>
+
+</li>
+<li><a href="plir_ds_summary.html#lab310">THE BIG IDEAS</a>
+
+</li>
+<li><a href="plir_ds_summary.html#lab311">WHAT CARRIES OVER, WHAT IS NEW</a>
+
+</li>
+<li><a href="plir_ds_summary.html#lab312">KEY DEFINITIONS AND RESULTS</a>
+
+</li>
+<li><a href="plir_ds_summary.html#lab313">WHERE THIS GOES NEXT</a>
+
+</li>
+</ul>
+<h2><a href="plir_rocq_rmon_shared.html">plir_rocq_rmon_shared</a></h2>
+<h2><a href="plir_rmon_lecture.html">plir_rmon_lecture</a></h2>
+<ul class="doclist">
+<li><a href="plir_rmon_lecture.html#lab314">Programming Languages in Rocq - The Reader Monad</a>
+
+</li>
+<li><a href="plir_rmon_lecture.html#lab315">SECTION 1: THE TYPED LANGUAGE (from TFun/TRec)</a>
+
+</li>
+<li><a href="plir_rmon_lecture.html#lab316">SECTION 2: THE READER MONAD</a>
+
+</li>
+<li><a href="plir_rmon_lecture.html#lab317">SECTION 3: THE MONADIC TYPE CHECKER</a>
+
+</li>
+<li><a href="plir_rmon_lecture.html#lab318">SECTION 4: AGREEMENT - THE REFACTOR IS BEHAVIOR-PRESERVING</a>
+
+</li>
+<li><a href="plir_rmon_lecture.html#lab319">SECTION 5: THE CHECKER IN ACTION (via the monad)</a>
+
+</li>
+<li><a href="plir_rmon_lecture.html#lab320">SECTION 6: CONCRETE SYNTAX</a>
+
+</li>
+<li><a href="plir_rmon_lecture.html#lab321">SUMMARY</a>
+
+</li>
+<li><a href="plir_rmon_lecture.html#lab322">NEW PROOF TACTICS IN THIS CHAPTER</a>
+
+</li>
+</ul>
+<h2><a href="plir_rmon_exercises.html">plir_rmon_exercises</a></h2>
+<ul class="doclist">
+<li><a href="plir_rmon_exercises.html#lab323">PART 1: RUNNING THE MONADIC CHECKER</a>
+
+</li>
+<li><a href="plir_rmon_exercises.html#lab324">PART 2: AGREEMENT WITH THE DIRECT CHECKER</a>
+
+</li>
+<li><a href="plir_rmon_exercises.html#lab325">PART 3: READER-MONAD LAWS</a>
+
+</li>
+<li><a href="plir_rmon_exercises.html#lab326">PART 4: CONCRETE SYNTAX</a>
+
+</li>
+</ul>
+<h2><a href="plir_rmon_summary.html">plir_rmon_summary</a></h2>
+<ul class="doclist">
+<li><a href="plir_rmon_summary.html#lab327">QUICK START</a>
+
+</li>
+<li><a href="plir_rmon_summary.html#lab328">SUGGESTED LECTURE SCHEDULE (75-MINUTE TUE/THU)</a>
+
+</li>
+<li><a href="plir_rmon_summary.html#lab329">THE BIG IDEA</a>
+
+</li>
+<li><a href="plir_rmon_summary.html#lab330">KEY DEFINITIONS AND RESULTS</a>
+
+</li>
+<li><a href="plir_rmon_summary.html#lab331">WHERE THIS GOES NEXT</a>
+
+</li>
+</ul>
+<h2><a href="plir_rocq_emon_shared.html">plir_rocq_emon_shared</a></h2>
+<h2><a href="plir_emon_lecture.html">plir_emon_lecture</a></h2>
+<ul class="doclist">
+<li><a href="plir_emon_lecture.html#lab332">Programming Languages in Rocq - The Reader+Either Monad</a>
+
+</li>
+<li><a href="plir_emon_lecture.html#lab333">SECTION 1: THE TYPED LANGUAGE AND DIRECT CHECKER</a>
+
+</li>
+<li><a href="plir_emon_lecture.html#lab334">SECTION 2: THE READER+EITHER MONAD</a>
+
+</li>
+<li><a href="plir_emon_lecture.html#lab335">SECTION 3: THE MESSAGE-CARRYING TYPE CHECKER</a>
+
+</li>
+<li><a href="plir_emon_lecture.html#lab336">SECTION 4: REFINEMENT - MESSAGES ASIDE, THE SAME CHECKER</a>
+
+</li>
+<li><a href="plir_emon_lecture.html#lab337">SECTION 5: ERRORS THAT EXPLAIN THEMSELVES</a>
+
+</li>
+<li><a href="plir_emon_lecture.html#lab338">SECTION 6: CONCRETE SYNTAX</a>
+
+</li>
+<li><a href="plir_emon_lecture.html#lab339">SUMMARY</a>
+
+</li>
+<li><a href="plir_emon_lecture.html#lab340">NEW PROOF TACTICS IN THIS CHAPTER</a>
+
+</li>
+</ul>
+<h2><a href="plir_emon_exercises.html">plir_emon_exercises</a></h2>
+<ul class="doclist">
+<li><a href="plir_emon_exercises.html#lab341">PART 1: RUNNING THE MESSAGE-CARRYING CHECKER</a>
+
+</li>
+<li><a href="plir_emon_exercises.html#lab342">PART 2: REFINEMENT OF THE DIRECT CHECKER</a>
+
+</li>
+<li><a href="plir_emon_exercises.html#lab343">PART 3: MONAD LAWS</a>
+
+</li>
+<li><a href="plir_emon_exercises.html#lab344">PART 4: CONCRETE SYNTAX</a>
+
+</li>
+</ul>
+<h2><a href="plir_emon_summary.html">plir_emon_summary</a></h2>
+<ul class="doclist">
+<li><a href="plir_emon_summary.html#lab345">QUICK START</a>
+
+</li>
+<li><a href="plir_emon_summary.html#lab346">SUGGESTED LECTURE SCHEDULE (75-MINUTE TUE/THU)</a>
+
+</li>
+<li><a href="plir_emon_summary.html#lab347">THE BIG IDEA</a>
+
+</li>
+<li><a href="plir_emon_summary.html#lab348">KEY DEFINITIONS AND RESULTS</a>
+
+</li>
+<li><a href="plir_emon_summary.html#lab349">THE MONADIC ARC, COMPLETE</a>
+
+</li>
+</ul>
+<h2><a href="plir_rocq_state_shared.html">plir_rocq_state_shared</a></h2>
+<ul class="doclist">
+<li><a href="plir_rocq_state_shared.html#lab350">STORE PLUMBING</a>
+
+</li>
+</ul>
+<h2><a href="plir_state_lecture.html">plir_state_lecture</a></h2>
+<ul class="doclist">
+<li><a href="plir_state_lecture.html#lab351">Programming Languages in Rocq - Mutable State</a>
+
+</li>
+<li><a href="plir_state_lecture.html#lab352">SECTION 1: SYNTAX - The FBAES Language</a>
+
+</li>
+<li><a href="plir_state_lecture.html#lab353">SECTION 2: VALUES AND THE STORE</a>
+
+</li>
+<li><a href="plir_state_lecture.html#lab354">SECTION 3: THE STORE-THREADING INTERPRETER</a>
+
+</li>
+<li><a href="plir_state_lecture.html#lab355">SECTION 4: RUNNING THE BASICS</a>
+
+</li>
+<li><a href="plir_state_lecture.html#lab356">SECTION 5: FUEL MONOTONICITY</a>
+
+</li>
+<li><a href="plir_state_lecture.html#lab357">SECTION 6: MUTABLE VARIABLES AS A DERIVED FORM</a>
+
+</li>
+<li><a href="plir_state_lecture.html#lab358">SECTION 7: STATE MEETS RECURSION</a>
+
+</li>
+<li><a href="plir_state_lecture.html#lab359">SECTION 8: CONCRETE SYNTAX - A NOTATION PARSER</a>
+
+</li>
+<li><a href="plir_state_lecture.html#lab360">SECTION 9: A WHILE LOOP AS A DERIVED FORM</a>
+
+</li>
+<li><a href="plir_state_lecture.html#lab361">SECTION 10: POINTER VARIABLES</a>
+
+</li>
+<li><a href="plir_state_lecture.html#lab362">SUMMARY</a>
+
+</li>
+<li><a href="plir_state_lecture.html#lab363">NEW PROOF TACTICS IN THIS CHAPTER</a>
+
+</li>
+</ul>
+<h2><a href="plir_state_exercises.html">plir_state_exercises</a></h2>
+<ul class="doclist">
+<li><a href="plir_state_exercises.html#lab364">PART 1: RUNNING THE INTERPRETER</a>
+
+</li>
+<li><a href="plir_state_exercises.html#lab365">PART 2: DERIVED FORMS AND VALUE LAWS</a>
+
+</li>
+<li><a href="plir_state_exercises.html#lab366">PART 3: METATHEORY AND THE STORE</a>
+
+</li>
+<li><a href="plir_state_exercises.html#lab367">PART 4: CONCRETE SYNTAX</a>
+
+</li>
+</ul>
+<h2><a href="plir_state_summary.html">plir_state_summary</a></h2>
+<ul class="doclist">
+<li><a href="plir_state_summary.html#lab368">QUICK START</a>
+
+</li>
+<li><a href="plir_state_summary.html#lab369">SUGGESTED LECTURE SCHEDULE (75-MINUTE TUE/THU)</a>
+
+</li>
+<li><a href="plir_state_summary.html#lab370">THE BIG IDEA</a>
+
+</li>
+<li><a href="plir_state_summary.html#lab371">WHAT CARRIES OVER, WHAT IS NEW</a>
+
+</li>
+<li><a href="plir_state_summary.html#lab372">KEY DEFINITIONS AND RESULTS</a>
+
+</li>
+<li><a href="plir_state_summary.html#lab373">WHERE THIS GOES NEXT</a>
+
+</li>
+</ul>
+<h2><a href="plir_rocq_smon_shared.html">plir_rocq_smon_shared</a></h2>
+<h2><a href="plir_smon_lecture.html">plir_smon_lecture</a></h2>
+<ul class="doclist">
+<li><a href="plir_smon_lecture.html#lab374">Programming Languages in Rocq - The State Monad</a>
+
+</li>
+<li><a href="plir_smon_lecture.html#lab375">SECTION 1: THE LANGUAGE AND THE REFERENCE INTERPRETER</a>
+
+</li>
+<li><a href="plir_smon_lecture.html#lab376">SECTION 2: THE STATE MONAD</a>
+
+</li>
+<li><a href="plir_smon_lecture.html#lab377">SECTION 3: THE MONADIC INTERPRETER</a>
+
+</li>
+<li><a href="plir_smon_lecture.html#lab378">SECTION 4: RUNNING THE MONADIC INTERPRETER</a>
+
+</li>
+<li><a href="plir_smon_lecture.html#lab379">SECTION 5: AGREEMENT - THE HEADLINE</a>
+
+</li>
+<li><a href="plir_smon_lecture.html#lab380">SECTION 6: MONAD LAWS</a>
+
+</li>
+<li><a href="plir_smon_lecture.html#lab381">SECTION 7: CONCRETE SYNTAX</a>
+
+</li>
+<li><a href="plir_smon_lecture.html#lab382">SUMMARY</a>
+
+</li>
+<li><a href="plir_smon_lecture.html#lab383">NEW PROOF TACTICS IN THIS CHAPTER</a>
+
+</li>
+</ul>
+<h2><a href="plir_smon_exercises.html">plir_smon_exercises</a></h2>
+<ul class="doclist">
+<li><a href="plir_smon_exercises.html#lab384">PART 1: RUNNING THE MONADIC INTERPRETER</a>
+
+</li>
+<li><a href="plir_smon_exercises.html#lab385">PART 2: AGREEMENT IN ACTION</a>
+
+</li>
+<li><a href="plir_smon_exercises.html#lab386">PART 3: MONAD LAWS</a>
+
+</li>
+<li><a href="plir_smon_exercises.html#lab387">PART 4: CONCRETE SYNTAX</a>
+
+</li>
+</ul>
+<h2><a href="plir_smon_summary.html">plir_smon_summary</a></h2>
+<ul class="doclist">
+<li><a href="plir_smon_summary.html#lab388">QUICK START</a>
+
+</li>
+<li><a href="plir_smon_summary.html#lab389">SUGGESTED LECTURE SCHEDULE (75-MINUTE TUE/THU)</a>
+
+</li>
+<li><a href="plir_smon_summary.html#lab390">THE BIG IDEA</a>
+
+</li>
+<li><a href="plir_smon_summary.html#lab391">WHAT CARRIES OVER, WHAT IS NEW</a>
+
+</li>
+<li><a href="plir_smon_summary.html#lab392">KEY DEFINITIONS AND RESULTS</a>
+
+</li>
+<li><a href="plir_smon_summary.html#lab393">WHERE THIS GOES NEXT</a>
+
+</li>
+</ul>
+<h2><a href="plir_rocq_rsmon_shared.html">plir_rocq_rsmon_shared</a></h2>
+<h2><a href="plir_rsmon_lecture.html">plir_rsmon_lecture</a></h2>
+<ul class="doclist">
+<li><a href="plir_rsmon_lecture.html#lab394">Programming Languages in Rocq - The Reader+State Monad</a>
+
+</li>
+<li><a href="plir_rsmon_lecture.html#lab395">SECTION 1: THE LANGUAGE AND THE REFERENCE INTERPRETER</a>
+
+</li>
+<li><a href="plir_rsmon_lecture.html#lab396">SECTION 2: THE COMBINED READER + STATE MONAD</a>
+
+</li>
+<li><a href="plir_rsmon_lecture.html#lab397">SECTION 3: THE MONADIC INTERPRETER</a>
+
+</li>
+<li><a href="plir_rsmon_lecture.html#lab398">SECTION 4: RUNNING THE MONADIC INTERPRETER</a>
+
+</li>
+<li><a href="plir_rsmon_lecture.html#lab399">SECTION 5: AGREEMENT - THE HEADLINE</a>
+
+</li>
+<li><a href="plir_rsmon_lecture.html#lab400">SECTION 6: MONAD LAWS AND EFFECT INTERACTION</a>
+
+</li>
+<li><a href="plir_rsmon_lecture.html#lab401">SECTION 7: CONCRETE SYNTAX</a>
+
+</li>
+<li><a href="plir_rsmon_lecture.html#lab402">SUMMARY</a>
+
+</li>
+<li><a href="plir_rsmon_lecture.html#lab403">NEW PROOF TACTICS IN THIS CHAPTER</a>
+
+</li>
+</ul>
+<h2><a href="plir_rsmon_exercises.html">plir_rsmon_exercises</a></h2>
+<ul class="doclist">
+<li><a href="plir_rsmon_exercises.html#lab404">PART 1: RUNNING THE COMBINED INTERPRETER</a>
+
+</li>
+<li><a href="plir_rsmon_exercises.html#lab405">PART 2: AGREEMENT IN ACTION</a>
+
+</li>
+<li><a href="plir_rsmon_exercises.html#lab406">PART 3: MONAD LAWS AND EFFECT INTERACTION</a>
+
+</li>
+<li><a href="plir_rsmon_exercises.html#lab407">PART 4: CONCRETE SYNTAX</a>
+
+</li>
+</ul>
+<h2><a href="plir_rsmon_summary.html">plir_rsmon_summary</a></h2>
+<ul class="doclist">
+<li><a href="plir_rsmon_summary.html#lab408">QUICK START</a>
+
+</li>
+<li><a href="plir_rsmon_summary.html#lab409">SUGGESTED LECTURE SCHEDULE (75-MINUTE TUE/THU)</a>
+
+</li>
+<li><a href="plir_rsmon_summary.html#lab410">THE BIG IDEA</a>
+
+</li>
+<li><a href="plir_rsmon_summary.html#lab411">WHAT CARRIES OVER, WHAT IS NEW</a>
+
+</li>
+<li><a href="plir_rsmon_summary.html#lab412">KEY DEFINITIONS AND RESULTS</a>
+
+</li>
+<li><a href="plir_rsmon_summary.html#lab413">WHERE THIS GOES NEXT</a>
+
+</li>
+</ul>
+<h2><a href="plir_rocq_rsemon_shared.html">plir_rocq_rsemon_shared</a></h2>
+<h2><a href="plir_rsemon_lecture.html">plir_rsemon_lecture</a></h2>
+<ul class="doclist">
+<li><a href="plir_rsemon_lecture.html#lab414">Programming Languages in Rocq - The Reader+State+Either Monad</a>
+
+</li>
+<li><a href="plir_rsemon_lecture.html#lab415">SECTION 1: THE LANGUAGE AND THE REFERENCE INTERPRETER</a>
+
+</li>
+<li><a href="plir_rsemon_lecture.html#lab416">SECTION 2: THE READER + STATE + EITHER MONAD</a>
+
+</li>
+<li><a href="plir_rsemon_lecture.html#lab417">SECTION 3: THE MONADIC INTERPRETER</a>
+
+</li>
+<li><a href="plir_rsemon_lecture.html#lab418">SECTION 4: RUNNING THE MONADIC INTERPRETER</a>
+
+</li>
+<li><a href="plir_rsemon_lecture.html#lab419">SECTION 5: REFINEMENT - THE HEADLINE</a>
+
+</li>
+<li><a href="plir_rsemon_lecture.html#lab420">SECTION 6: MONAD LAWS AND THE THREE CHANNELS</a>
+
+</li>
+<li><a href="plir_rsemon_lecture.html#lab421">SECTION 7: CONCRETE SYNTAX</a>
+
+</li>
+<li><a href="plir_rsemon_lecture.html#lab422">SUMMARY</a>
+
+</li>
+<li><a href="plir_rsemon_lecture.html#lab423">NEW PROOF TACTICS IN THIS CHAPTER</a>
+
+</li>
+</ul>
+<h2><a href="plir_rsemon_exercises.html">plir_rsemon_exercises</a></h2>
+<ul class="doclist">
+<li><a href="plir_rsemon_exercises.html#lab424">PART 1: RUNNING THE THREE-EFFECT INTERPRETER</a>
+
+</li>
+<li><a href="plir_rsemon_exercises.html#lab425">PART 2: REFINEMENT IN ACTION</a>
+
+</li>
+<li><a href="plir_rsemon_exercises.html#lab426">PART 3: MONAD LAWS AND EFFECT INTERACTION</a>
+
+</li>
+<li><a href="plir_rsemon_exercises.html#lab427">PART 4: CONCRETE SYNTAX</a>
+
+</li>
+</ul>
+<h2><a href="plir_rsemon_summary.html">plir_rsemon_summary</a></h2>
+<ul class="doclist">
+<li><a href="plir_rsemon_summary.html#lab428">QUICK START</a>
+
+</li>
+<li><a href="plir_rsemon_summary.html#lab429">SUGGESTED LECTURE SCHEDULE (75-MINUTE TUE/THU)</a>
+
+</li>
+<li><a href="plir_rsemon_summary.html#lab430">THE BIG IDEA</a>
+
+</li>
+<li><a href="plir_rsemon_summary.html#lab431">WHAT CARRIES OVER, WHAT IS NEW</a>
+
+</li>
+<li><a href="plir_rsemon_summary.html#lab432">KEY DEFINITIONS AND RESULTS</a>
+
+</li>
+<li><a href="plir_rsemon_summary.html#lab433">WHERE THIS GOES NEXT</a>
+
+</li>
+</ul>
+<h2><a href="TACTICS_CHEATSHEET.html">TACTICS_CHEATSHEET</a></h2>
+<ul class="doclist">
+<li><a href="TACTICS_CHEATSHEET.html#lab434">BASIC TACTICS</a>
+
+</li>
+<li><a href="TACTICS_CHEATSHEET.html#lab435">CONTROL FLOW TACTICS</a>
+
+</li>
+<li><a href="TACTICS_CHEATSHEET.html#lab436">INDUCTION &amp; CASE ANALYSIS</a>
+
+</li>
+<li><a href="TACTICS_CHEATSHEET.html#lab437">- <span class="comment">(*&nbsp;E&nbsp;:&nbsp;(eval&nbsp;e1&nbsp;&lt;?&nbsp;eval&nbsp;e2)&nbsp;=&nbsp;false</a>
+
+</li>
+<li><a href="TACTICS_CHEATSHEET.html#lab438">EQUALITY &amp; REWRITING TACTICS</a>
+
+</li>
+<li><a href="TACTICS_CHEATSHEET.html#lab439">OPTION &amp; CONSTRUCTOR TACTICS</a>
+
+</li>
+<li><a href="TACTICS_CHEATSHEET.html#lab440">TACTICS FOR LOGICAL CONNECTIVES</a>
+
+</li>
+<li><a href="TACTICS_CHEATSHEET.html#lab441">ARITHMETIC: lia</a>
+
+</li>
+<li><a href="TACTICS_CHEATSHEET.html#lab442">WORKING WITH HYPOTHESES</a>
+
+</li>
+<li><a href="TACTICS_CHEATSHEET.html#lab443">CONTROLLED REDUCTION</a>
+
+</li>
+<li><a href="TACTICS_CHEATSHEET.html#lab444">COMMON PROOF PATTERNS</a>
+
+</li>
+</ul>
+</div>
+</div><!-- #main -->
+<div id="sitefooter">
+A machine-checked development of programming languages in the Rocq&nbsp;prover
+(EECS&nbsp;662, University of Kansas). Generated from the Rocq sources with coqdoc.
+</div>
+</div><!-- #page -->
+</body>
+</html>

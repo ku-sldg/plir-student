@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="preconnect" href="https://rsms.me/"/>
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css"/>
+<link href="coqdoc.css" rel="stylesheet" type="text/css"/>
+<title>Programming Languages in Rocq</title>
+</head>
+<body>
+<div id="page">
+<div id="topnav"><div class="navwrap">
+<a class="brand" href="index.html">Programming Languages in Rocq</a>
+<a href="index.html">Home</a>
+<a href="toc.html">Contents</a>
+</div></div>
+<div id="main">
+<h1 class="libtitle">plir_rsemon_summary</h1>
+
+<div class="code">
+</div>
+
+<div class="doc">
+PLIH in Rocq: RSEMon (Reader+State+Either Monad) Module
+Complete Summary and Organization
+
+<div class="paragraph"> </div>
+
+Documentation only - no Rocq code, so this file compiles trivially.
+
+<div class="paragraph"> </div>
+
+FILES (in RSEMon/):
+<ol>
+<li>plir_rocq_rsemon_shared.v      -- shared infra (re-exports RSMon)</li>
+<li>plir_rsemon_lecture.v          -- lecture: three-effect monad, evalRSE, refinement theorem</li>
+<li>plir_rsemon_exercises.v        -- student problem set (Admitted stubs)</li>
+<li>plir_rsemon_summary.v          -- this file</li>
+</ol>
+
+<div class="paragraph"> </div>
+
+Source idea (PLIH, Haskell): combining effects / monad transformers
+  https://ku-sldg.github.io/plih//state/
+ 
+<div class="paragraph"> </div>
+
+<a id="lab428"></a><h1 class="section">QUICK START</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+FOR STUDENTS:
+<ol>
+<li>Finish RMon, EMon, SMon, and RSMon first - this capstone stacks <i>all</i> of their effects (Reader + State + Either) in one monad.</li>
+<li>Read plir_rsemon_lecture.v.</li>
+<li>Work plir_rsemon_exercises.v (<span class="inlinecode"><span class="id" title="var">Admitted</span></span> -&gt; <span class="inlinecode"><span class="id" title="keyword">Qed</span></span>).</li>
+</ol>
+ 
+<div class="paragraph"> </div>
+
+<a id="lab429"></a><h1 class="section">SUGGESTED LECTURE SCHEDULE (75-MINUTE TUE/THU)</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+Two meetings (one week of Tue/Thu).
+
+<div class="paragraph"> </div>
+
+Tue: Sections 1-3 (the reference interpreter, the Reader+State+Either
+  monad, the monadic interpreter).  Assign exercise Part 1.
+Thu: Sections 4-7 (running it, the refinement theorem as the headline,
+  monad laws and the three channels, concrete syntax).  Close the
+  course by revisiting the monad arc.  Assign Parts 2-4.
+ 
+<div class="paragraph"> </div>
+
+<a id="lab430"></a><h1 class="section">THE BIG IDEA</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+RSMon combined a Reader (environment) and a State (store) but still
+failed <i>silently</i> (<span class="inlinecode"><span class="id" title="constructor">None</span></span>).  EMon showed an Either layer replaces silent
+failure with a descriptive <i>message</i>, and that the refined version <i>refines</i>
+the plain one.  This capstone stacks all three:
+
+<div class="paragraph"> </div>
+
+  RSE E S A := E -&gt; S -&gt; sum string (A * S)
+
+<div class="paragraph"> </div>
+
+<ul class="doclist">
+<li> <i>Reader</i>: <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#askRSE"><span class="id" title="definition">askRSE</span></a></span> reads the environment, <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#localRSE"><span class="id" title="definition">localRSE</span></a></span> extends it;
+
+</li>
+<li> <i>State</i>: <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#getRSE"><span class="id" title="definition">getRSE</span></a></span> reads the store, <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#putRSE"><span class="id" title="definition">putRSE</span></a></span> replaces it;
+
+</li>
+<li> <i>Either</i>: <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#throwRSE"><span class="id" title="definition">throwRSE</span></a></span> raises a message, and <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#bindRSE"><span class="id" title="definition">bindRSE</span></a></span> short-circuits on
+  the first error while threading the environment and store otherwise.
+
+</li>
+</ul>
+
+<div class="paragraph"> </div>
+
+The interpreter <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalRSE"><span class="id" title="definition">evalRSE</span></a></span> carries no resource by hand and reports a
+descriptive message at every stuck point (including running out of
+fuel).  The headline is <i>refinement</i>:
+
+<div class="paragraph"> </div>
+
+  forget (evalRSE fuel e env s) = evalM fuel env s e
+
+<div class="paragraph"> </div>
+
+erasing the message recovers exactly the explicit option-valued answer -
+the messages add information without changing behavior.
+ 
+<div class="paragraph"> </div>
+
+<a id="lab431"></a><h1 class="section">WHAT CARRIES OVER, WHAT IS NEW</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+CARRIES OVER:
+<ul class="doclist">
+<li> the reference-cell language <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#FBAES"><span class="id" title="inductive">FBAES</span></a></span> and the explicit interpreter
+    <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span>/<span class="inlinecode"><span class="id" title="tactic">eval</span></span> (from State);
+
+</li>
+<li> the store plumbing <span class="inlinecode"><a class="idref" href="plir_rocq_state_shared.html#update_at"><span class="id" title="definition">update_at</span></a></span> / <span class="inlinecode"><a class="idref" href="plir_rocq_state_shared.html#nth_error_snoc"><span class="id" title="lemma">nth_error_snoc</span></a></span>;
+
+</li>
+<li> Reader ops (RMon/RSMon), State ops (SMon/RSMon), and the Either
+    <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#forget"><span class="id" title="definition">forget</span></a></span>/refinement idea (EMon).
+
+</li>
+</ul>
+
+<div class="paragraph"> </div>
+
+NEW HERE:
+<ul class="doclist">
+<li> the <i>three-effect</i> monad <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#RSE"><span class="id" title="definition">RSE</span></a></span> with <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#askRSE"><span class="id" title="definition">askRSE</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#localRSE"><span class="id" title="definition">localRSE</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#getRSE"><span class="id" title="definition">getRSE</span></a></span>/
+    <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#putRSE"><span class="id" title="definition">putRSE</span></a></span>, and <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#throwRSE"><span class="id" title="definition">throwRSE</span></a></span> over one <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#bindRSE"><span class="id" title="definition">bindRSE</span></a></span>;
+
+</li>
+<li> the interpreter <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalRSE"><span class="id" title="definition">evalRSE</span></a></span> with descriptive messages, and <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalRSErr"><span class="id" title="definition">evalRSErr</span></a></span>;
+
+</li>
+<li> the <i>refinement</i> theorem <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalRSE_refines"><span class="id" title="lemma">evalRSE_refines</span></a></span> (+ <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalRSErr_refines"><span class="id" title="lemma">evalRSErr_refines</span></a></span>) and
+    the effect-interaction lemmas.
+
+</li>
+</ul>
+ 
+<div class="paragraph"> </div>
+
+<a id="lab432"></a><h1 class="section">KEY DEFINITIONS AND RESULTS</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+  <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#FBAES"><span class="id" title="inductive">FBAES</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#RVal"><span class="id" title="inductive">RVal</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Store"><span class="id" title="definition">Store</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span> -- reference language + interpreter (S1)
+  <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#RSE"><span class="id" title="definition">RSE</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#retRSE"><span class="id" title="definition">retRSE</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#bindRSE"><span class="id" title="definition">bindRSE</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#askRSE"><span class="id" title="definition">askRSE</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#localRSE"><span class="id" title="definition">localRSE</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#getRSE"><span class="id" title="definition">getRSE</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#putRSE"><span class="id" title="definition">putRSE</span></a></span>/
+    <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#throwRSE"><span class="id" title="definition">throwRSE</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#runRSE"><span class="id" title="definition">runRSE</span></a></span>          -- the three-effect monad (Section 2)
+  <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#forget"><span class="id" title="definition">forget</span></a></span>                       -- erase the message (Section 2)
+  <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalRSE"><span class="id" title="definition">evalRSE</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalRSErr"><span class="id" title="definition">evalRSErr</span></a></span>          -- the monadic interpreter + wrapper (S3)
+  <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalRSE_refines"><span class="id" title="lemma">evalRSE_refines</span></a></span>              -- <i>headline</i>: forget o monadic = explicit
+  <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalRSErr_refines"><span class="id" title="lemma">evalRSErr_refines</span></a></span>            -- lifted to the top-level wrappers
+  <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#left_id_RSE"><span class="id" title="lemma">left_id_RSE</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#throw_short_circuits"><span class="id" title="lemma">throw_short_circuits</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#channels_independent"><span class="id" title="lemma">channels_independent</span></a></span> -- laws
+  concrete syntax     -- the State chapter's FBAES notation parser
+    (<span class="inlinecode"><span class="id" title="var">new</span></span> <span class="inlinecode"><span class="id" title="var">e</span></span>/<span class="inlinecode">!</span> <span class="inlinecode"><span class="id" title="var">e</span></span>/<span class="inlinecode"><span class="id" title="var">l</span></span> <span class="inlinecode">:=</span> <span class="inlinecode"><span class="id" title="var">e</span></span>/<span class="inlinecode"><span class="id" title="var">a</span></span> <span class="inlinecode">;</span> <span class="inlinecode"><span class="id" title="var">b</span></span>), read via <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalRSErr"><span class="id" title="definition">evalRSErr</span></a></span> - success on
+    <span class="inlinecode"><span class="id" title="constructor">inr</span></span>, stuck on <span class="inlinecode"><span class="id" title="constructor">inl</span></span> with a message (Section 7, exercises 12-14)
+ 
+<div class="paragraph"> </div>
+
+<a id="lab433"></a><h1 class="section">WHERE THIS GOES NEXT</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+This is the end of the monad arc: Reader (RMon), Either (EMon), State
+(SMon), Reader+State (RSMon), and finally Reader+State+Either (RSEMon).
+Each effect contributes its own operations to one shared <span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#bind"><span class="id" title="definition">bind</span></a></span>, and the
+interpreter reads like a plain recursive definition while an environment,
+a store, and an error channel are all threaded - provably - underneath.
+That is the essence of <i>monad transformers</i>.  Further layers (a Writer for
+a trace/log, a nondeterminism list monad) slot in the same way.
+ 
+</div>
+<div class="code">
+</div>
+</div><!-- #main -->
+<div id="sitefooter">
+A machine-checked development of programming languages in the Rocq&nbsp;prover
+(EECS&nbsp;662, University of Kansas). Generated from the Rocq sources with coqdoc.
+</div>
+</div><!-- #page -->
+</body>
+</html>

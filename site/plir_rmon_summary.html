@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="preconnect" href="https://rsms.me/"/>
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css"/>
+<link href="coqdoc.css" rel="stylesheet" type="text/css"/>
+<title>Programming Languages in Rocq</title>
+</head>
+<body>
+<div id="page">
+<div id="topnav"><div class="navwrap">
+<a class="brand" href="index.html">Programming Languages in Rocq</a>
+<a href="index.html">Home</a>
+<a href="toc.html">Contents</a>
+</div></div>
+<div id="main">
+<h1 class="libtitle">plir_rmon_summary</h1>
+
+<div class="code">
+</div>
+
+<div class="doc">
+PLIH in Rocq: RMon (Reader Monad) Module
+Complete Summary and Organization
+
+<div class="paragraph"> </div>
+
+Documentation only - no Rocq code, so this file compiles trivially.
+
+<div class="paragraph"> </div>
+
+FILES (in RMon/):
+<ol>
+<li>plir_rocq_rmon_shared.v      -- shared infra (re-exports TRec)</li>
+<li>plir_rmon_lecture.v          -- lecture: Reader monad type checker</li>
+<li>plir_rmon_exercises.v        -- student problem set (Admitted stubs)</li>
+<li>plir_rmon_summary.v          -- this file</li>
+</ol>
+
+<div class="paragraph"> </div>
+
+Source chapter (PLIH, Haskell):
+  https://ku-sldg.github.io/plih//types/5-More-Reader-Monad.html
+ 
+<div class="paragraph"> </div>
+
+<a id="lab327"></a><h1 class="section">QUICK START</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+FOR STUDENTS:
+<ol>
+<li>Finish TFun/TRec first - this chapter refactors their type checker.</li>
+<li>Read plir_rmon_lecture.v.</li>
+<li>Work plir_rmon_exercises.v (<span class="inlinecode"><span class="id" title="var">Admitted</span></span> -&gt; <span class="inlinecode"><span class="id" title="keyword">Qed</span></span>).</li>
+</ol>
+ 
+<div class="paragraph"> </div>
+
+<a id="lab328"></a><h1 class="section">SUGGESTED LECTURE SCHEDULE (75-MINUTE TUE/THU)</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+Two meetings (one week of Tue/Thu).
+
+<div class="paragraph"> </div>
+
+Tue: Sections 1-3 (the typed language, the Reader monad, the monadic
+  type checker).  Assign exercise Part 1.
+Thu: Sections 4-6 (the agreement theorem, the checker in action,
+  concrete syntax).  Work the agreement proof live.  Assign Parts 2-4.
+ 
+<div class="paragraph"> </div>
+
+<a id="lab329"></a><h1 class="section">THE BIG IDEA</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+The type checker of TFun/TRec threads a type <i>context</i> through every case
+by hand.  A <i>Reader monad</i> - a computation "with access to a fixed
+environment", <span class="inlinecode"><a class="idref" href="plir_rmon_lecture.html#Reader"><span class="id" title="definition">Reader</span></a></span> <span class="inlinecode"><span class="id" title="var">E</span></span> <span class="inlinecode"><span class="id" title="var">A</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="var">E</span></span> <span class="inlinecode">→</span> <span class="inlinecode"><span class="id" title="inductive">option</span></span> <span class="inlinecode"><span class="id" title="var">A</span></span> - makes that threading
+implicit:
+<ul class="doclist">
+<li> <span class="inlinecode"><a class="idref" href="plir_rmon_lecture.html#askR"><span class="id" title="definition">askR</span></a></span>        reads the context (used by <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Id"><span class="id" title="constructor">Id</span></a></span>);
+
+</li>
+<li> <span class="inlinecode"><a class="idref" href="plir_rmon_lecture.html#localR"><span class="id" title="definition">localR</span></a></span> <span class="inlinecode"><span class="id" title="var">g</span></span> <span class="inlinecode"><span class="id" title="var">m</span></span>  runs <span class="inlinecode"><span class="id" title="var">m</span></span> under a modified context (used by
+                  <span class="inlinecode"><span class="id" title="keyword">Bind</span></span>/<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Lambda"><span class="id" title="constructor">Lambda</span></a></span> to add a binding);
+
+</li>
+<li> <span class="inlinecode"><a class="idref" href="plir_rmon_lecture.html#bindR"><span class="id" title="definition">bindR</span></a></span>/<span class="inlinecode">;;</span>  carries the context from one step to the next;
+
+</li>
+<li> <span class="inlinecode"><a class="idref" href="plir_rmon_lecture.html#retR"><span class="id" title="definition">retR</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rmon_lecture.html#failR"><span class="id" title="definition">failR</span></a></span> succeed/fail without touching it.
+
+</li>
+</ul>
+
+<div class="paragraph"> </div>
+
+The monadic checker <span class="inlinecode"><a class="idref" href="plir_rmon_lecture.html#typeofR"><span class="id" title="definition">typeofR</span></a></span> has <i>no</i> <span class="inlinecode"><span class="id" title="var">ctx</span></span> parameter, yet computes
+exactly what the explicit <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#typeof"><span class="id" title="definition">typeof</span></a></span> does:
+
+<div class="paragraph"> </div>
+
+    typeofR e ctx = typeof ctx e          (<span class="inlinecode"><a class="idref" href="plir_rmon_lecture.html#typeofR_agrees"><span class="id" title="lemma">typeofR_agrees</span></a></span>)
+
+<div class="paragraph"> </div>
+
+The Reader monad is a change of <i>style</i>, proven not to change <i>meaning</i>.
+(This is a technique chapter: the language is TRec's and the evaluator
+is unchanged; only the <i>checker</i> is restructured.)
+ 
+<div class="paragraph"> </div>
+
+<a id="lab330"></a><h1 class="section">KEY DEFINITIONS AND RESULTS</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+  <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#typeof"><span class="id" title="definition">typeof</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#typecheck"><span class="id" title="definition">typecheck</span></a></span>     -- the direct, explicit-context checker
+  <span class="inlinecode"><a class="idref" href="plir_rmon_lecture.html#Reader"><span class="id" title="definition">Reader</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_rmon_lecture.html#retR"><span class="id" title="definition">retR</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_rmon_lecture.html#bindR"><span class="id" title="definition">bindR</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_rmon_lecture.html#askR"><span class="id" title="definition">askR</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_rmon_lecture.html#localR"><span class="id" title="definition">localR</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_rmon_lecture.html#failR"><span class="id" title="definition">failR</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_rmon_lecture.html#runR"><span class="id" title="definition">runR</span></a></span>, <span class="inlinecode">;;</span>
+  <span class="inlinecode"><a class="idref" href="plir_rmon_lecture.html#typeofR"><span class="id" title="definition">typeofR</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rmon_lecture.html#typecheckR"><span class="id" title="definition">typecheckR</span></a></span>   -- the monadic checker
+  <span class="inlinecode"><a class="idref" href="plir_rmon_lecture.html#typeofR_agrees"><span class="id" title="lemma">typeofR_agrees</span></a></span>         -- typeofR e ctx = typeof ctx e  (headline)
+  <span class="inlinecode"><a class="idref" href="plir_rmon_lecture.html#typecheckR_agrees"><span class="id" title="lemma">typecheckR_agrees</span></a></span>      -- typecheckR e = typecheck e
+  concrete syntax          -- TRec's type grammar <span class="inlinecode">&lt;[</span> <span class="inlinecode"><span class="id" title="library">Nat</span></span> <span class="inlinecode">→</span> <span class="inlinecode"><span class="id" title="library">Bool</span></span> <span class="inlinecode">]&gt;</span> and
+    term grammar <span class="inlinecode">&lt;{</span> <span class="inlinecode">...</span> <span class="inlinecode">}&gt;</span> (ascribed lambda + prefix <span class="inlinecode"><span class="id" title="keyword">fix</span></span>), read via
+    <span class="inlinecode"><a class="idref" href="plir_rmon_lecture.html#typecheckR"><span class="id" title="definition">typecheckR</span></a></span> (Section 6, exercises 9-11)
+ 
+<div class="paragraph"> </div>
+
+<a id="lab331"></a><h1 class="section">WHERE THIS GOES NEXT</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+The Reader monad still reports failure as a bare <span class="inlinecode"><span class="id" title="constructor">None</span></span> - "ill-typed",
+with no reason.  The next chapter (Reader-and-Either) upgrades failure
+to an informative error <i>message</i> while keeping the Reader threading, so a
+rejected program can say <i>why</i> it was rejected.
+ 
+</div>
+<div class="code">
+</div>
+</div><!-- #main -->
+<div id="sitefooter">
+A machine-checked development of programming languages in the Rocq&nbsp;prover
+(EECS&nbsp;662, University of Kansas). Generated from the Rocq sources with coqdoc.
+</div>
+</div><!-- #page -->
+</body>
+</html>

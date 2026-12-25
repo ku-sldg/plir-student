@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="preconnect" href="https://rsms.me/"/>
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css"/>
+<link href="coqdoc.css" rel="stylesheet" type="text/css"/>
+<title>Programming Languages in Rocq</title>
+</head>
+<body>
+<div id="page">
+<div id="topnav"><div class="navwrap">
+<a class="brand" href="index.html">Programming Languages in Rocq</a>
+<a href="index.html">Home</a>
+<a href="toc.html">Contents</a>
+</div></div>
+<div id="main">
+<h1 class="libtitle">plir_rsemon_exercises</h1>
+
+<div class="code">
+</div>
+
+<div class="doc">
+Programming Languages in Rocq - Reader+State+Either Monad Exercises
+Three-effect interpreter - Student Problem Set
+
+<div class="paragraph"> </div>
+
+In these exercises you will:
+<ol>
+<li>Run the three-effect interpreter <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalRSErr"><span class="id" title="definition">evalRSErr</span></a></span>, observing successes
+(<span class="inlinecode"><span class="id" title="constructor">inr</span></span>) and DESCRIPTIVE error messages (<span class="inlinecode"><span class="id" title="constructor">inl</span></span>)</li>
+<li>Use the REFINEMENT theorem to relate it to the explicit <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span></li>
+<li>Prove monad laws and effect-interaction facts</li>
+</ol>
+
+<div class="paragraph"> </div>
+
+HOW TO USE THIS FILE
+<hr/>
+
+Each exercise ends in <span class="inlinecode"><span class="id" title="var">Admitted</span></span>.  Replace it with a real proof ending
+in <span class="inlinecode"><span class="id" title="keyword">Qed</span></span>.  The file compiles as given.
+
+<div class="paragraph"> </div>
+
+From the lecture you have: the language <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#FBAES"><span class="id" title="inductive">FBAES</span></a></span>; values <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#RVal"><span class="id" title="inductive">RVal</span></a></span> and the
+<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Store"><span class="id" title="definition">Store</span></a></span>; the explicit interpreter <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span>/<span class="inlinecode"><span class="id" title="tactic">eval</span></span>; the combined monad
+<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#RSE"><span class="id" title="definition">RSE</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#retRSE"><span class="id" title="definition">retRSE</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#bindRSE"><span class="id" title="definition">bindRSE</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#askRSE"><span class="id" title="definition">askRSE</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#localRSE"><span class="id" title="definition">localRSE</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#getRSE"><span class="id" title="definition">getRSE</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#putRSE"><span class="id" title="definition">putRSE</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#throwRSE"><span class="id" title="definition">throwRSE</span></a></span>/
+<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#runRSE"><span class="id" title="definition">runRSE</span></a></span> with <span class="inlinecode">;;</span>; <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#forget"><span class="id" title="definition">forget</span></a></span>; the monadic interpreter
+<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalRSE"><span class="id" title="definition">evalRSE</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalRSErr"><span class="id" title="definition">evalRSErr</span></a></span>; and the theorems <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalRSE_refines"><span class="id" title="lemma">evalRSE_refines</span></a></span> /
+<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalRSErr_refines"><span class="id" title="lemma">evalRSErr_refines</span></a></span>.
+
+<div class="paragraph"> </div>
+
+Difficulty: ★ trivial, ★★ a lemma citation, ★★★ short proof.
+Ask your instructor for solutions.
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">String</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">List</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">Arith</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">Lia</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">Bool</span>.<br/>
+<span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <a class="idref" href="plir_rocq_rsemon_shared.html#"><span class="id" title="library">plir_rocq_rsemon_shared</span></a>.<br/>
+<span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <a class="idref" href="plir_rsemon_lecture.html#"><span class="id" title="library">plir_rsemon_lecture</span></a>.<br/>
+
+<br/>
+<span class="id" title="keyword">Local Open</span> <span class="id" title="keyword">Scope</span> <span class="id" title="var">string_scope</span>.<br/>
+<span class="id" title="keyword">Import</span> <span class="id" title="module">ListNotations</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab424"></a><h1 class="section">PART 1: RUNNING THE THREE-EFFECT INTERPRETER</h1>
+
+</div>
+<div class="code">
+
+<br/>
+<span class="comment">(*&nbsp;★&nbsp;A&nbsp;success&nbsp;carries&nbsp;value&nbsp;and&nbsp;store&nbsp;on&nbsp;the&nbsp;<span class="inlinecode"><span class="id" title="var">inr</span></span>&nbsp;side.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Example</span> <a id="ex1_arith" class="idref" href="#ex1_arith"><span class="id" title="definition">ex1_arith</span></a> :<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_rsemon_lecture.html#evalRSErr"><span class="id" title="definition">evalRSErr</span></a> (<a class="idref" href="plir_rsemon_lecture.html#Minus"><span class="id" title="constructor">Minus</span></a> (<a class="idref" href="plir_rsemon_lecture.html#Mult"><span class="id" title="constructor">Mult</span></a> (<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 3) (<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 4)) (<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 2)) <span class="id" title="notation">=</span> <span class="id" title="constructor">inr</span> <span class="id" title="notation">(</span><a class="idref" href="plir_rsemon_lecture.html#NumV"><span class="id" title="constructor">NumV</span></a> 10<span class="id" title="notation">,</span> <span class="id" title="constructor">nil</span><span class="id" title="notation">)</span>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;★&nbsp;A&nbsp;cell&nbsp;round-trip&nbsp;succeeds&nbsp;with&nbsp;the&nbsp;updated&nbsp;store.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Example</span> <a id="ex2_roundtrip" class="idref" href="#ex2_roundtrip"><span class="id" title="definition">ex2_roundtrip</span></a> :<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_rsemon_lecture.html#evalRSErr"><span class="id" title="definition">evalRSErr</span></a> (<a class="idref" href="plir_rsemon_lecture.html#Bind"><span class="id" title="constructor">Bind</span></a> "r" (<a class="idref" href="plir_rsemon_lecture.html#New"><span class="id" title="constructor">New</span></a> (<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 0))<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(<a class="idref" href="plir_rsemon_lecture.html#Seq"><span class="id" title="constructor">Seq</span></a> (<a class="idref" href="plir_rsemon_lecture.html#Assign"><span class="id" title="constructor">Assign</span></a> (<a class="idref" href="plir_rsemon_lecture.html#Id"><span class="id" title="constructor">Id</span></a> "r") (<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 42))<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(<a class="idref" href="plir_rsemon_lecture.html#Deref"><span class="id" title="constructor">Deref</span></a> (<a class="idref" href="plir_rsemon_lecture.html#Id"><span class="id" title="constructor">Id</span></a> "r"))))<br/>
+&nbsp;&nbsp;<span class="id" title="notation">=</span> <span class="id" title="constructor">inr</span> <span class="id" title="notation">(</span><a class="idref" href="plir_rsemon_lecture.html#NumV"><span class="id" title="constructor">NumV</span></a> 42<span class="id" title="notation">,</span> <span class="id" title="notation">[</span><a class="idref" href="plir_rsemon_lecture.html#NumV"><span class="id" title="constructor">NumV</span></a> 42<span class="id" title="notation">]</span><span class="id" title="notation">)</span>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;★&nbsp;An&nbsp;unbound&nbsp;identifier&nbsp;raises&nbsp;a&nbsp;descriptive&nbsp;message.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Example</span> <a id="ex3_unbound" class="idref" href="#ex3_unbound"><span class="id" title="definition">ex3_unbound</span></a> :<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_rsemon_lecture.html#evalRSErr"><span class="id" title="definition">evalRSErr</span></a> (<a class="idref" href="plir_rsemon_lecture.html#Id"><span class="id" title="constructor">Id</span></a> "nope") <span class="id" title="notation">=</span> <span class="id" title="constructor">inl</span> "unbound identifier".<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;★&nbsp;A&nbsp;type&nbsp;error&nbsp;in&nbsp;<span class="inlinecode"><span class="id" title="var">Plus</span></span>&nbsp;is&nbsp;reported,&nbsp;not&nbsp;silently&nbsp;dropped.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Example</span> <a id="ex4_type_error" class="idref" href="#ex4_type_error"><span class="id" title="definition">ex4_type_error</span></a> :<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_rsemon_lecture.html#evalRSErr"><span class="id" title="definition">evalRSErr</span></a> (<a class="idref" href="plir_rsemon_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> (<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 1) (<a class="idref" href="plir_rsemon_lecture.html#Boolean"><span class="id" title="constructor">Boolean</span></a> <span class="id" title="constructor">true</span>)) <span class="id" title="notation">=</span> <span class="id" title="constructor">inl</span> "plus: operands must be numbers".<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;★&nbsp;Dereferencing&nbsp;a&nbsp;non-location&nbsp;is&nbsp;reported.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Example</span> <a id="ex5_not_a_location" class="idref" href="#ex5_not_a_location"><span class="id" title="definition">ex5_not_a_location</span></a> :<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_rsemon_lecture.html#evalRSErr"><span class="id" title="definition">evalRSErr</span></a> (<a class="idref" href="plir_rsemon_lecture.html#Deref"><span class="id" title="constructor">Deref</span></a> (<a class="idref" href="plir_rsemon_lecture.html#Boolean"><span class="id" title="constructor">Boolean</span></a> <span class="id" title="constructor">true</span>)) <span class="id" title="notation">=</span> <span class="id" title="constructor">inl</span> "deref: not a location".<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab425"></a><h1 class="section">PART 2: REFINEMENT IN ACTION</h1>
+
+</div>
+<div class="code">
+
+<br/>
+<span class="comment">(*&nbsp;★★&nbsp;Forgetting&nbsp;the&nbsp;message&nbsp;recovers&nbsp;the&nbsp;explicit&nbsp;<span class="inlinecode"><span class="id" title="tactic">eval</span></span>&nbsp;on&nbsp;this<br/>
+&nbsp;&nbsp;&nbsp;program.&nbsp;&nbsp;Cite&nbsp;<span class="inlinecode"><span class="id" title="var">evalRSErr_refines</span></span>.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Example</span> <a id="ex6_forget_ok" class="idref" href="#ex6_forget_ok"><span class="id" title="definition">ex6_forget_ok</span></a> :<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_rsemon_lecture.html#forget"><span class="id" title="definition">forget</span></a> (<a class="idref" href="plir_rsemon_lecture.html#evalRSErr"><span class="id" title="definition">evalRSErr</span></a> (<a class="idref" href="plir_rsemon_lecture.html#Bind"><span class="id" title="constructor">Bind</span></a> "r" (<a class="idref" href="plir_rsemon_lecture.html#New"><span class="id" title="constructor">New</span></a> (<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 5)) (<a class="idref" href="plir_rsemon_lecture.html#Deref"><span class="id" title="constructor">Deref</span></a> (<a class="idref" href="plir_rsemon_lecture.html#Id"><span class="id" title="constructor">Id</span></a> "r"))))<br/>
+&nbsp;&nbsp;<span class="id" title="notation">=</span> <a class="idref" href="plir_rsemon_lecture.html#eval"><span class="id" title="definition">eval</span></a> (<a class="idref" href="plir_rsemon_lecture.html#Bind"><span class="id" title="constructor">Bind</span></a> "r" (<a class="idref" href="plir_rsemon_lecture.html#New"><span class="id" title="constructor">New</span></a> (<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 5)) (<a class="idref" href="plir_rsemon_lecture.html#Deref"><span class="id" title="constructor">Deref</span></a> (<a class="idref" href="plir_rsemon_lecture.html#Id"><span class="id" title="constructor">Id</span></a> "r"))).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;★★&nbsp;Refinement&nbsp;holds&nbsp;at&nbsp;ANY&nbsp;fuel,&nbsp;environment,&nbsp;and&nbsp;store.&nbsp;&nbsp;Cite<br/>
+&nbsp;&nbsp;&nbsp;<span class="inlinecode"><span class="id" title="var">evalRSE_refines</span></span>.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Example</span> <a id="ex7_refines_general" class="idref" href="#ex7_refines_general"><span class="id" title="definition">ex7_refines_general</span></a> : <span class="id" title="keyword">∀</span> <a id="env:1" class="idref" href="#env:1"><span class="id" title="binder">env</span></a> <a id="e:2" class="idref" href="#e:2"><span class="id" title="binder">e</span></a> <a id="s:3" class="idref" href="#s:3"><span class="id" title="binder">s</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_rsemon_lecture.html#forget"><span class="id" title="definition">forget</span></a> (<a class="idref" href="plir_rsemon_lecture.html#evalRSE"><span class="id" title="definition">evalRSE</span></a> 9 <a class="idref" href="plir_rsemon_exercises.html#e:2"><span class="id" title="variable">e</span></a> <a class="idref" href="plir_rsemon_exercises.html#env:1"><span class="id" title="variable">env</span></a> <a class="idref" href="plir_rsemon_exercises.html#s:3"><span class="id" title="variable">s</span></a>) <span class="id" title="notation">=</span> <a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a> 9 <a class="idref" href="plir_rsemon_exercises.html#env:1"><span class="id" title="variable">env</span></a> <a class="idref" href="plir_rsemon_exercises.html#s:3"><span class="id" title="variable">s</span></a> <a class="idref" href="plir_rsemon_exercises.html#e:2"><span class="id" title="variable">e</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;★★★&nbsp;A&nbsp;successful&nbsp;<span class="inlinecode"><span class="id" title="var">inr</span></span>&nbsp;result&nbsp;transports&nbsp;to&nbsp;a&nbsp;<span class="inlinecode"><span class="id" title="var">Some</span></span>&nbsp;of&nbsp;the&nbsp;explicit<br/>
+&nbsp;&nbsp;&nbsp;interpreter.&nbsp;&nbsp;Hint:&nbsp;<span class="inlinecode"><span class="id" title="tactic">rewrite</span></span> <span class="inlinecode">&lt;-</span> <span class="inlinecode"><span class="id" title="var">evalRSErr_refines</span></span>,&nbsp;then&nbsp;use&nbsp;the<br/>
+&nbsp;&nbsp;&nbsp;hypothesis;&nbsp;<span class="inlinecode"><span class="id" title="var">forget</span></span> <span class="inlinecode">(<span class="id" title="var">inr</span></span> <span class="inlinecode"><span class="id" title="var">p</span>)</span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="var">Some</span></span> <span class="inlinecode"><span class="id" title="var">p</span></span>&nbsp;by&nbsp;computation.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Example</span> <a id="ex8_transport" class="idref" href="#ex8_transport"><span class="id" title="definition">ex8_transport</span></a> : <span class="id" title="keyword">∀</span> <a id="e:4" class="idref" href="#e:4"><span class="id" title="binder">e</span></a> <a id="p:5" class="idref" href="#p:5"><span class="id" title="binder">p</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_rsemon_lecture.html#evalRSErr"><span class="id" title="definition">evalRSErr</span></a> <a class="idref" href="plir_rsemon_exercises.html#e:4"><span class="id" title="variable">e</span></a> <span class="id" title="notation">=</span> <span class="id" title="constructor">inr</span> <a class="idref" href="plir_rsemon_exercises.html#p:5"><span class="id" title="variable">p</span></a> <span class="id" title="notation">→</span> <a class="idref" href="plir_rsemon_lecture.html#eval"><span class="id" title="definition">eval</span></a> <a class="idref" href="plir_rsemon_exercises.html#e:4"><span class="id" title="variable">e</span></a> <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> <a class="idref" href="plir_rsemon_exercises.html#p:5"><span class="id" title="variable">p</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab426"></a><h1 class="section">PART 3: MONAD LAWS AND EFFECT INTERACTION</h1>
+
+</div>
+<div class="code">
+
+<br/>
+<span class="comment">(*&nbsp;★&nbsp;LEFT&nbsp;IDENTITY.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Example</span> <a id="ex9_left_id" class="idref" href="#ex9_left_id"><span class="id" title="definition">ex9_left_id</span></a> : <span class="id" title="keyword">∀</span> (<a id="A:6" class="idref" href="#A:6"><span class="id" title="binder">A</span></a> <a id="B:7" class="idref" href="#B:7"><span class="id" title="binder">B</span></a> : <span class="id" title="keyword">Type</span>) (<a id="a:8" class="idref" href="#a:8"><span class="id" title="binder">a</span></a> : <a class="idref" href="plir_rsemon_exercises.html#A:6"><span class="id" title="variable">A</span></a>) (<a id="f:9" class="idref" href="#f:9"><span class="id" title="binder">f</span></a> : <a class="idref" href="plir_rsemon_exercises.html#A:6"><span class="id" title="variable">A</span></a> <span class="id" title="notation">→</span> <a class="idref" href="plir_rsemon_lecture.html#RSE"><span class="id" title="definition">RSE</span></a> (<a class="idref" href="plir_rocq_ae_shared.html#Env"><span class="id" title="definition">Env</span></a> <a class="idref" href="plir_rsemon_lecture.html#RVal"><span class="id" title="inductive">RVal</span></a>) <a class="idref" href="plir_rsemon_lecture.html#Store"><span class="id" title="definition">Store</span></a> <a class="idref" href="plir_rsemon_exercises.html#B:7"><span class="id" title="variable">B</span></a>),<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_rsemon_lecture.html#bindRSE"><span class="id" title="definition">bindRSE</span></a> (<a class="idref" href="plir_rsemon_lecture.html#retRSE"><span class="id" title="definition">retRSE</span></a> <a class="idref" href="plir_rsemon_exercises.html#a:8"><span class="id" title="variable">a</span></a>) <a class="idref" href="plir_rsemon_exercises.html#f:9"><span class="id" title="variable">f</span></a> <span class="id" title="notation">=</span> <a class="idref" href="plir_rsemon_exercises.html#f:9"><span class="id" title="variable">f</span></a> <a class="idref" href="plir_rsemon_exercises.html#a:8"><span class="id" title="variable">a</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;★★&nbsp;THE&nbsp;EITHER&nbsp;CHANNEL&nbsp;SHORT-CIRCUITS:&nbsp;nothing&nbsp;runs&nbsp;after&nbsp;a&nbsp;<span class="inlinecode"><span class="id" title="var">throwRSE</span></span>.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Example</span> <a id="ex10_throw_short_circuit" class="idref" href="#ex10_throw_short_circuit"><span class="id" title="definition">ex10_throw_short_circuit</span></a> :<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">∀</span> (<a id="B:10" class="idref" href="#B:10"><span class="id" title="binder">B</span></a> : <span class="id" title="keyword">Type</span>) (<a id="msg:11" class="idref" href="#msg:11"><span class="id" title="binder">msg</span></a> : <span class="id" title="inductive">string</span>) (<a id="f:12" class="idref" href="#f:12"><span class="id" title="binder">f</span></a> : <a class="idref" href="plir_rsemon_lecture.html#RVal"><span class="id" title="inductive">RVal</span></a> <span class="id" title="notation">→</span> <a class="idref" href="plir_rsemon_lecture.html#RSE"><span class="id" title="definition">RSE</span></a> (<a class="idref" href="plir_rocq_ae_shared.html#Env"><span class="id" title="definition">Env</span></a> <a class="idref" href="plir_rsemon_lecture.html#RVal"><span class="id" title="inductive">RVal</span></a>) <a class="idref" href="plir_rsemon_lecture.html#Store"><span class="id" title="definition">Store</span></a> <a class="idref" href="plir_rsemon_exercises.html#B:10"><span class="id" title="variable">B</span></a>),<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<a class="idref" href="plir_rsemon_lecture.html#bindRSE"><span class="id" title="definition">bindRSE</span></a> (<a class="idref" href="plir_rsemon_lecture.html#throwRSE"><span class="id" title="definition">throwRSE</span></a> <a class="idref" href="plir_rsemon_exercises.html#msg:11"><span class="id" title="variable">msg</span></a>) <a class="idref" href="plir_rsemon_exercises.html#f:12"><span class="id" title="variable">f</span></a> <span class="id" title="notation">=</span> <a class="idref" href="plir_rsemon_lecture.html#throwRSE"><span class="id" title="definition">throwRSE</span></a> <a class="idref" href="plir_rsemon_exercises.html#msg:11"><span class="id" title="variable">msg</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;★★&nbsp;ALL&nbsp;THREE&nbsp;CHANNELS&nbsp;AT&nbsp;ONCE:&nbsp;read&nbsp;the&nbsp;environment,&nbsp;write&nbsp;the&nbsp;store,<br/>
+&nbsp;&nbsp;&nbsp;return&nbsp;the&nbsp;environment&nbsp;value&nbsp;-&nbsp;each&nbsp;effect&nbsp;leaves&nbsp;the&nbsp;others&nbsp;intact.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Example</span> <a id="ex11_three_channels" class="idref" href="#ex11_three_channels"><span class="id" title="definition">ex11_three_channels</span></a> : <span class="id" title="keyword">∀</span> (<a id="env:13" class="idref" href="#env:13"><span class="id" title="binder">env</span></a> : <a class="idref" href="plir_rocq_ae_shared.html#Env"><span class="id" title="definition">Env</span></a> <a class="idref" href="plir_rsemon_lecture.html#RVal"><span class="id" title="inductive">RVal</span></a>) (<a id="s:14" class="idref" href="#s:14"><span class="id" title="binder">s</span></a> <a id="s':15" class="idref" href="#s':15"><span class="id" title="binder">s'</span></a> : <a class="idref" href="plir_rsemon_lecture.html#Store"><span class="id" title="definition">Store</span></a>),<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_rsemon_lecture.html#runRSE"><span class="id" title="definition">runRSE</span></a> (<a id="x:16" class="idref" href="#x:16"><span class="id" title="binder">x</span></a> <a class="idref" href="plir_rsemon_lecture.html#f4c072b7f26484005a9e0c3986ed1f19"><span class="id" title="notation">&lt;-</span></a> <a class="idref" href="plir_rsemon_lecture.html#askRSE"><span class="id" title="definition">askRSE</span></a> <a class="idref" href="plir_rsemon_lecture.html#f4c072b7f26484005a9e0c3986ed1f19"><span class="id" title="notation">;;</span></a> <span class="id" title="var">_</span> <a class="idref" href="plir_rsemon_lecture.html#f4c072b7f26484005a9e0c3986ed1f19"><span class="id" title="notation">&lt;-</span></a> <a class="idref" href="plir_rsemon_lecture.html#putRSE"><span class="id" title="definition">putRSE</span></a> <a class="idref" href="plir_rsemon_exercises.html#s':15"><span class="id" title="variable">s'</span></a> <a class="idref" href="plir_rsemon_lecture.html#f4c072b7f26484005a9e0c3986ed1f19"><span class="id" title="notation">;;</span></a> <a class="idref" href="plir_rsemon_lecture.html#retRSE"><span class="id" title="definition">retRSE</span></a> <a class="idref" href="plir_rsemon_exercises.html#x:16"><span class="id" title="variable">x</span></a>) <a class="idref" href="plir_rsemon_exercises.html#env:13"><span class="id" title="variable">env</span></a> <a class="idref" href="plir_rsemon_exercises.html#s:14"><span class="id" title="variable">s</span></a> <span class="id" title="notation">=</span> <span class="id" title="constructor">inr</span> <span class="id" title="notation">(</span><a class="idref" href="plir_rsemon_exercises.html#env:13"><span class="id" title="variable">env</span></a><span class="id" title="notation">,</span> <a class="idref" href="plir_rsemon_exercises.html#s':15"><span class="id" title="variable">s'</span></a><span class="id" title="notation">)</span>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab427"></a><h1 class="section">PART 4: CONCRETE SYNTAX</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#FBAES"><span class="id" title="inductive">FBAES</span></a></span> gets the State chapter's notation parser (Rec's grammar plus
+<span class="inlinecode"><span class="id" title="var">new</span></span> <span class="inlinecode"><span class="id" title="var">e</span></span>, <span class="inlinecode">!</span> <span class="inlinecode"><span class="id" title="var">e</span></span>, <span class="inlinecode"><span class="id" title="var">l</span></span> <span class="inlinecode">:=</span> <span class="inlinecode"><span class="id" title="var">e</span></span>, <span class="inlinecode"><span class="id" title="var">a</span></span> <span class="inlinecode">;</span> <span class="inlinecode"><span class="id" title="var">b</span></span>).  Read the concrete programs through
+<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalRSErr"><span class="id" title="definition">evalRSErr</span></a></span>: a success lands on <span class="inlinecode"><span class="id" title="constructor">inr</span></span>, a stuck program on <span class="inlinecode"><span class="id" title="constructor">inl</span></span> with a
+descriptive message.  Recall <span class="inlinecode">!</span> binds tighter than <span class="inlinecode">+</span>, and <span class="inlinecode">;</span> is
+loosest and right-associative.
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Open</span> <span class="id" title="keyword">Scope</span> <span class="id" title="var">rsemon_scope</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;★&nbsp;dereference&nbsp;binds&nbsp;tighter&nbsp;than&nbsp;<span class="inlinecode">+</span>.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Example</span> <a id="ex12_deref_prec" class="idref" href="#ex12_deref_prec"><span class="id" title="definition">ex12_deref_prec</span></a> :<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_rsemon_lecture.html#21c1dd57b19ca1e98f4519e8f2e63ea7"><span class="id" title="notation">&lt;{</span></a> <a class="idref" href="plir_rsemon_lecture.html#d1e8d34d1d101182907583ae2abb571c"><span class="id" title="notation">!</span></a> "r" <a class="idref" href="plir_rsemon_lecture.html#2852bf8e01c71bb27ca97ad36756f786"><span class="id" title="notation">+</span></a> 1 <a class="idref" href="plir_rsemon_lecture.html#21c1dd57b19ca1e98f4519e8f2e63ea7"><span class="id" title="notation">}&gt;</span></a> <span class="id" title="notation">=</span> <a class="idref" href="plir_rsemon_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a> (<a class="idref" href="plir_rsemon_lecture.html#Deref"><span class="id" title="constructor">Deref</span></a> (<a class="idref" href="plir_rsemon_lecture.html#Id"><span class="id" title="constructor">Id</span></a> "r")) (<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a> 1).<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;★★&nbsp;a&nbsp;concrete&nbsp;cell&nbsp;round-trip&nbsp;succeeds&nbsp;on&nbsp;the&nbsp;<span class="inlinecode"><span class="id" title="var">inr</span></span>&nbsp;side.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Example</span> <a id="ex13_roundtrip" class="idref" href="#ex13_roundtrip"><span class="id" title="definition">ex13_roundtrip</span></a> :<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_rsemon_lecture.html#evalRSErr"><span class="id" title="definition">evalRSErr</span></a> <a class="idref" href="plir_rsemon_lecture.html#21c1dd57b19ca1e98f4519e8f2e63ea7"><span class="id" title="notation">&lt;{</span></a> <a class="idref" href="plir_rsemon_lecture.html#892dedd2115cc8027a618700ee073a99"><span class="id" title="notation">bind</span></a> "r" <a class="idref" href="plir_rsemon_lecture.html#892dedd2115cc8027a618700ee073a99"><span class="id" title="notation">=</span></a> <a class="idref" href="plir_rsemon_lecture.html#:fbaes:rsemon_scope:'new'_x"><span class="id" title="notation">new</span></a> 5 <a class="idref" href="plir_rsemon_lecture.html#892dedd2115cc8027a618700ee073a99"><span class="id" title="notation">in</span></a> "r" <a class="idref" href="plir_rsemon_lecture.html#7f903523d144c853e60e6e47132a9aff"><span class="id" title="notation">:=</span></a> <a class="idref" href="plir_rsemon_lecture.html#d1e8d34d1d101182907583ae2abb571c"><span class="id" title="notation">!</span></a>"r" <a class="idref" href="plir_rsemon_lecture.html#2852bf8e01c71bb27ca97ad36756f786"><span class="id" title="notation">+</span></a> 1 <a class="idref" href="plir_rsemon_lecture.html#0f9c999fbcd37eb36468d139572426fe"><span class="id" title="notation">;</span></a> <a class="idref" href="plir_rsemon_lecture.html#d1e8d34d1d101182907583ae2abb571c"><span class="id" title="notation">!</span></a>"r" <a class="idref" href="plir_rsemon_lecture.html#21c1dd57b19ca1e98f4519e8f2e63ea7"><span class="id" title="notation">}&gt;</span></a><br/>
+&nbsp;&nbsp;<span class="id" title="notation">=</span> <span class="id" title="constructor">inr</span> <span class="id" title="notation">(</span><a class="idref" href="plir_rsemon_lecture.html#NumV"><span class="id" title="constructor">NumV</span></a> 6<span class="id" title="notation">,</span> <span class="id" title="notation">[</span><a class="idref" href="plir_rsemon_lecture.html#NumV"><span class="id" title="constructor">NumV</span></a> 6<span class="id" title="notation">]</span><span class="id" title="notation">)</span>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;★★&nbsp;a&nbsp;concrete&nbsp;stuck&nbsp;program&nbsp;lands&nbsp;on&nbsp;<span class="inlinecode"><span class="id" title="var">inl</span></span>&nbsp;with&nbsp;a&nbsp;descriptive&nbsp;message.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Example</span> <a id="ex14_descriptive_error" class="idref" href="#ex14_descriptive_error"><span class="id" title="definition">ex14_descriptive_error</span></a> :<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_rsemon_lecture.html#evalRSErr"><span class="id" title="definition">evalRSErr</span></a> <a class="idref" href="plir_rsemon_lecture.html#21c1dd57b19ca1e98f4519e8f2e63ea7"><span class="id" title="notation">&lt;{</span></a> <a class="idref" href="plir_rsemon_lecture.html#d1e8d34d1d101182907583ae2abb571c"><span class="id" title="notation">!</span></a>"x" <a class="idref" href="plir_rsemon_lecture.html#21c1dd57b19ca1e98f4519e8f2e63ea7"><span class="id" title="notation">}&gt;</span></a> <span class="id" title="notation">=</span> <span class="id" title="constructor">inl</span> "unbound identifier".<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="var">Admitted</span>.<br/>
+</div>
+</div><!-- #main -->
+<div id="sitefooter">
+A machine-checked development of programming languages in the Rocq&nbsp;prover
+(EECS&nbsp;662, University of Kansas). Generated from the Rocq sources with coqdoc.
+</div>
+</div><!-- #page -->
+</body>
+</html>

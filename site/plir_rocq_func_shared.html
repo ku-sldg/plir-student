@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="preconnect" href="https://rsms.me/"/>
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css"/>
+<link href="coqdoc.css" rel="stylesheet" type="text/css"/>
+<title>Programming Languages in Rocq</title>
+</head>
+<body>
+<div id="page">
+<div id="topnav"><div class="navwrap">
+<a class="brand" href="index.html">Programming Languages in Rocq</a>
+<a href="index.html">Home</a>
+<a href="toc.html">Contents</a>
+</div></div>
+<div id="main">
+<h1 class="libtitle">plir_rocq_func_shared</h1>
+
+<div class="code">
+</div>
+
+<div class="doc">
+Programming Languages in Rocq - Func Shared Infrastructure
+Adding Functions (the FBAE language: first-class Functions +
+Bind + Arithmetic Expressions)
+
+<div class="paragraph"> </div>
+
+This chapter mirrors the "Functions" unit of PLIH:
+  https://ku-sldg.github.io/plih//funs/1-Adding-Functions.html
+  https://ku-sldg.github.io/plih//funs/2-Scoping.html
+
+<div class="paragraph"> </div>
+
+FBAE extends the BAE language with two new forms:
+<ul class="doclist">
+<li> <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Lambda"><span class="id" title="constructor">Lambda</span></a></span> <span class="inlinecode"><span class="id" title="var">x</span></span> <span class="inlinecode"><span class="id" title="var">b</span></span> : an anonymous, FIRST-CLASS function
+
+</li>
+<li> <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#App"><span class="id" title="constructor">App</span></a></span> <span class="inlinecode"><span class="id" title="var">f</span></span> <span class="inlinecode"><span class="id" title="var">a</span></span>    : function application
+
+</li>
+</ul>
+
+<div class="paragraph"> </div>
+
+We do NOT reuse the BAE datatype from the IDs chapter - functions
+change the language enough that FBAE is defined fresh in the lecture.
+What we DO reuse is the general-purpose infrastructure: the option
+monad, the <span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#Env"><span class="id" title="definition">Env</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#lookup"><span class="id" title="definition">lookup</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#extend"><span class="id" title="definition">extend</span></a></span> operations, and the <span class="inlinecode"><span class="id" title="var">String.eqb</span></span>
+name-comparison lemmas.  All of that reaches us by re-exporting the
+IDs shared library (which itself re-exports the AE shared library).
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">String</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">List</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">Arith</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">Lia</span>.<br/>
+<span class="id" title="keyword">Require</span> <span class="id" title="keyword">Export</span> <a class="idref" href="plir_rocq_ids_shared.html#"><span class="id" title="library">plir_rocq_ids_shared</span></a>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;Everything&nbsp;we&nbsp;need&nbsp;is&nbsp;inherited:<br/>
+&nbsp;&nbsp;&nbsp;-&nbsp;<span class="inlinecode"><span class="id" title="var">Env</span></span> <span class="inlinecode"><span class="id" title="var">A</span></span> <span class="inlinecode">:=</span> <span class="inlinecode"><span class="id" title="var">list</span></span> <span class="inlinecode">(<span class="id" title="var">string</span></span> <span class="inlinecode">×</span> <span class="inlinecode"><span class="id" title="var">A</span>)</span>,&nbsp;<span class="inlinecode"><span class="id" title="var">extend</span></span> <span class="inlinecode"><span class="id" title="var">x</span></span> <span class="inlinecode"><span class="id" title="var">v</span></span> <span class="inlinecode"><span class="id" title="var">env</span></span> <span class="inlinecode">:=</span> <span class="inlinecode">(<span class="id" title="var">x</span>,<span class="id" title="var">v</span>)::<span class="id" title="var">env</span></span>,<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="inlinecode"><span class="id" title="var">lookup</span></span>,&nbsp;<span class="inlinecode"><span class="id" title="var">lookup_extend_eq</span></span>,&nbsp;<span class="inlinecode"><span class="id" title="var">lookup_extend_ne</span></span>&nbsp;from&nbsp;the&nbsp;AE<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;shared&nbsp;library;<br/>
+&nbsp;&nbsp;&nbsp;-&nbsp;<span class="inlinecode"><span class="id" title="var">string_eqb_refl</span></span>,&nbsp;<span class="inlinecode"><span class="id" title="var">string_eqb_sym</span></span>&nbsp;from&nbsp;the&nbsp;IDs&nbsp;shared&nbsp;library.&nbsp;*)</span><br/>
+</div>
+</div><!-- #main -->
+<div id="sitefooter">
+A machine-checked development of programming languages in the Rocq&nbsp;prover
+(EECS&nbsp;662, University of Kansas). Generated from the Rocq sources with coqdoc.
+</div>
+</div><!-- #page -->
+</body>
+</html>

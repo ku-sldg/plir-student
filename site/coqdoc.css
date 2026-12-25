@@ -1,0 +1,446 @@
+body { padding: 0px 0px;
+       margin: 0px 0px; 
+       background-color: white }
+
+#page { display: block;
+        padding: 0px;
+        margin: 0px;
+        padding-bottom: 10px; }
+
+/* Contents */
+
+#main{ display: block;
+       padding: 10px;
+       font-family: sans-serif;
+       font-size: 100%;
+       line-height: 100% }
+
+#main  h1 { line-height: 95% } /* allow for multi-line headers */
+
+#main  a.idref:visited {color : #416DFF; text-decoration : none; }
+#main  a.idref:link {color : #416DFF; text-decoration : none; }
+#main  a.idref:hover {text-decoration : none; }
+#main  a.idref:active {text-decoration : none; }
+
+#main  a.modref:visited {color : #416DFF; text-decoration : none; }
+#main  a.modref:link {color : #416DFF; text-decoration : none; }
+#main  a.modref:hover {text-decoration : none; }
+#main  a.modref:active {text-decoration : none; }
+
+#main .keyword { color : #cf1d1d }
+#main { color: black }
+
+.section { background-color: rgb(60%,60%,100%);
+           padding-top: 13px; 
+           padding-bottom: 13px; 
+           padding-left: 3px; 
+           margin-top: 5px;
+           margin-bottom: 5px;
+           font-size : 175% }
+
+h2.section { background-color: rgb(80%,80%,100%);
+             padding-left: 3px; 
+             padding-top: 12px; 
+             padding-bottom: 10px; 
+             font-size : 130% }
+
+h3.section { background-color: rgb(90%,90%,100%);
+             padding-left: 3px; 
+             padding-top: 7px; 
+             padding-bottom: 7px; 
+             font-size : 115% }
+
+h4.section { 
+/*
+                   background-color: rgb(80%,80%,80%);
+                   max-width: 20em;
+                   padding-left: 5px; 
+                   padding-top: 5px; 
+                   padding-bottom: 5px; 
+*/
+                   background-color: white;
+                   padding-left: 0px; 
+                   padding-top: 0px; 
+                   padding-bottom: 0px; 
+                   font-size : 100%;
+                   font-weight : bold;
+                   text-decoration : underline;
+ }
+
+#main .doc { margin: 0px;
+             font-family: sans-serif;
+             font-size: 100%;
+	     line-height: 125%;
+             max-width: 40em;
+             color: black;
+	     padding: 10px;
+             background-color: #90bdff }
+
+.inlinecode { 
+    display: inline;
+/*    font-size: 125%; */
+    color: #666666;
+    font-family: monospace } 
+
+.doc .inlinecode { 
+    display: inline;
+    font-size: 120%; 
+    color: rgb(30%,30%,70%);
+    font-family: monospace } 
+
+.doc .inlinecode .id { 
+    color: rgb(30%,30%,70%); 
+} 
+
+.inlinecodenm { 
+    display: inline;
+    color: #444444;
+}
+
+.doc .code { 
+    display: inline;
+    font-size: 120%; 
+    color: rgb(30%,30%,70%); 
+    font-family: monospace } 
+
+.comment { 
+    display: inline;
+    font-family: monospace;
+    color: rgb(50%,50%,80%); 
+} 
+
+.code { 
+    display: block;
+/*  padding-left: 15px; */
+    font-size: 110%; 
+    font-family: monospace;
+ } 
+
+table.infrule {
+  border: 0px;
+  margin-left: 50px;
+  margin-top: 10px;
+  margin-bottom: 10px;
+}
+
+td.infrule {
+    font-family: monospace;
+    text-align: center;
+/*    color: rgb(35%,35%,70%);  */
+    padding: 0px;
+    line-height: 100%;
+}
+
+tr.infrulemiddle hr {
+    margin: 1px 0 1px 0;
+}
+
+.infrulenamecol {
+    color: rgb(60%,60%,60%); 
+    font-size: 80%;
+    padding-left: 1em;
+    padding-bottom: 0.1em
+}
+
+/* Pied de page */
+
+#footer { font-size: 65%;
+          font-family: sans-serif; }
+
+/* Identifiers: <span class="id" title="...">) */
+
+.id { display: inline; }
+
+.id[title="constructor"] {
+    color: rgb(60%,0%,0%);
+}
+
+.id[title="var"] {
+    color: rgb(40%,0%,40%);
+}
+
+.id[title="variable"] {
+    color: rgb(40%,0%,40%);
+}
+
+.id[title="definition"] {
+    color: rgb(0%,40%,0%);
+}
+
+.id[title="abbreviation"] {
+    color: rgb(0%,40%,0%);
+}
+
+.id[title="lemma"] {
+    color: rgb(0%,40%,0%);
+}
+
+.id[title="instance"] {
+    color: rgb(0%,40%,0%);
+}
+
+.id[title="projection"] {
+    color: rgb(0%,40%,0%);
+}
+
+.id[title="method"] {
+    color: rgb(0%,40%,0%);
+}
+
+.id[title="inductive"] {
+    color: rgb(0%,0%,80%);
+}
+
+.id[title="record"] {
+    color: rgb(0%,0%,80%);
+}
+
+.id[title="class"] {
+    color: rgb(0%,0%,80%);
+}
+
+.id[title="keyword"] {
+ color : #cf1d1d;
+/*     color: black; */
+}
+
+/* Deprecated rules using the 'type' attribute of <span> (not xhtml valid) */
+
+.id[type="constructor"] { 
+    color: rgb(60%,0%,0%);
+}
+
+.id[type="var"] { 
+    color: rgb(40%,0%,40%);
+}
+
+.id[type="variable"] { 
+    color: rgb(40%,0%,40%);
+}
+
+.id[title="binder"] {
+    color: rgb(40%,0%,40%);
+}
+
+.id[type="definition"] { 
+    color: rgb(0%,40%,0%);
+}
+
+.id[type="abbreviation"] { 
+    color: rgb(0%,40%,0%);
+}
+
+.id[type="lemma"] { 
+    color: rgb(0%,40%,0%);
+}
+
+.id[type="instance"] { 
+    color: rgb(0%,40%,0%);
+}
+
+.id[type="projection"] { 
+    color: rgb(0%,40%,0%);
+}
+
+.id[type="method"] { 
+    color: rgb(0%,40%,0%);
+}
+
+.id[type="inductive"] { 
+    color: rgb(0%,0%,80%);
+}
+
+.id[type="record"] { 
+    color: rgb(0%,0%,80%);
+}
+
+.id[type="class"] { 
+    color: rgb(0%,0%,80%);
+}
+
+.id[type="keyword"] { 
+ color : #cf1d1d;
+/*     color: black; */
+}
+
+.inlinecode .id {
+    color: rgb(0%,0%,0%);
+}
+
+
+/* TOC */
+
+#toc h2 {
+    padding: 10px;
+    background-color: rgb(60%,60%,100%);
+}
+
+#toc li {
+    padding-bottom: 8px;
+}
+
+/* Index */
+
+#index {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+}
+
+#index #frontispiece {
+    margin: 1em auto;
+    padding: 1em;
+    width: 60%;
+}
+
+.booktitle { font-size : 140%  }
+.authors { font-size : 90%;
+	         line-height: 115%;  }
+.moreauthors { font-size : 60%  }
+
+#index #entrance {
+    text-align: center;
+}
+
+#index #entrance .spacer {
+    margin: 0 30px 0 30px;
+}
+
+#index #footer {
+    position: absolute;
+    bottom: 0;
+}
+
+.paragraph {
+    height: 0.75em;
+}
+
+ul.doclist {
+    margin-top: 0em;
+    margin-bottom: 0em;
+}
+
+.code :target {
+    border: 2px solid #D4D4D4;
+    background-color: #e5eecc;
+}
+/* =======================================================================
+   plir — standalone site theme.
+   This file is APPENDED to coqdoc's own coqdoc.css by scripts/build-docs.sh,
+   so it only needs to override; coqdoc's base identifier/code styling stays.
+   ======================================================================= */
+
+:root {
+  --accent:  #e8000d;   /* KU Crimson */
+  --accent2: #0b5563;   /* teal (links) */
+  --ink:     #1a1a1a;
+  --muted:   #6b7280;
+  --code-bg: #f6f8fa;
+  --border:  #e6e8eb;
+  --maxw:    48rem;
+}
+
+body {
+  background: #fff;
+  color: var(--ink);
+  font-family: Inter, Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI",
+               Helvetica, Arial, sans-serif;
+  line-height: 1.65;
+  margin: 0;
+}
+#page { margin: 0; }
+
+/* --- top navigation (our #topnav, injected via the custom header) --- */
+#topnav {
+  position: sticky; top: 0; z-index: 20;
+  background: #0051ba; color: #fff;   /* KU Blue */
+  box-shadow: 0 1px 4px rgba(0,0,0,.18);
+  padding: 0; margin: 0;
+}
+#topnav .navwrap { max-width: var(--maxw); margin: 0 auto; padding: .55rem 1rem; font-size: .95rem; }
+#topnav a { color: #fff; text-decoration: none; margin-right: 1.1rem; opacity: .92; }
+#topnav a:hover { opacity: 1; text-decoration: underline; }
+#topnav .brand { font-weight: 700; }
+#topnav .right { float: right; margin-right: 0; opacity: .85; }
+
+/* --- content column --- */
+#main { max-width: var(--maxw); margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+h1.libtitle {
+  font-size: 1.4rem; color: var(--muted); font-weight: 600;
+  border-bottom: 1px solid var(--border); padding-bottom: .4rem; margin-bottom: 1.2rem;
+}
+/* #main .doc / .section selectors below override coqdoc's base, which
+   paints doc blocks (#90bdff) and section headings blue -- match its
+   specificity and clear the background. */
+/* coqdoc's base CSS sets font-family: sans-serif on #main and #footer, which
+   would hide the page font from all content. */
+#main, #footer { font-family: inherit; }
+#main .doc { font-size: 1.02rem; color: #232323; margin: 1.1rem 0;
+             max-width: none; background: transparent; padding: 0;
+             font-family: inherit; line-height: 1.65; }
+.doc .paragraph { margin: .2rem 0; }         /* coqdoc's paragraph breaks */
+.doc ul, .doc ol { margin: .5rem 0 .9rem; padding-left: 1.5rem; }
+.doc li { margin: .2rem 0; }
+.doc li .paragraph { margin: .15rem 0; }     /* tighten spacing inside list items */
+#main h1.section, #main h2.section, #main h3.section, #main h4.section {
+  background: transparent; padding-left: 0; }
+#main h1.section { font-size: 1.5rem; font-weight: 700; margin: 2rem 0 .5rem;
+             border-bottom: 2px solid var(--border); padding-bottom: .25rem; }
+#main h2.section { font-size: 1.25rem; font-weight: 700; color: var(--accent);
+             margin: 1.6rem 0 .4rem; padding-top: 0; padding-bottom: 0; }
+#main h3.section { font-size: 1.08rem; font-weight: 700; margin: 1.3rem 0 .3rem;
+             padding-top: 0; padding-bottom: 0; }
+
+/* --- code: sits directly on the white page, like a clean listing --- */
+.code {
+  background: transparent;
+  padding: 0 0 0 1rem; margin: 0;
+  border-left: 3px solid rgba(11, 85, 99, .22);   /* soft teal accent marks a listing */
+  font-family: "SFMono-Regular", Menlo, Consolas, "JetBrains Mono", monospace;
+  font-size: .875rem; line-height: 1.6; overflow-x: auto;
+  color: #24292f;
+}
+/* <<...>> verbatim blocks in doc comments become bare <pre>; give them the
+   same monospace face and size as code listings. */
+#main .doc pre {
+  font-family: "SFMono-Regular", Menlo, Consolas, "JetBrains Mono", monospace;
+  font-size: .875rem; line-height: 1.6; overflow-x: auto;
+  color: #24292f; margin: .6rem 0;
+}
+/* Empty spacer .code divs coqdoc emits between prose blocks collapse away. */
+.doc + .code, .code:blank { padding-top: 0; }
+.inlinecode, .doc tt, .doc code {
+  background: var(--code-bg); border-radius: 4px;
+  padding: .04rem .32rem;
+  font-family: "SFMono-Regular", Menlo, Consolas, monospace; font-size: .86rem;
+}
+/* coqdoc's base `.doc .inlinecode` forces 120%; keep interpolated [def]
+   links the same size as the surrounding prose. */
+#main .doc .inlinecode, #main .doc .inlinecode .id { font-size: .92em; }
+/* light syntax accents (coqdoc marks the kind in the title attribute) */
+.code .id[title="keyword"], .inlinecode .id[title="keyword"] { color: var(--accent); font-weight: 600; }
+.code .comment { color: var(--muted); font-style: italic; }
+
+a, a.idref { color: var(--accent2); text-decoration: none; }
+a:hover, a.idref:hover { text-decoration: underline; }
+
+#footer, #sitefooter { max-width: var(--maxw); margin: 1rem auto; padding: 1rem;
+                       color: var(--muted); font-size: .85rem; }
+#sitefooter { border-top: 1px solid var(--border); }
+
+/* --- landing page --- */
+.lp { max-width: var(--maxw); margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+.lp h1 { font-size: 2rem; margin: .5rem 0 .2rem; }
+.lp .sub { color: var(--muted); font-size: 1.08rem; margin-bottom: 1.3rem; }
+.lp .grp { margin: 1.7rem 0 .3rem; font-size: .78rem; text-transform: uppercase;
+           letter-spacing: .07em; color: var(--muted); font-weight: 700; }
+.lp a.item { display: flex; gap: .9rem; align-items: baseline; padding: .5rem .55rem;
+             border-radius: 7px; text-decoration: none; color: inherit; }
+.lp a.item:hover { background: var(--code-bg); }
+.lp a.aiset { display: block; margin: -.25rem 0 .3rem 5.9rem; padding: 0 .55rem;
+              font-size: .82rem; color: var(--muted); text-decoration: none; }
+.lp a.item + a.aiset + a.aiset { margin-top: -.3rem; }
+.lp a.aiset:hover { color: var(--accent); text-decoration: underline; }
+.lp .tag { flex: 0 0 5rem; font-family: monospace; color: var(--accent); font-weight: 700; }
+.lp .desc { color: #333; }
+.lp .desc b { color: var(--ink); }

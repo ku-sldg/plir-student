@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="preconnect" href="https://rsms.me/"/>
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css"/>
+<link href="coqdoc.css" rel="stylesheet" type="text/css"/>
+<title>Programming Languages in Rocq</title>
+</head>
+<body>
+<div id="page">
+<div id="topnav"><div class="navwrap">
+<a class="brand" href="index.html">Programming Languages in Rocq</a>
+<a href="index.html">Home</a>
+<a href="toc.html">Contents</a>
+</div></div>
+<div id="main">
+<h1 class="libtitle">plir_rocq_state_shared</h1>
+
+<div class="code">
+</div>
+
+<div class="doc">
+Programming Languages in Rocq - State Shared Infrastructure
+Mutable State (an explicit, threaded store)
+
+<div class="paragraph"> </div>
+
+This chapter mirrors the "Mutable State" unit of PLIH:
+  https://ku-sldg.github.io/plih//state/
+
+<div class="paragraph"> </div>
+
+The Rec chapter gave us a Turing-powerful UNTYPED language (FBAEC) with
+conditionals and recursion, but every binding was IMMUTABLE: <span class="inlinecode"><span class="id" title="keyword">Bind</span></span> and
+lambda application only ever EXTEND an environment, they never change a
+value already stored.  Here we add genuine MUTATION with a STORE - a
+heap of reference cells - and the interpreter must now THREAD that store
+through evaluation, taking it in and handing a possibly-changed store
+back out.  That read/write threading is the whole point of the chapter
+(and, in the follow-on SMon chapter, the motivation for a State monad).
+
+<div class="paragraph"> </div>
+
+As with Rec, the language datatype is defined fresh in the lecture.
+What this shared library adds - on top of everything re-exported from
+the Rec chain (the option monad, <span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#Env"><span class="id" title="definition">Env</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#lookup"><span class="id" title="definition">lookup</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#extend"><span class="id" title="definition">extend</span></a></span> and their
+lemmas) - is the STORE plumbing: an <span class="inlinecode"><a class="idref" href="plir_rocq_state_shared.html#update_at"><span class="id" title="definition">update_at</span></a></span> for in-place writes and
+a couple of small list lemmas about allocation and update.
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Require</span> <span class="id" title="keyword">Export</span> <a class="idref" href="plir_rocq_rec_shared.html#"><span class="id" title="library">plir_rocq_rec_shared</span></a>.<br/>
+
+<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">List</span>.<br/>
+<span class="id" title="keyword">Import</span> <span class="id" title="module">ListNotations</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab350"></a><h1 class="section">STORE PLUMBING</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+A store is a list indexed by LOCATION (a <span class="inlinecode"><span class="id" title="inductive">nat</span></span>).  We keep the store
+polymorphic here so the plumbing does not depend on the value type,
+which is defined later in the lecture.
+
+<div class="paragraph"> </div>
+
+<ul class="doclist">
+<li> READING a cell is just <span class="inlinecode"><span class="id" title="definition">nth_error</span></span>;
+
+</li>
+<li> ALLOCATING a cell appends at the end, so the fresh location is the
+    old <span class="inlinecode"><span class="id" title="definition">length</span></span>;
+
+</li>
+<li> WRITING a cell replaces the element at a location, or fails
+    (<span class="inlinecode"><span class="id" title="constructor">None</span></span>) if the location is out of range.
+
+</li>
+</ul>
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Fixpoint</span> <a id="update_at" class="idref" href="#update_at"><span class="id" title="definition">update_at</span></a> {<a id="A:1" class="idref" href="#A:1"><span class="id" title="binder">A</span></a> : <span class="id" title="keyword">Type</span>} (<a id="n:2" class="idref" href="#n:2"><span class="id" title="binder">n</span></a> : <span class="id" title="inductive">nat</span>) (<a id="v:3" class="idref" href="#v:3"><span class="id" title="binder">v</span></a> : <a class="idref" href="plir_rocq_state_shared.html#A:1"><span class="id" title="variable">A</span></a>) (<a id="xs:4" class="idref" href="#xs:4"><span class="id" title="binder">xs</span></a> : <span class="id" title="inductive">list</span> <a class="idref" href="plir_rocq_state_shared.html#A:1"><span class="id" title="variable">A</span></a>) : <span class="id" title="inductive">option</span> (<span class="id" title="inductive">list</span> <a class="idref" href="plir_rocq_state_shared.html#A:1"><span class="id" title="variable">A</span></a>) :=<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">match</span> <a class="idref" href="plir_rocq_state_shared.html#xs:4"><span class="id" title="variable">xs</span></a>, <a class="idref" href="plir_rocq_state_shared.html#n:2"><span class="id" title="variable">n</span></a> <span class="id" title="keyword">with</span><br/>
+&nbsp;&nbsp;| <span class="id" title="constructor">nil</span>, <span class="id" title="var">_</span> ⇒ <span class="id" title="constructor">None</span><br/>
+&nbsp;&nbsp;| <span class="id" title="var">_</span> <span class="id" title="notation">::</span> <span class="id" title="var">tl</span>, 0 ⇒ <span class="id" title="constructor">Some</span> (<a class="idref" href="plir_rocq_state_shared.html#v:3"><span class="id" title="variable">v</span></a> <span class="id" title="notation">::</span> <span class="id" title="var">tl</span>)<br/>
+&nbsp;&nbsp;| <span class="id" title="var">x</span> <span class="id" title="notation">::</span> <span class="id" title="var">tl</span>, <span class="id" title="constructor">S</span> <span class="id" title="var">k</span> ⇒<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="keyword">match</span> <a class="idref" href="plir_rocq_state_shared.html#update_at:5"><span class="id" title="definition">update_at</span></a> <span class="id" title="var">k</span> <a class="idref" href="plir_rocq_state_shared.html#v:3"><span class="id" title="variable">v</span></a> <span class="id" title="var">tl</span> <span class="id" title="keyword">with</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| <span class="id" title="constructor">Some</span> <span class="id" title="var">tl'</span> ⇒ <span class="id" title="constructor">Some</span> (<span class="id" title="var">x</span> <span class="id" title="notation">::</span> <span class="id" title="var">tl'</span>)<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| <span class="id" title="constructor">None</span> ⇒ <span class="id" title="constructor">None</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="keyword">end</span><br/>
+&nbsp;&nbsp;<span class="id" title="keyword">end</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;An&nbsp;in-place&nbsp;write&nbsp;preserves&nbsp;the&nbsp;length&nbsp;of&nbsp;the&nbsp;store.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Lemma</span> <a id="update_at_length" class="idref" href="#update_at_length"><span class="id" title="lemma">update_at_length</span></a> {<a id="A:8" class="idref" href="#A:8"><span class="id" title="binder">A</span></a> : <span class="id" title="keyword">Type</span>} : <span class="id" title="keyword">∀</span> <a id="n:9" class="idref" href="#n:9"><span class="id" title="binder">n</span></a> (<a id="v:10" class="idref" href="#v:10"><span class="id" title="binder">v</span></a> : <a class="idref" href="plir_rocq_state_shared.html#A:8"><span class="id" title="variable">A</span></a>) <a id="xs:11" class="idref" href="#xs:11"><span class="id" title="binder">xs</span></a> <a id="ys:12" class="idref" href="#ys:12"><span class="id" title="binder">ys</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_rocq_state_shared.html#update_at"><span class="id" title="definition">update_at</span></a> <a class="idref" href="plir_rocq_state_shared.html#n:9"><span class="id" title="variable">n</span></a> <a class="idref" href="plir_rocq_state_shared.html#v:10"><span class="id" title="variable">v</span></a> <a class="idref" href="plir_rocq_state_shared.html#xs:11"><span class="id" title="variable">xs</span></a> <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> <a class="idref" href="plir_rocq_state_shared.html#ys:12"><span class="id" title="variable">ys</span></a> <span class="id" title="notation">→</span> <span class="id" title="definition">length</span> <a class="idref" href="plir_rocq_state_shared.html#ys:12"><span class="id" title="variable">ys</span></a> <span class="id" title="notation">=</span> <span class="id" title="definition">length</span> <a class="idref" href="plir_rocq_state_shared.html#xs:11"><span class="id" title="variable">xs</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intros</span> <span class="id" title="var">n</span> <span class="id" title="var">v</span> <span class="id" title="var">xs</span>. <span class="id" title="var">revert</span> <span class="id" title="var">n</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">induction</span> <span class="id" title="var">xs</span> <span class="id" title="keyword">as</span> [| <span class="id" title="var">x</span> <span class="id" title="var">tl</span> <span class="id" title="var">IH</span>]; <span class="id" title="tactic">intros</span> <span class="id" title="var">n</span> <span class="id" title="var">ys</span> <span class="id" title="var">H</span>.<br/>
+&nbsp;&nbsp;- <span class="id" title="tactic">destruct</span> <span class="id" title="var">n</span>; <span class="id" title="tactic">simpl</span> <span class="id" title="tactic">in</span> <span class="id" title="var">H</span>; <span class="id" title="tactic">discriminate</span>.<br/>
+&nbsp;&nbsp;- <span class="id" title="tactic">destruct</span> <span class="id" title="var">n</span> <span class="id" title="keyword">as</span> [| <span class="id" title="var">k</span>]; <span class="id" title="tactic">simpl</span> <span class="id" title="tactic">in</span> <span class="id" title="var">H</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;+ <span class="id" title="tactic">injection</span> <span class="id" title="var">H</span> <span class="id" title="keyword">as</span> <span class="id" title="var">H</span>. <span class="id" title="tactic">subst</span> <span class="id" title="var">ys</span>. <span class="id" title="tactic">reflexivity</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;+ <span class="id" title="tactic">destruct</span> (<a class="idref" href="plir_rocq_state_shared.html#update_at"><span class="id" title="definition">update_at</span></a> <span class="id" title="var">k</span> <span class="id" title="var">v</span> <span class="id" title="var">tl</span>) <span class="id" title="keyword">as</span> [<span class="id" title="var">tl'</span> |] <span class="id" title="var">eqn</span>:<span class="id" title="var">E</span>; <span class="id" title="tactic">try</span> <span class="id" title="tactic">discriminate</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">injection</span> <span class="id" title="var">H</span> <span class="id" title="keyword">as</span> <span class="id" title="var">H</span>. <span class="id" title="tactic">subst</span> <span class="id" title="var">ys</span>. <span class="id" title="tactic">simpl</span>. <span class="id" title="tactic">f_equal</span>. <span class="id" title="tactic">apply</span> (<span class="id" title="var">IH</span> <span class="id" title="var">k</span> <span class="id" title="var">tl'</span> <span class="id" title="var">E</span>).<br/>
+<span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;Reading&nbsp;back&nbsp;the&nbsp;location&nbsp;just&nbsp;written&nbsp;returns&nbsp;the&nbsp;value&nbsp;written.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Lemma</span> <a id="update_at_read" class="idref" href="#update_at_read"><span class="id" title="lemma">update_at_read</span></a> {<a id="A:13" class="idref" href="#A:13"><span class="id" title="binder">A</span></a> : <span class="id" title="keyword">Type</span>} : <span class="id" title="keyword">∀</span> <a id="n:14" class="idref" href="#n:14"><span class="id" title="binder">n</span></a> (<a id="v:15" class="idref" href="#v:15"><span class="id" title="binder">v</span></a> : <a class="idref" href="plir_rocq_state_shared.html#A:13"><span class="id" title="variable">A</span></a>) <a id="xs:16" class="idref" href="#xs:16"><span class="id" title="binder">xs</span></a> <a id="ys:17" class="idref" href="#ys:17"><span class="id" title="binder">ys</span></a>,<br/>
+&nbsp;&nbsp;<a class="idref" href="plir_rocq_state_shared.html#update_at"><span class="id" title="definition">update_at</span></a> <a class="idref" href="plir_rocq_state_shared.html#n:14"><span class="id" title="variable">n</span></a> <a class="idref" href="plir_rocq_state_shared.html#v:15"><span class="id" title="variable">v</span></a> <a class="idref" href="plir_rocq_state_shared.html#xs:16"><span class="id" title="variable">xs</span></a> <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> <a class="idref" href="plir_rocq_state_shared.html#ys:17"><span class="id" title="variable">ys</span></a> <span class="id" title="notation">→</span> <span class="id" title="definition">nth_error</span> <a class="idref" href="plir_rocq_state_shared.html#ys:17"><span class="id" title="variable">ys</span></a> <a class="idref" href="plir_rocq_state_shared.html#n:14"><span class="id" title="variable">n</span></a> <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> <a class="idref" href="plir_rocq_state_shared.html#v:15"><span class="id" title="variable">v</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intros</span> <span class="id" title="var">n</span> <span class="id" title="var">v</span> <span class="id" title="var">xs</span>. <span class="id" title="var">revert</span> <span class="id" title="var">n</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">induction</span> <span class="id" title="var">xs</span> <span class="id" title="keyword">as</span> [| <span class="id" title="var">x</span> <span class="id" title="var">tl</span> <span class="id" title="var">IH</span>]; <span class="id" title="tactic">intros</span> <span class="id" title="var">n</span> <span class="id" title="var">ys</span> <span class="id" title="var">H</span>.<br/>
+&nbsp;&nbsp;- <span class="id" title="tactic">destruct</span> <span class="id" title="var">n</span>; <span class="id" title="tactic">simpl</span> <span class="id" title="tactic">in</span> <span class="id" title="var">H</span>; <span class="id" title="tactic">discriminate</span>.<br/>
+&nbsp;&nbsp;- <span class="id" title="tactic">destruct</span> <span class="id" title="var">n</span> <span class="id" title="keyword">as</span> [| <span class="id" title="var">k</span>]; <span class="id" title="tactic">simpl</span> <span class="id" title="tactic">in</span> <span class="id" title="var">H</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;+ <span class="id" title="tactic">injection</span> <span class="id" title="var">H</span> <span class="id" title="keyword">as</span> <span class="id" title="var">H</span>. <span class="id" title="tactic">subst</span> <span class="id" title="var">ys</span>. <span class="id" title="tactic">reflexivity</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;+ <span class="id" title="tactic">destruct</span> (<a class="idref" href="plir_rocq_state_shared.html#update_at"><span class="id" title="definition">update_at</span></a> <span class="id" title="var">k</span> <span class="id" title="var">v</span> <span class="id" title="var">tl</span>) <span class="id" title="keyword">as</span> [<span class="id" title="var">tl'</span> |] <span class="id" title="var">eqn</span>:<span class="id" title="var">E</span>; <span class="id" title="tactic">try</span> <span class="id" title="tactic">discriminate</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">injection</span> <span class="id" title="var">H</span> <span class="id" title="keyword">as</span> <span class="id" title="var">H</span>. <span class="id" title="tactic">subst</span> <span class="id" title="var">ys</span>. <span class="id" title="tactic">simpl</span>. <span class="id" title="tactic">apply</span> (<span class="id" title="var">IH</span> <span class="id" title="var">k</span> <span class="id" title="var">tl'</span> <span class="id" title="var">E</span>).<br/>
+<span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;Allocation:&nbsp;the&nbsp;fresh&nbsp;location&nbsp;<span class="inlinecode"><span class="id" title="var">length</span></span> <span class="inlinecode"><span class="id" title="var">xs</span></span>&nbsp;reads&nbsp;back&nbsp;the&nbsp;new&nbsp;value.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Lemma</span> <a id="nth_error_snoc" class="idref" href="#nth_error_snoc"><span class="id" title="lemma">nth_error_snoc</span></a> {<a id="A:18" class="idref" href="#A:18"><span class="id" title="binder">A</span></a> : <span class="id" title="keyword">Type</span>} : <span class="id" title="keyword">∀</span> (<a id="xs:19" class="idref" href="#xs:19"><span class="id" title="binder">xs</span></a> : <span class="id" title="inductive">list</span> <a class="idref" href="plir_rocq_state_shared.html#A:18"><span class="id" title="variable">A</span></a>) (<a id="v:20" class="idref" href="#v:20"><span class="id" title="binder">v</span></a> : <a class="idref" href="plir_rocq_state_shared.html#A:18"><span class="id" title="variable">A</span></a>),<br/>
+&nbsp;&nbsp;<span class="id" title="definition">nth_error</span> (<a class="idref" href="plir_rocq_state_shared.html#xs:19"><span class="id" title="variable">xs</span></a> <span class="id" title="notation">++</span> <span class="id" title="notation">[</span><a class="idref" href="plir_rocq_state_shared.html#v:20"><span class="id" title="variable">v</span></a><span class="id" title="notation">]</span>) (<span class="id" title="definition">length</span> <a class="idref" href="plir_rocq_state_shared.html#xs:19"><span class="id" title="variable">xs</span></a>) <span class="id" title="notation">=</span> <span class="id" title="constructor">Some</span> <a class="idref" href="plir_rocq_state_shared.html#v:20"><span class="id" title="variable">v</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">induction</span> <span class="id" title="var">xs</span> <span class="id" title="keyword">as</span> [| <span class="id" title="var">x</span> <span class="id" title="var">tl</span> <span class="id" title="var">IH</span>]; <span class="id" title="tactic">intros</span> <span class="id" title="var">v</span>; <span class="id" title="tactic">simpl</span>.<br/>
+&nbsp;&nbsp;- <span class="id" title="tactic">reflexivity</span>.<br/>
+&nbsp;&nbsp;- <span class="id" title="tactic">apply</span> <span class="id" title="var">IH</span>.<br/>
+<span class="id" title="keyword">Qed</span>.<br/>
+</div>
+</div><!-- #main -->
+<div id="sitefooter">
+A machine-checked development of programming languages in the Rocq&nbsp;prover
+(EECS&nbsp;662, University of Kansas). Generated from the Rocq sources with coqdoc.
+</div>
+</div><!-- #page -->
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="preconnect" href="https://rsms.me/"/>
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css"/>
+<link href="coqdoc.css" rel="stylesheet" type="text/css"/>
+<title>Programming Languages in Rocq</title>
+</head>
+<body>
+<div id="page">
+<div id="topnav"><div class="navwrap">
+<a class="brand" href="index.html">Programming Languages in Rocq</a>
+<a href="index.html">Home</a>
+<a href="toc.html">Contents</a>
+</div></div>
+<div id="main">
+<h1 class="libtitle">plir_rocq_smon_shared</h1>
+
+<div class="code">
+</div>
+
+<div class="doc">
+Programming Languages in Rocq - State Monad Shared Infrastructure
+Structuring the interpreter with a STATE monad
+
+<div class="paragraph"> </div>
+
+This chapter mirrors the "State Monad" idea of PLIH:
+  https://ku-sldg.github.io/plih//state/
+
+<div class="paragraph"> </div>
+
+The State chapter's interpreter threads a STORE through every recursive
+call BY HAND - taking it in, naming intermediate stores <span class="inlinecode"><span class="id" title="var">s1</span></span>, <span class="inlinecode"><span class="id" title="var">s2</span></span>, ...,
+and passing each subexpression the store its predecessor left.  That
+plumbing is mechanical, repetitive, and a silent bug the moment you pass
+the wrong store.  A STATE MONAD packages "a computation over a mutable
+store" so the threading becomes implicit: <span class="inlinecode"><span class="id" title="var">get</span></span> reads the store, <span class="inlinecode"><span class="id" title="var">put</span></span>
+replaces it, and <span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#bind"><span class="id" title="definition">bind</span></a></span> carries it along automatically.
+
+<div class="paragraph"> </div>
+
+This chapter is about HOW the interpreter is STRUCTURED, not what it
+computes: we keep the reference-cell language and its explicit
+store-threading interpreter <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span> as a reference, build the monadic
+interpreter <span class="inlinecode"><a class="idref" href="plir_smon_lecture.html#evalS"><span class="id" title="definition">evalS</span></a></span>, and PROVE the two agree.
+
+<div class="paragraph"> </div>
+
+As always the language is defined fresh in the lecture; we reuse only
+the store plumbing (<span class="inlinecode"><a class="idref" href="plir_rocq_state_shared.html#update_at"><span class="id" title="definition">update_at</span></a></span> and its lemmas) by re-exporting the
+State shared library.
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Require</span> <span class="id" title="keyword">Export</span> <a class="idref" href="plir_rocq_state_shared.html#"><span class="id" title="library">plir_rocq_state_shared</span></a>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;Inherited&nbsp;from&nbsp;the&nbsp;State&nbsp;shared&nbsp;library&nbsp;(and&nbsp;the&nbsp;chain&nbsp;behind&nbsp;it):<br/>
+&nbsp;&nbsp;&nbsp;<span class="inlinecode"><span class="id" title="var">Env</span></span> <span class="inlinecode"><span class="id" title="var">A</span></span>/<span class="inlinecode"><span class="id" title="var">extend</span></span>/<span class="inlinecode"><span class="id" title="var">lookup</span></span>&nbsp;with&nbsp;their&nbsp;lemmas,&nbsp;and&nbsp;the&nbsp;store&nbsp;plumbing<br/>
+&nbsp;&nbsp;&nbsp;<span class="inlinecode"><span class="id" title="var">update_at</span></span>&nbsp;with&nbsp;<span class="inlinecode"><span class="id" title="var">update_at_length</span></span>/<span class="inlinecode"><span class="id" title="var">update_at_read</span></span>/<span class="inlinecode"><span class="id" title="var">nth_error_snoc</span></span>.<br/>
+&nbsp;&nbsp;&nbsp;The&nbsp;State&nbsp;monad&nbsp;below&nbsp;threads&nbsp;a&nbsp;store&nbsp;of&nbsp;exactly&nbsp;this&nbsp;shape.&nbsp;*)</span><br/>
+</div>
+</div><!-- #main -->
+<div id="sitefooter">
+A machine-checked development of programming languages in the Rocq&nbsp;prover
+(EECS&nbsp;662, University of Kansas). Generated from the Rocq sources with coqdoc.
+</div>
+</div><!-- #page -->
+</body>
+</html>

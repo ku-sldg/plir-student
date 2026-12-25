@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="preconnect" href="https://rsms.me/"/>
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css"/>
+<link href="coqdoc.css" rel="stylesheet" type="text/css"/>
+<title>Programming Languages in Rocq</title>
+</head>
+<body>
+<div id="page">
+<div id="topnav"><div class="navwrap">
+<a class="brand" href="index.html">Programming Languages in Rocq</a>
+<a href="index.html">Home</a>
+<a href="toc.html">Contents</a>
+</div></div>
+<div id="main">
+<h1 class="libtitle">plir_rocq_rmon_shared</h1>
+
+<div class="code">
+</div>
+
+<div class="doc">
+Programming Languages in Rocq - Reader Monad Shared Infrastructure
+Structuring the type checker with a READER monad
+
+<div class="paragraph"> </div>
+
+This chapter mirrors the "More Reader Monad" unit of PLIH:
+  https://ku-sldg.github.io/plih//types/5-More-Reader-Monad.html
+
+<div class="paragraph"> </div>
+
+The type checkers of TFun and TRec thread a type CONTEXT <span class="inlinecode"><span class="id" title="var">ctx</span></span> through
+every recursive call by hand - passing it in, extending it for <span class="inlinecode"><span class="id" title="keyword">Bind</span></span>
+and <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Lambda"><span class="id" title="constructor">Lambda</span></a></span>, reading it for <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Id"><span class="id" title="constructor">Id</span></a></span>.  That plumbing is mechanical and
+repetitive.  A READER MONAD packages "a computation that may consult a
+fixed context" so the threading becomes implicit: <span class="inlinecode"><span class="id" title="var">ask</span></span> reads the
+context, <span class="inlinecode"><span class="id" title="var">local</span></span> runs a sub-computation under a modified one, and <span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#bind"><span class="id" title="definition">bind</span></a></span>
+carries the context along automatically.
+
+<div class="paragraph"> </div>
+
+This chapter is about HOW the checker is STRUCTURED, not what it checks:
+we keep the typed language (with <span class="inlinecode"><span class="id" title="keyword">Fix</span></span>) and its direct checker <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#typeof"><span class="id" title="definition">typeof</span></a></span>
+as a reference, build the monadic checker <span class="inlinecode"><a class="idref" href="plir_rmon_lecture.html#typeofR"><span class="id" title="definition">typeofR</span></a></span>, and PROVE the two
+agree.  The evaluator is unchanged from Typed Recursion and omitted.
+
+<div class="paragraph"> </div>
+
+As always the language is defined fresh in the lecture; we reuse only
+the general infrastructure (<span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#Env"><span class="id" title="definition">Env</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#lookup"><span class="id" title="definition">lookup</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#extend"><span class="id" title="definition">extend</span></a></span>) by re-exporting the
+Typed Recursion shared library.
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">String</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">List</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">Arith</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">Lia</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">Bool</span>.<br/>
+<span class="id" title="keyword">Require</span> <span class="id" title="keyword">Export</span> <a class="idref" href="plir_rocq_trec_shared.html#"><span class="id" title="library">plir_rocq_trec_shared</span></a>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;Inherited&nbsp;from&nbsp;the&nbsp;shared-library&nbsp;chain:&nbsp;<span class="inlinecode"><span class="id" title="var">Env</span></span> <span class="inlinecode"><span class="id" title="var">A</span></span> <span class="inlinecode">:=</span> <span class="inlinecode"><span class="id" title="var">list</span></span> <span class="inlinecode">(<span class="id" title="var">string</span></span> <span class="inlinecode">×</span> <span class="inlinecode"><span class="id" title="var">A</span>)</span>,<br/>
+&nbsp;&nbsp;&nbsp;<span class="inlinecode"><span class="id" title="var">extend</span></span>,&nbsp;<span class="inlinecode"><span class="id" title="var">lookup</span></span>,&nbsp;and&nbsp;<span class="inlinecode"><span class="id" title="var">lookup_extend_eq</span></span>/<span class="inlinecode"><span class="id" title="var">lookup_extend_ne</span></span>.&nbsp;&nbsp;The&nbsp;type<br/>
+&nbsp;&nbsp;&nbsp;CONTEXT&nbsp;is&nbsp;<span class="inlinecode"><span class="id" title="var">Env</span></span> <span class="inlinecode"><span class="id" title="var">Ty</span></span>;&nbsp;the&nbsp;Reader&nbsp;monad&nbsp;below&nbsp;threads&nbsp;exactly&nbsp;this.&nbsp;*)</span><br/>
+</div>
+</div><!-- #main -->
+<div id="sitefooter">
+A machine-checked development of programming languages in the Rocq&nbsp;prover
+(EECS&nbsp;662, University of Kansas). Generated from the Rocq sources with coqdoc.
+</div>
+</div><!-- #page -->
+</body>
+</html>

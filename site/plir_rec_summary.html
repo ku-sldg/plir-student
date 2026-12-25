@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="preconnect" href="https://rsms.me/"/>
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css"/>
+<link href="coqdoc.css" rel="stylesheet" type="text/css"/>
+<title>Programming Languages in Rocq</title>
+</head>
+<body>
+<div id="page">
+<div id="topnav"><div class="navwrap">
+<a class="brand" href="index.html">Programming Languages in Rocq</a>
+<a href="index.html">Home</a>
+<a href="toc.html">Contents</a>
+</div></div>
+<div id="main">
+<h1 class="libtitle">plir_rec_summary</h1>
+
+<div class="code">
+</div>
+
+<div class="doc">
+PLIH in Rocq: Rec (Untyped Recursion) Module
+Complete Summary and Organization
+
+<div class="paragraph"> </div>
+
+Documentation only - no Rocq code, so this file compiles trivially.
+
+<div class="paragraph"> </div>
+
+FILES (in Rec/):
+<ol>
+<li>plir_rocq_rec_shared.v      -- shared infra (re-exports Func)</li>
+<li>plir_rec_lecture.v          -- lecture: conditionals, Y/Z, recursion</li>
+<li>plir_rec_exercises.v        -- student problem set (Admitted stubs)</li>
+<li>plir_rec_summary.v          -- this file</li>
+</ol>
+
+<div class="paragraph"> </div>
+
+Source chapter (PLIH, Haskell):
+  https://ku-sldg.github.io/plih//funs/7-Untyped-Recursion.html
+ 
+<div class="paragraph"> </div>
+
+<a id="lab234"></a><h1 class="section">QUICK START</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+FOR STUDENTS:
+<ol>
+<li>Finish the Func chapter first - this chapter reuses closures, the fuel-driven interpreter idea, the <span class="inlinecode"><a class="idref" href="plir_rec_lecture.html#omega"><span class="id" title="definition">omega</span></a></span> term, and the strict vs lazy story (Func left recursion as a cliffhanger because FBAE had no conditional).</li>
+<li>Read plir_rec_lecture.v.</li>
+<li>Work plir_rec_exercises.v (<span class="inlinecode"><span class="id" title="var">Admitted</span></span> -&gt; <span class="inlinecode"><span class="id" title="keyword">Qed</span></span>).</li>
+</ol>
+ 
+<div class="paragraph"> </div>
+
+<a id="lab235"></a><h1 class="section">SUGGESTED LECTURE SCHEDULE (75-MINUTE TUE/THU)</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+Two meetings (one week of Tue/Thu).
+
+<div class="paragraph"> </div>
+
+Tue: Sections 1-5 (FBAEC syntax, the strict and lazy interpreters,
+  running the basics, fuel monotonicity).  Assign exercise Parts 1-2.
+Thu: Sections 6-8 (omega, the Y and Z combinators, productive
+  recursion, concrete syntax).  Run Z on factorial live.  Assign
+  Parts 3-4.
+ 
+<div class="paragraph"> </div>
+
+<a id="lab236"></a><h1 class="section">THE BIG IDEA</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+Recursion needs <i>no</i> new language construct.  With first-class functions
+you can already write a <i>fixpoint combinator</i> - a term <span class="inlinecode"><span class="id" title="keyword">fix</span></span> with
+<span class="inlinecode"><span class="id" title="keyword">fix</span></span> <span class="inlinecode"><span class="id" title="var">F</span></span> <span class="inlinecode">~&gt;</span> <span class="inlinecode"><span class="id" title="var">F</span></span> <span class="inlinecode">(<span class="id" title="keyword">fix</span></span> <span class="inlinecode"><span class="id" title="var">F</span>)</span> - so a function receives its own recursive call as
+an argument.  What the Func chapter's FBAE lacked was a <i>conditional</i>:
+without a way to <i>test</i> the argument and stop, every recursion diverged.
+
+<div class="paragraph"> </div>
+
+This chapter adds Booleans + <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#IsZero"><span class="id" title="constructor">IsZero</span></a></span> + <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#If"><span class="id" title="constructor">If</span></a></span> (giving FBAEC) and then:
+<ul class="doclist">
+<li> <span class="inlinecode"><a class="idref" href="plir_rec_lecture.html#omega"><span class="id" title="definition">omega</span></a></span> still diverges (self-application that loops);
+
+</li>
+<li> the Y combinator = <span class="inlinecode"><a class="idref" href="plir_rec_lecture.html#omega"><span class="id" title="definition">omega</span></a></span> parameterised by <span class="inlinecode"><span class="id" title="var">F</span></span>; it diverges under
+    <i>strict</i> (call-by-value) evaluation but runs under <i>lazy</i> (call-by-name);
+
+</li>
+<li> the Z combinator eta-guards the self-application (<span class="inlinecode">\<span class="id" title="var">v</span>.</span> <span class="inlinecode"><span class="id" title="var">x</span></span> <span class="inlinecode"><span class="id" title="var">x</span></span> <span class="inlinecode"><span class="id" title="var">v</span></span>), so
+    it is the <i>call-by-value</i> fixpoint;
+
+</li>
+<li> summation (0..5 = 15) and factorial (5! = 120) actually <i>terminate</i>:
+    Z under strict <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span>, Y under lazy <span class="inlinecode"><a class="idref" href="plir_rec_lecture.html#evalL"><span class="id" title="definition">evalL</span></a></span>.
+
+</li>
+</ul>
+ 
+<div class="paragraph"> </div>
+
+<a id="lab237"></a><h1 class="section">WHAT CARRIES OVER, WHAT IS NEW</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+CARRIES OVER FROM Func:
+<ul class="doclist">
+<li> closures (<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#ClosureV"><span class="id" title="constructor">ClosureV</span></a></span>) and environment evaluation;
+
+</li>
+<li> <i>fuel</i>-driven partial interpreters and <i>fuel monotonicity</i> <span class="inlinecode"><a class="idref" href="plir_state_lecture.html#evalM_mono"><span class="id" title="lemma">evalM_mono</span></a></span>;
+
+</li>
+<li> the lazy interpreter <span class="inlinecode"><a class="idref" href="plir_rec_lecture.html#evalL"><span class="id" title="definition">evalL</span></a></span> with thunks;
+
+</li>
+<li> <span class="inlinecode"><a class="idref" href="plir_rec_lecture.html#omega"><span class="id" title="definition">omega</span></a></span>, and the strict/lazy divergence contrast.
+
+</li>
+</ul>
+
+<div class="paragraph"> </div>
+
+NEW HERE:
+<ul class="doclist">
+<li> <span class="inlinecode"><a class="idref" href="plir_rec_lecture.html#FBAEC"><span class="id" title="inductive">FBAEC</span></a></span> = FBAE + <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Boolean"><span class="id" title="constructor">Boolean</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#IsZero"><span class="id" title="constructor">IsZero</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#If"><span class="id" title="constructor">If</span></a></span> (+ <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Mult"><span class="id" title="constructor">Mult</span></a></span> for factorial);
+
+</li>
+<li> <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#BoolV"><span class="id" title="constructor">BoolV</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rec_lecture.html#LBoolV"><span class="id" title="constructor">LBoolV</span></a></span> values; the <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#If"><span class="id" title="constructor">If</span></a></span> rule that runs only one branch;
+
+</li>
+<li> the Y and Z combinators as FBAEC terms;
+
+</li>
+<li> <i>productive</i> recursion: real answers, not just divergence.
+
+</li>
+</ul>
+ 
+<div class="paragraph"> </div>
+
+<a id="lab238"></a><h1 class="section">KEY DEFINITIONS AND RESULTS</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+  <span class="inlinecode"><a class="idref" href="plir_rec_lecture.html#FBAEC"><span class="id" title="inductive">FBAEC</span></a></span>        -- syntax (Section 1)
+  <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span>/<span class="inlinecode"><span class="id" title="tactic">eval</span></span> -- strict closure interpreter + wrapper (Section 2)
+  <span class="inlinecode"><a class="idref" href="plir_rec_lecture.html#evalL"><span class="id" title="definition">evalL</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rec_lecture.html#evalLazy"><span class="id" title="definition">evalLazy</span></a></span> -- lazy interpreter + wrapper (Section 3)
+  <span class="inlinecode"><a class="idref" href="plir_state_lecture.html#evalM_mono"><span class="id" title="lemma">evalM_mono</span></a></span>   -- fuel monotonicity (Section 5)
+  <span class="inlinecode"><a class="idref" href="plir_rec_lecture.html#Yc"><span class="id" title="definition">Yc</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_state_lecture.html#Zc"><span class="id" title="definition">Zc</span></a></span>     -- the fixpoint combinators (Section 6)
+  <span class="inlinecode"><a class="idref" href="plir_trec_lecture.html#sumGen"><span class="id" title="definition">sumGen</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_rmon_lecture.html#factGen"><span class="id" title="definition">factGen</span></a></span> -- recursive generators (Section 7)
+  <span class="inlinecode"><a class="idref" href="plir_rec_lecture.html#sum_Z_strict"><span class="id" title="definition">sum_Z_strict</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_rec_lecture.html#fact_Z_strict"><span class="id" title="definition">fact_Z_strict</span></a></span>  -- Z runs recursion under strict eval
+  <span class="inlinecode"><a class="idref" href="plir_rec_lecture.html#sum_Y_lazy"><span class="id" title="definition">sum_Y_lazy</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_rec_lecture.html#fact_Y_lazy"><span class="id" title="definition">fact_Y_lazy</span></a></span>      -- Y runs recursion under lazy eval
+  <span class="inlinecode"><a class="idref" href="plir_rec_lecture.html#sum_Y_strict_diverges"><span class="id" title="definition">sum_Y_strict_diverges</span></a></span>          -- strict Y loops
+  concrete syntax  -- FBAEC's own &lt;{ }&gt; parser (Section 8): Func's
+    grammar plus <span class="inlinecode">×</span>, <span class="inlinecode"><span class="id" title="constructor">true</span></span>/<span class="inlinecode"><span class="id" title="constructor">false</span></span>, <span class="inlinecode"><span class="id" title="var">iszero</span></span> <span class="inlinecode"><span class="id" title="var">e</span></span>, <span class="inlinecode"><span class="id" title="keyword">if</span></span> <span class="inlinecode"><span class="id" title="var">c</span></span> <span class="inlinecode"><span class="id" title="keyword">then</span></span> <span class="inlinecode"><span class="id" title="var">t</span></span> <span class="inlinecode"><span class="id" title="keyword">else</span></span> <span class="inlinecode"><span class="id" title="var">f</span></span>,
+    so <span class="inlinecode"><a class="idref" href="plir_trec_lecture.html#sumGen"><span class="id" title="definition">sumGen</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rmon_lecture.html#factGen"><span class="id" title="definition">factGen</span></a></span> read as on paper (exercises 11-14)
+ 
+<div class="paragraph"> </div>
+
+<a id="lab239"></a><h1 class="section">WHERE THIS GOES NEXT</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+The untyped language is still Turing powerful (<span class="inlinecode"><a class="idref" href="plir_rec_lecture.html#omega"><span class="id" title="definition">omega</span></a></span>, <span class="inlinecode"><span class="id" title="var">Y</span></span>), so the
+interpreter is inescapably <i>partial</i>.  Types will rule out the stuck and
+divergent programs - but they also reject the self-application at the
+heart of Y/Z, so recursion has to be reintroduced <i>deliberately</i> as a
+typed <span class="inlinecode"><span class="id" title="keyword">fix</span></span> construct.  That is the Typed Recursion chapter.
+ 
+</div>
+<div class="code">
+</div>
+</div><!-- #main -->
+<div id="sitefooter">
+A machine-checked development of programming languages in the Rocq&nbsp;prover
+(EECS&nbsp;662, University of Kansas). Generated from the Rocq sources with coqdoc.
+</div>
+</div><!-- #page -->
+</body>
+</html>

@@ -1,0 +1,3 @@
+Prove a lemma named subst_twice stating that for every BAE e, identifier x and term v, subst x v (subst x v e) equals subst x v e.
+
+Put your work in Task.v in this directory. The lecture (plir_ids_lecture.v) and shared libraries (plir_rocq_ids_shared.v and plir_rocq_ae_shared.v) are here. Write files with your file tools and compile with this command on its own: coqc -Q . "" Task.v

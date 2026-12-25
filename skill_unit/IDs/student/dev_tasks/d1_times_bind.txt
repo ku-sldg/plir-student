@@ -1,0 +1,3 @@
+Extend BAE with multiplication. Define a type BAEM with constructors MNum, MPlus, MTimes, MBind (identifier, bound term, body) and MId, and an interpreter meval that produces an option nat. An identifier with no binding is an error, and a binding shadows an outer binding of the same name. Prove a lemma named meval_times_zero: for every e, meval (MTimes (MNum 0) e) is either None or Some 0.
+
+Put your work in Task.v in this directory. The lecture (plir_ids_lecture.v) and shared libraries (plir_rocq_ids_shared.v and plir_rocq_ae_shared.v) are here. Write files with your file tools and compile with this command on its own: coqc -Q . "" Task.v

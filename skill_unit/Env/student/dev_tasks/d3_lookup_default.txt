@@ -1,0 +1,3 @@
+Define a function lookup_default that takes a default number, an identifier and an environment and returns the number bound to the identifier, or the default when there is none. Show with a few examples that it works, and prove a lemma named lookup_default_none: if the identifier is not bound, lookup_default returns the default.
+
+Put your work in Task.v in this directory. The lecture (plir_env_lecture.v) and shared libraries (plir_rocq_env_shared.v, plir_rocq_ids_shared.v, plir_ids_lecture.v and plir_rocq_ae_shared.v) are here. Write files with your file tools and compile with this command on its own: coqc -Q . "" Task.v

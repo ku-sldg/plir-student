@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="preconnect" href="https://rsms.me/"/>
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css"/>
+<link href="coqdoc.css" rel="stylesheet" type="text/css"/>
+<title>Programming Languages in Rocq</title>
+</head>
+<body>
+<div id="page">
+<div id="topnav"><div class="navwrap">
+<a class="brand" href="index.html">Programming Languages in Rocq</a>
+<a href="index.html">Home</a>
+<a href="toc.html">Contents</a>
+</div></div>
+<div id="main">
+<h1 class="libtitle">plir_ae_summary</h1>
+
+<div class="code">
+</div>
+
+<div class="doc">
+PLIH in Rocq: AE (Arithmetic Expressions) Module
+Complete Summary and Organization
+
+<div class="paragraph"> </div>
+
+Documentation only - no Rocq code, so this file compiles trivially.
+
+<div class="paragraph"> </div>
+
+FILES (in AE/):
+<ol>
+<li>plir_rocq_ae_shared.v      -- shared infrastructure</li>
+<li>plir_ae_lecture.v          -- lecture with worked examples</li>
+<li>plir_ae_exercises.v        -- student problem set (Admitted stubs)</li>
+<li>plir_ae_summary.v          -- this file</li>
+</ol>
+ 
+<div class="paragraph"> </div>
+
+<a id="lab48"></a><h1 class="section">QUICK START</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+FOR STUDENTS:
+<ol>
+<li>Read plir_ae_lecture.v for concepts and worked examples.</li>
+<li>Work through plir_ae_exercises.v, replacing each <span class="inlinecode"><span class="id" title="var">Admitted</span></span> with a real proof ending in <span class="inlinecode"><span class="id" title="keyword">Qed</span></span>.</li>
+<li>Build with <span class="inlinecode"><span class="id" title="var">make</span></span> at the repo root to confirm everything compiles.</li>
+</ol>
+ 
+<div class="paragraph"> </div>
+
+<a id="lab49"></a><h1 class="section">MODULE STRUCTURE</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+LAYER 1: Foundations (plir_rocq_ae_shared.v)
+<ul class="doclist">
+<li> option monad (bind, return, liftM2) and the monad laws
+
+</li>
+<li> environment operations (lookup, extend) and their lemmas
+
+</li>
+</ul>
+  USE: imported (re-exported) by the other files.
+
+<div class="paragraph"> </div>
+
+LAYER 2: Lecture (plir_ae_lecture.v)
+  Section 1: Syntax (Inductive AE: Num, Plus, Minus)
+  Section 2: Semantics (Fixpoint eval, termination)
+  Section 3: Simple properties (determinism, distribution,
+             commutativity / associativity of Plus)
+  Section 4: Induction (distribution of *, zero identity,
+             non-negativity)
+  Section 5: Auxiliary functions (count_ops) and their properties
+  Section 6: Equivalence (ae_equiv: refl / sym / trans)
+  Section 7: Inequalities
+  Section 8: Optimization (optimize_zero) and its correctness
+  Section 9: Decidability (ae_eq_dec) and its correctness
+  Section 10: Concrete syntax - a notation-based parser so that
+              <span class="inlinecode">&lt;{</span> <span class="inlinecode">1</span> <span class="inlinecode">+</span> <span class="inlinecode">(2</span> <span class="inlinecode">+</span> <span class="inlinecode">3)</span> <span class="inlinecode">}&gt;</span> elaborates to the abstract AE tree
+              (coercion + custom grammar entry, after Software
+              Foundations' Imp)
+
+<div class="paragraph"> </div>
+
+LAYER 3: Exercises (plir_ae_exercises.v)
+  31 exercises + 2 challenges + 4 concrete-syntax exercises, graduated
+  in difficulty, each an <span class="inlinecode"><span class="id" title="var">Admitted</span></span> stub for the student to complete.
+  Helper functions (size, depth, optimize, fold_constants, simplify)
+  are provided.
+ 
+<div class="paragraph"> </div>
+
+<a id="lab50"></a><h1 class="section">SUGGESTED LECTURE SCHEDULE (75-MINUTE TUE/THU)</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+Four AE meetings after a prerequisite week, all Tue/Thu at 75 minutes.
+
+<div class="paragraph"> </div>
+
+Week 1 (prerequisite), Tue and Thu: Rocq basics - inductive types,
+  pattern matching, and the tactics intro / reflexivity / simpl / lia.
+
+<div class="paragraph"> </div>
+
+Week 2, Tue: AE syntax and semantics, then simple proofs.  Live-run
+  <span class="inlinecode"><span class="id" title="tactic">eval</span></span> on a few terms, then prove the first lemmas by reflexivity
+  and lia.  Assign exercises 1-12.
+Week 2, Thu: structural induction.  Live-prove <span class="inlinecode"><span class="id" title="var">eval_nonneg</span></span>, then
+  work a second induction as a class.  Assign exercises 13-21.
+
+<div class="paragraph"> </div>
+
+Week 3, Tue: auxiliary functions, optimization and correctness.
+  Review the hard exercises from week 2 for the first 15 minutes.
+  Assign exercises 22-31 and the challenges.
+Week 3, Thu: discussion and optional presentations; review, then move
+  on to ABE (Arithmetic + Boolean Expressions).
+ 
+<div class="paragraph"> </div>
+
+<a id="lab51"></a><h1 class="section">KEY CONCEPTS TESTED BY EXERCISES</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+Exercises 1-5  (warm-up):   what eval does; proof by reflexivity.
+Exercises 6-8  (lemmas):    simpl to unfold, lia for arithmetic.
+Exercises 9-15 (induction): structural induction on AE, using the
+                            induction hypotheses for subterms.
+Exercises 16-20 (ineq.):    reasoning with &lt;, &gt;, &gt;= via lia.
+Exercises 20-23 (helpers):  size / depth and the size&lt;=2^(depth+1)
+                            bound; case-splitting on matches.
+Exercises 26-29 (equiv.):   refl / sym / trans; unfold + congruence.
+Exercises 30-31 (creative): constant folding; independent proofs.
+Challenges:                 recursive predicates, harder induction.
+ 
+<div class="paragraph"> </div>
+
+<a id="lab52"></a><h1 class="section">COMMON PROOF PATTERNS IN AE (ROCQ TACTICS)</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+PATTERN 1: Computation + arithmetic.
+  Lemma foo : forall e1 e2,
+    eval (Plus e1 e2) = eval e1 + eval e2.
+  Proof. intros e1 e2. simpl. reflexivity. Qed.
+
+<div class="paragraph"> </div>
+
+PATTERN 2: Commutativity via lia.
+  Lemma bar : forall e1 e2,
+    eval (Plus e1 e2) = eval (Plus e2 e1).
+  Proof. intros e1 e2. simpl. lia. Qed.
+
+<div class="paragraph"> </div>
+
+PATTERN 3: Structural induction.
+  Lemma baz : forall e, 0 &lt;= eval e.
+  Proof.
+    induction e as <span class="inlinecode"><span class="id" title="var">n</span></span> <span class="inlinecode">|</span> <span class="inlinecode"><span class="id" title="var">e1</span></span> <span class="inlinecode"><span class="id" title="var">IHe1</span></span> <span class="inlinecode"><span class="id" title="var">e2</span></span> <span class="inlinecode"><span class="id" title="var">IHe2</span></span> <span class="inlinecode">|</span> <span class="inlinecode"><span class="id" title="var">e1</span></span> <span class="inlinecode"><span class="id" title="var">IHe1</span></span> <span class="inlinecode"><span class="id" title="var">e2</span></span> <span class="inlinecode"><span class="id" title="var">IHe2</span></span>;
+      simpl; lia.
+  Qed.
+
+<div class="paragraph"> </div>
+
+PATTERN 4: Optimization correctness.
+  Induct on e; in the Plus case, case-split on the relevant
+  subexpression, then rewrite with the induction hypotheses.
+ 
+<div class="paragraph"> </div>
+
+<a id="lab53"></a><h1 class="section">TRANSITION TO NEXT SECTION</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+After AE, students are ready for ABE (Arithmetic + Boolean
+Expressions):
+<ul class="doclist">
+<li> boolean literals (BTrue, BFalse) and operations (And, Or, Not)
+
+</li>
+<li> comparisons (LessThan, Equal) and conditionals (IfThenElse)
+
+</li>
+<li> a Value type for results: Value ::= NumV nat | BoolV bool
+
+</li>
+<li> error handling: eval returns option Value (type errors -&gt; None)
+
+</li>
+</ul>
+ 
+<div class="paragraph"> </div>
+
+<a id="lab54"></a><h1 class="section">FINAL NOTES</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+This module demonstrates formal verification in miniature:
+<ol>
+<li>eval is an executable specification - a working interpreter.</li>
+<li>Every lemma is machine-checked; no step is hand-waved.</li>
+<li>If it compiles, it is correct.</li>
+<li>Proofs compose, so an error in one lemma surfaces early.</li>
+</ol>
+
+<div class="paragraph"> </div>
+
+By completing it, students have written a language implementation,
+proven it correct, and prepared for booleans, identifiers,
+functions, types, and state.
+ 
+</div>
+<div class="code">
+</div>
+</div><!-- #main -->
+<div id="sitefooter">
+A machine-checked development of programming languages in the Rocq&nbsp;prover
+(EECS&nbsp;662, University of Kansas). Generated from the Rocq sources with coqdoc.
+</div>
+</div><!-- #page -->
+</body>
+</html>

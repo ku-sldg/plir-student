@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="preconnect" href="https://rsms.me/"/>
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css"/>
+<link href="coqdoc.css" rel="stylesheet" type="text/css"/>
+<title>Programming Languages in Rocq</title>
+</head>
+<body>
+<div id="page">
+<div id="topnav"><div class="navwrap">
+<a class="brand" href="index.html">Programming Languages in Rocq</a>
+<a href="index.html">Home</a>
+<a href="toc.html">Contents</a>
+</div></div>
+<div id="main">
+<h1 class="libtitle">plir_tfun_summary</h1>
+
+<div class="code">
+</div>
+
+<div class="doc">
+PLIH in Rocq: TFun (Typed Functions) Module
+Complete Summary and Organization
+
+<div class="paragraph"> </div>
+
+Documentation only - no Rocq code, so this file compiles trivially.
+
+<div class="paragraph"> </div>
+
+FILES (in TFun/):
+<ol>
+<li>plir_rocq_tfun_shared.v      -- shared infra (re-exports Func)</li>
+<li>plir_tfun_lecture.v          -- lecture: types, typeof, soundness</li>
+<li>plir_tfun_exercises.v        -- student problem set (Admitted stubs)</li>
+<li>plir_tfun_summary.v          -- this file</li>
+</ol>
+
+<div class="paragraph"> </div>
+
+Source chapter (PLIH, Haskell):
+  https://ku-sldg.github.io/plih//types/1-Function-Types.html
+ 
+<div class="paragraph"> </div>
+
+<a id="lab256"></a><h1 class="section">QUICK START</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+FOR STUDENTS:
+<ol>
+<li>Finish Func and Rec first - this chapter reuses closures, the fuel-driven strict interpreter <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span>, fuel monotonicity, and the Booleans/<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#IsZero"><span class="id" title="constructor">IsZero</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#If"><span class="id" title="constructor">If</span></a></span> added in Rec.  It drops the lazy interpreter.</li>
+<li>Read plir_tfun_lecture.v.</li>
+<li>Work plir_tfun_exercises.v (<span class="inlinecode"><span class="id" title="var">Admitted</span></span> -&gt; <span class="inlinecode"><span class="id" title="keyword">Qed</span></span>).</li>
+</ol>
+ 
+<div class="paragraph"> </div>
+
+<a id="lab257"></a><h1 class="section">SUGGESTED LECTURE SCHEDULE (75-MINUTE TUE/THU)</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+Two meetings (one week of Tue/Thu).
+
+<div class="paragraph"> </div>
+
+Tue: Sections 1-4 (types, typed terms, the type checker, the strict
+  interpreter).  Assign exercise Parts 1-2.
+Thu: Sections 5-8 (fuel monotonicity, type checking in action, type
+  soundness, concrete syntax).  Spend the middle 30 minutes on the
+  soundness statement.  Assign Part 3 and Part 4; challenges are
+  optional.
+ 
+<div class="paragraph"> </div>
+
+<a id="lab258"></a><h1 class="section">THE BIG IDEA</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+The untyped language is Turing powerful: it can loop (<span class="inlinecode"><a class="idref" href="plir_rec_lecture.html#omega"><span class="id" title="definition">omega</span></a></span>) and it
+can get <i>stuck</i> - <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Plus"><span class="id" title="constructor">Plus</span></a></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Boolean"><span class="id" title="constructor">Boolean</span></a></span> <span class="inlinecode"><span class="id" title="constructor">true</span>)</span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode">1)</span> is nonsense the
+interpreter only rejects (as <span class="inlinecode"><span class="id" title="constructor">None</span></span>) at run time.  A <i>static type system</i>
+catches such errors <i>before</i> evaluation.
+
+<div class="paragraph"> </div>
+
+We add a type language <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#Ty"><span class="id" title="inductive">Ty</span></a></span> (numbers, Booleans, <i>function</i> types) and a
+<i>type checker</i> <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#typeof"><span class="id" title="definition">typeof</span></a></span> - "an interpreter that returns types instead of
+values", carrying an identifier-&gt;type <i>context</i> just as <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span> carries a
+value environment.  Because a parameter's type cannot be inferred from
+an un-applied function, <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Lambda"><span class="id" title="constructor">Lambda</span></a></span> now <i>ascribes</i> it: <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Lambda"><span class="id" title="constructor">Lambda</span></a></span> <span class="inlinecode"><span class="id" title="var">x</span></span> <span class="inlinecode"><span class="id" title="var">T</span></span> <span class="inlinecode"><span class="id" title="var">b</span></span>.
+
+<div class="paragraph"> </div>
+
+The checker <i>accepts</i> good programs and <i>rejects</i> every classic stuck term,
+including <i>self-application</i> (<span class="inlinecode">\<span class="id" title="var">x</span>.</span> <span class="inlinecode"><span class="id" title="var">x</span></span> <span class="inlinecode"><span class="id" title="var">x</span></span>): for <span class="inlinecode"><span class="id" title="var">x</span></span> <span class="inlinecode"><span class="id" title="var">x</span></span> to type-check, <span class="inlinecode"><span class="id" title="var">x</span></span>
+would need type <span class="inlinecode"><span class="id" title="var">D</span></span> and <span class="inlinecode"><span class="id" title="var">D</span></span> <span class="inlinecode">→</span> <span class="inlinecode"><span class="id" title="var">R</span></span> at once, which no finite type
+satisfies.  That is exactly the term at the heart of <span class="inlinecode"><a class="idref" href="plir_rec_lecture.html#omega"><span class="id" title="definition">omega</span></a></span> and the
+Y/Z combinators - so typing rules out non-termination-by-combinator.
+ 
+<div class="paragraph"> </div>
+
+<a id="lab259"></a><h1 class="section">WHAT CARRIES OVER, WHAT IS NEW</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+CARRIES OVER FROM Func/Rec:
+<ul class="doclist">
+<li> closures (<span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#ClosureV"><span class="id" title="constructor">ClosureV</span></a></span>) and environment evaluation;
+
+</li>
+<li> the <i>fuel</i>-driven strict interpreter <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span> and <i>fuel monotonicity</i>
+    <span class="inlinecode"><a class="idref" href="plir_state_lecture.html#evalM_mono"><span class="id" title="lemma">evalM_mono</span></a></span>;
+
+</li>
+<li> Booleans, <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#IsZero"><span class="id" title="constructor">IsZero</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#If"><span class="id" title="constructor">If</span></a></span> (from Rec).
+
+</li>
+</ul>
+
+<div class="paragraph"> </div>
+
+NEW HERE:
+<ul class="doclist">
+<li> the type language <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#Ty"><span class="id" title="inductive">Ty</span></a></span> = <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#TNum"><span class="id" title="constructor">TNum</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#TBool"><span class="id" title="constructor">TBool</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#TArr"><span class="id" title="constructor">TArr</span></a></span>, with decidable
+    equality <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#Ty_eqb"><span class="id" title="definition">Ty_eqb</span></a></span> (proved correct);
+
+</li>
+<li> <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Lambda"><span class="id" title="constructor">Lambda</span></a></span> ascribes its parameter type;
+
+</li>
+<li> the <i>type checker</i> <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#typeof"><span class="id" title="definition">typeof</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#typecheck"><span class="id" title="definition">typecheck</span></a></span>;
+
+</li>
+<li> <i>type soundness</i>: well-typed programs run to a value of the predicted
+    type; canonical-forms slices for the base types.
+
+</li>
+</ul>
+
+<div class="paragraph"> </div>
+
+<i>Dropped</i> (design decision): the lazy interpreter <span class="inlinecode"><a class="idref" href="plir_rec_lecture.html#evalL"><span class="id" title="definition">evalL</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rec_lecture.html#evalLazy"><span class="id" title="definition">evalLazy</span></a></span>.
+From here on the language pairs <i>one</i> strict interpreter with a type
+checker.
+ 
+<div class="paragraph"> </div>
+
+<a id="lab260"></a><h1 class="section">KEY DEFINITIONS AND RESULTS</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+  <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#Ty"><span class="id" title="inductive">Ty</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#Ty_eqb"><span class="id" title="definition">Ty_eqb</span></a></span>      -- type language + decidable equality (Section 1)
+  <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#Ty_eqb_refl"><span class="id" title="lemma">Ty_eqb_refl</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#Ty_eqb_eq"><span class="id" title="lemma">Ty_eqb_eq</span></a></span> -- correctness of type equality
+  <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#TFBAEC"><span class="id" title="inductive">TFBAEC</span></a></span>            -- typed term syntax (Section 2)
+  <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#typeof"><span class="id" title="definition">typeof</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#typecheck"><span class="id" title="definition">typecheck</span></a></span> -- the type checker (Section 3)
+  <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span>/<span class="inlinecode"><span class="id" title="tactic">eval</span></span>      -- strict closure interpreter + wrapper (Section 4)
+  <span class="inlinecode"><a class="idref" href="plir_state_lecture.html#evalM_mono"><span class="id" title="lemma">evalM_mono</span></a></span>        -- fuel monotonicity (Section 5)
+  <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#inc"><span class="id" title="definition">inc</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_trec_lecture.html#selfApp"><span class="id" title="definition">selfApp</span></a></span>    -- sample terms; <span class="inlinecode"><a class="idref" href="plir_trec_lecture.html#selfApp"><span class="id" title="definition">selfApp</span></a></span> is the rejected one
+  <span class="inlinecode"><a class="idref" href="plir_trec_lecture.html#iszero_yields_bool"><span class="id" title="lemma">iszero_yields_bool</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_tfun_lecture.html#plus_yields_num"><span class="id" title="lemma">plus_yields_num</span></a></span> -- canonical-forms slices (Sec 7)
+  concrete syntax     -- two notations (Section 8): types <span class="inlinecode">&lt;[</span> <span class="inlinecode"><span class="id" title="library">Nat</span></span> <span class="inlinecode">→</span> <span class="inlinecode"><span class="id" title="library">Bool</span></span> <span class="inlinecode">]&gt;</span>
+    and terms <span class="inlinecode">&lt;{</span> <span class="inlinecode">...</span> <span class="inlinecode">}&gt;</span> with the ascribed lambda <span class="inlinecode"><span class="id" title="var">lambda</span></span> <span class="inlinecode"><span class="id" title="var">ID</span></span> <span class="inlinecode">:</span> <span class="inlinecode"><span class="id" title="var">T</span></span> <span class="inlinecode"><span class="id" title="tactic">in</span></span> <span class="inlinecode"><span class="id" title="var">body</span></span>,
+    the one place a type is written (exercises 13-16)
+ 
+<div class="paragraph"> </div>
+
+<a id="lab261"></a><h1 class="section">WHERE THIS GOES NEXT</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+Typing is now strict enough that <i>recursion</i> is gone: Y/Z relied on
+self-application, which no longer type-checks.  The next chapter, Typed
+Recursion, adds a primitive typed <span class="inlinecode"><span class="id" title="keyword">fix</span></span> to put recursion back
+deliberately - and its payoff is <i>normalization</i>: every well-typed term
+terminates (no divergence, no stuck terms).
+ 
+</div>
+<div class="code">
+</div>
+</div><!-- #main -->
+<div id="sitefooter">
+A machine-checked development of programming languages in the Rocq&nbsp;prover
+(EECS&nbsp;662, University of Kansas). Generated from the Rocq sources with coqdoc.
+</div>
+</div><!-- #page -->
+</body>
+</html>

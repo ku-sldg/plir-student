@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="preconnect" href="https://rsms.me/"/>
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css"/>
+<link href="coqdoc.css" rel="stylesheet" type="text/css"/>
+<title>Programming Languages in Rocq</title>
+</head>
+<body>
+<div id="page">
+<div id="topnav"><div class="navwrap">
+<a class="brand" href="index.html">Programming Languages in Rocq</a>
+<a href="index.html">Home</a>
+<a href="toc.html">Contents</a>
+</div></div>
+<div id="main">
+<h1 class="libtitle">plir_rocq_ids_shared</h1>
+
+<div class="code">
+</div>
+
+<div class="doc">
+Programming Languages in Rocq - IDs Shared Infrastructure
+Adding Identifiers (the BAE language: Bind + Arithmetic Expressions)
+
+<div class="paragraph"> </div>
+
+This chapter mirrors "Adding Identifiers" from PLIH:
+  https://ku-sldg.github.io/plih//ids/1-Adding-IDs.html
+
+<div class="paragraph"> </div>
+
+BAE extends AE with an identifier (Id) and a local binding
+construct (Bind), the abstract-syntax version of a <span class="inlinecode"><span class="id" title="keyword">let</span></span>.  The
+interpreter in this chapter gives meaning to identifiers by
+SUBSTITUTION: <span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#bind"><span class="id" title="definition">bind</span></a></span> <span class="inlinecode"><span class="id" title="var">x</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="var">v</span></span> <span class="inlinecode"><span class="id" title="tactic">in</span></span> <span class="inlinecode"><span class="id" title="var">b</span></span> evaluates <span class="inlinecode"><span class="id" title="var">v</span></span>, then replaces every
+free <span class="inlinecode"><span class="id" title="var">x</span></span> in <span class="inlinecode"><span class="id" title="var">b</span></span> with the resulting value.
+
+<div class="paragraph"> </div>
+
+All the general-purpose machinery we need - the option monad, the
+<span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#Env"><span class="id" title="definition">Env</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#lookup"><span class="id" title="definition">lookup</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#extend"><span class="id" title="definition">extend</span></a></span> operations, and their lemmas - already lives
+in the AE shared library, so we simply re-export it.  The identifier
+operations here reuse <span class="inlinecode"><span class="id" title="var">String.eqb</span></span> for name comparison.
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">String</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">Arith</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">Lia</span>.<br/>
+<span class="id" title="keyword">Require</span> <span class="id" title="keyword">Export</span> <a class="idref" href="plir_rocq_ae_shared.html#"><span class="id" title="library">plir_rocq_ae_shared</span></a>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab107"></a><h1 class="section">PART 1: NAMES</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+Identifiers are just strings.  We compare them with <span class="inlinecode"><span class="id" title="var">String.eqb</span></span>,
+whose reflection lemmas (<span class="inlinecode"><span class="id" title="var">String.eqb_eq</span></span>, <span class="inlinecode"><span class="id" title="var">String.eqb_neq</span></span>,
+<span class="inlinecode"><span class="id" title="var">String.eqb_refl</span></span>, <span class="inlinecode"><span class="id" title="var">String.eqb_sym</span></span>) we will lean on throughout.
+
+<div class="paragraph"> </div>
+
+Two small convenience lemmas restated here so the later files can
+cite them by a stable name.
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Lemma</span> <a id="string_eqb_refl" class="idref" href="#string_eqb_refl"><span class="id" title="lemma">string_eqb_refl</span></a> : <span class="id" title="keyword">∀</span> <a id="x:1" class="idref" href="#x:1"><span class="id" title="binder">x</span></a> : <span class="id" title="inductive">string</span>, <span class="id" title="definition">String.eqb</span> <a class="idref" href="plir_rocq_ids_shared.html#x:1"><span class="id" title="variable">x</span></a> <a class="idref" href="plir_rocq_ids_shared.html#x:1"><span class="id" title="variable">x</span></a> <span class="id" title="notation">=</span> <span class="id" title="constructor">true</span>.<br/>
+<span class="id" title="keyword">Proof</span>. <span class="id" title="tactic">intro</span> <span class="id" title="var">x</span>. <span class="id" title="tactic">apply</span> <span class="id" title="lemma">String.eqb_refl</span>. <span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Lemma</span> <a id="string_eqb_sym" class="idref" href="#string_eqb_sym"><span class="id" title="lemma">string_eqb_sym</span></a> : <span class="id" title="keyword">∀</span> <a id="x:2" class="idref" href="#x:2"><span class="id" title="binder">x</span></a> <a id="y:3" class="idref" href="#y:3"><span class="id" title="binder">y</span></a> : <span class="id" title="inductive">string</span>, <span class="id" title="definition">String.eqb</span> <a class="idref" href="plir_rocq_ids_shared.html#x:2"><span class="id" title="variable">x</span></a> <a class="idref" href="plir_rocq_ids_shared.html#y:3"><span class="id" title="variable">y</span></a> <span class="id" title="notation">=</span> <span class="id" title="definition">String.eqb</span> <a class="idref" href="plir_rocq_ids_shared.html#y:3"><span class="id" title="variable">y</span></a> <a class="idref" href="plir_rocq_ids_shared.html#x:2"><span class="id" title="variable">x</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intros</span> <span class="id" title="var">x</span> <span class="id" title="var">y</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">destruct</span> (<span class="id" title="definition">String.eqb</span> <span class="id" title="var">x</span> <span class="id" title="var">y</span>) <span class="id" title="var">eqn</span>:<span class="id" title="var">Exy</span>.<br/>
+&nbsp;&nbsp;- <span class="id" title="tactic">apply</span> <span class="id" title="lemma">String.eqb_eq</span> <span class="id" title="tactic">in</span> <span class="id" title="var">Exy</span>. <span class="id" title="tactic">subst</span>. <span class="id" title="tactic">symmetry</span>. <span class="id" title="tactic">apply</span> <span class="id" title="lemma">String.eqb_refl</span>.<br/>
+&nbsp;&nbsp;- <span class="id" title="tactic">destruct</span> (<span class="id" title="definition">String.eqb</span> <span class="id" title="var">y</span> <span class="id" title="var">x</span>) <span class="id" title="var">eqn</span>:<span class="id" title="var">Eyx</span>; [| <span class="id" title="tactic">reflexivity</span>].<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">apply</span> <span class="id" title="lemma">String.eqb_eq</span> <span class="id" title="tactic">in</span> <span class="id" title="var">Eyx</span>. <span class="id" title="tactic">subst</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">rewrite</span> <span class="id" title="lemma">String.eqb_refl</span> <span class="id" title="tactic">in</span> <span class="id" title="var">Exy</span>. <span class="id" title="tactic">discriminate</span>.<br/>
+<span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab108"></a><h1 class="section">PART 2: EXPORTED INTERFACE</h1>
+
+</div>
+<div class="code">
+
+<br/>
+<span class="comment">(*&nbsp;The&nbsp;<span class="inlinecode"><span class="id" title="var">Env</span></span>,&nbsp;<span class="inlinecode"><span class="id" title="var">lookup</span></span>&nbsp;and&nbsp;<span class="inlinecode"><span class="id" title="var">extend</span></span>&nbsp;operations,&nbsp;the&nbsp;option&nbsp;monad,&nbsp;and<br/>
+&nbsp;&nbsp;&nbsp;the&nbsp;arithmetic/list&nbsp;libraries&nbsp;all&nbsp;come&nbsp;through&nbsp;the&nbsp;AE&nbsp;re-export.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Export</span> <span class="id" title="module">List</span>.<br/>
+<span class="id" title="keyword">Export</span> <span class="id" title="module">Nat</span>.<br/>
+</div>
+</div><!-- #main -->
+<div id="sitefooter">
+A machine-checked development of programming languages in the Rocq&nbsp;prover
+(EECS&nbsp;662, University of Kansas). Generated from the Rocq sources with coqdoc.
+</div>
+</div><!-- #page -->
+</body>
+</html>

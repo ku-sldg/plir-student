@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="preconnect" href="https://rsms.me/"/>
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css"/>
+<link href="coqdoc.css" rel="stylesheet" type="text/css"/>
+<title>Programming Languages in Rocq</title>
+</head>
+<body>
+<div id="page">
+<div id="topnav"><div class="navwrap">
+<a class="brand" href="index.html">Programming Languages in Rocq</a>
+<a href="index.html">Home</a>
+<a href="toc.html">Contents</a>
+</div></div>
+<div id="main">
+<h1 class="libtitle">plir_rocq_emon_shared</h1>
+
+<div class="code">
+</div>
+
+<div class="doc">
+Programming Languages in Rocq - Reader+Either Monad Shared Infrastructure
+Informative type errors with a combined Reader-and-Either monad
+
+<div class="paragraph"> </div>
+
+This chapter mirrors the "Reader and Either" unit of PLIH:
+  https://ku-sldg.github.io/plih//types/6-Reader-And-Either.html
+(The source page for this chapter is a placeholder, so - as we did for
+ the Booleans chapter - we develop the standard content ourselves.)
+
+<div class="paragraph"> </div>
+
+The Reader Monad chapter (RMon) hid the context threading but still
+reported every failure as a bare <span class="inlinecode"><span class="id" title="constructor">None</span></span> - "ill-typed", with no reason.
+This chapter keeps the Reader threading and adds the EITHER monad on top
+so a rejected program carries an informative error MESSAGE
+(<span class="inlinecode"><span class="id" title="constructor">inl</span></span> <span class="inlinecode">&quot;...&quot;</span>).  The combined monad <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#RE"><span class="id" title="definition">RE</span></a></span> <span class="inlinecode"><span class="id" title="var">E</span></span> <span class="inlinecode"><span class="id" title="var">A</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="var">E</span></span> <span class="inlinecode">→</span> <span class="inlinecode"><span class="id" title="inductive">string</span></span> <span class="inlinecode">+</span> <span class="inlinecode"><span class="id" title="var">A</span></span> both reads
+a context AND may fail with a message.
+
+<div class="paragraph"> </div>
+
+We keep the same typed language and direct checker <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#typeof"><span class="id" title="definition">typeof</span></a></span> as a
+reference, and prove the message-carrying checker REFINES it: forgetting
+the message recovers RMon's <span class="inlinecode"><span class="id" title="inductive">option</span></span> answer.  As always the language is
+defined fresh in the lecture; only <span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#Env"><span class="id" title="definition">Env</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#lookup"><span class="id" title="definition">lookup</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#extend"><span class="id" title="definition">extend</span></a></span> are reused,
+by re-exporting the Reader Monad shared library.
+ 
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">String</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">List</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">Arith</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">Lia</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Stdlib</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="library">Bool</span>.<br/>
+<span class="id" title="keyword">Require</span> <span class="id" title="keyword">Export</span> <a class="idref" href="plir_rocq_rmon_shared.html#"><span class="id" title="library">plir_rocq_rmon_shared</span></a>.<br/>
+
+<br/>
+<span class="comment">(*&nbsp;Inherited:&nbsp;<span class="inlinecode"><span class="id" title="var">Env</span></span>/<span class="inlinecode"><span class="id" title="var">extend</span></span>/<span class="inlinecode"><span class="id" title="var">lookup</span></span>&nbsp;and&nbsp;their&nbsp;lemmas.&nbsp;&nbsp;The&nbsp;context&nbsp;is<br/>
+&nbsp;&nbsp;&nbsp;<span class="inlinecode"><span class="id" title="var">Env</span></span> <span class="inlinecode"><span class="id" title="var">Ty</span></span>;&nbsp;the&nbsp;combined&nbsp;monad&nbsp;below&nbsp;threads&nbsp;it&nbsp;and&nbsp;may&nbsp;fail&nbsp;with&nbsp;a<br/>
+&nbsp;&nbsp;&nbsp;<span class="inlinecode"><span class="id" title="var">string</span></span>&nbsp;message.&nbsp;*)</span><br/>
+</div>
+</div><!-- #main -->
+<div id="sitefooter">
+A machine-checked development of programming languages in the Rocq&nbsp;prover
+(EECS&nbsp;662, University of Kansas). Generated from the Rocq sources with coqdoc.
+</div>
+</div><!-- #page -->
+</body>
+</html>

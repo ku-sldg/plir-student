@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="preconnect" href="https://rsms.me/"/>
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css"/>
+<link href="coqdoc.css" rel="stylesheet" type="text/css"/>
+<title>Programming Languages in Rocq</title>
+</head>
+<body>
+<div id="page">
+<div id="topnav"><div class="navwrap">
+<a class="brand" href="index.html">Programming Languages in Rocq</a>
+<a href="index.html">Home</a>
+<a href="toc.html">Contents</a>
+</div></div>
+<div id="main">
+<h1 class="libtitle">plir_env_summary</h1>
+
+<div class="code">
+</div>
+
+<div class="doc">
+PLIH in Rocq: Env (Adding Environments) Module
+Complete Summary and Organization
+
+<div class="paragraph"> </div>
+
+Documentation only - no Rocq code, so this file compiles trivially.
+
+<div class="paragraph"> </div>
+
+FILES (in Env/):
+<ol>
+<li>plir_rocq_env_shared.v      -- shared infra (re-exports IDs)</li>
+<li>plir_env_lecture.v          -- lecture with the agreement proof</li>
+<li>plir_env_exercises.v        -- student problem set (Admitted stubs)</li>
+<li>plir_env_summary.v          -- this file</li>
+</ol>
+
+<div class="paragraph"> </div>
+
+Source chapter (PLIH, Haskell):
+  https://ku-sldg.github.io/plih//ids/2-Adding-Environments.html
+ 
+<div class="paragraph"> </div>
+
+<a id="lab169"></a><h1 class="section">QUICK START</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+FOR STUDENTS:
+<ol>
+<li>Finish the IDs chapter first - this chapter reuses its BAE language, <span class="inlinecode"><span class="id" title="tactic">subst</span></span>, and <span class="inlinecode"><span class="id" title="tactic">eval</span></span>.</li>
+<li>Read plir_env_lecture.v.</li>
+<li>Work plir_env_exercises.v (<span class="inlinecode"><span class="id" title="var">Admitted</span></span> -&gt; <span class="inlinecode"><span class="id" title="keyword">Qed</span></span>).</li>
+</ol>
+ 
+<div class="paragraph"> </div>
+
+<a id="lab170"></a><h1 class="section">SUGGESTED LECTURE SCHEDULE (75-MINUTE TUE/THU)</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+Two meetings (one week of Tue/Thu).
+
+<div class="paragraph"> </div>
+
+Tue: Sections 1-4 (environments, the environment interpreter, testing,
+  environment lemmas).  Contrast with the substitution interpreter on
+  the same programs.  Assign exercise Parts 1-2.
+Thu: Sections 5-8 (environments defer substitution, the agreement
+  theorem, properties, inherited concrete syntax).  Walk through the
+  agreement proof's structure.  Assign Part 3; Parts 4-5 are provided
+  code to read, not to prove.
+ 
+<div class="paragraph"> </div>
+
+<a id="lab171"></a><h1 class="section">THE BIG IDEA</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+An <i>environment</i> is a table of identifier/value bindings.  Instead of
+substituting a value the moment a <span class="inlinecode"><span class="id" title="keyword">Bind</span></span> is seen, we remember the
+binding and look it up when we reach an <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#Id"><span class="id" title="constructor">Id</span></a></span>.  This is a pure
+<i>efficiency</i> optimization: it does not change <i>what</i> eval computes.
+
+<div class="paragraph"> </div>
+
+The chapter's whole point, made precise in Rocq:
+
+<div class="paragraph"> </div>
+
+    forall e, evalE nil e = eval e          (evalE_agrees_eval)
+
+<div class="paragraph"> </div>
+
+where <span class="inlinecode"><span class="id" title="tactic">eval</span></span> is the substitution interpreter from the IDs chapter.
+The Haskell course checks this with QuickCheck
+(<span class="inlinecode">\<span class="id" title="var">t</span></span> <span class="inlinecode">→</span> <span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode">[]</span> <span class="inlinecode"><span class="id" title="var">t</span></span> <span class="inlinecode">==</span> <span class="inlinecode"><span class="id" title="var">evals</span></span> <span class="inlinecode"><span class="id" title="var">t</span></span>); we prove it for <i>all</i> terms.
+
+<div class="paragraph"> </div>
+
+A pleasant Rocq-specific bonus: <span class="inlinecode"><a class="idref" href="plir_env_lecture.html#evalE"><span class="id" title="definition">evalE</span></a></span> is a clean structural
+<span class="inlinecode"><span class="id" title="keyword">Fixpoint</span></span> (the environment is just a parameter), so - unlike the
+substitution interpreter - it needs no fuel.
+ 
+<div class="paragraph"> </div>
+
+<a id="lab172"></a><h1 class="section">MODULE STRUCTURE</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+LAYER 1: Foundations (plir_rocq_env_shared.v)
+<ul class="doclist">
+<li> re-exports the IDs lecture (BAE, subst, eval, size, free_in)
+    and the shared <span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#Env"><span class="id" title="definition">Env</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#lookup"><span class="id" title="definition">lookup</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#extend"><span class="id" title="definition">extend</span></a></span> operations.
+
+</li>
+</ul>
+
+<div class="paragraph"> </div>
+
+LAYER 2: Lecture (plir_env_lecture.v)
+  Section 1: Environments as deferred substitution
+  Section 2: The structural interpreter <span class="inlinecode"><a class="idref" href="plir_env_lecture.html#evalE"><span class="id" title="definition">evalE</span></a></span> and <span class="inlinecode"><a class="idref" href="plir_env_lecture.html#evalEnv"><span class="id" title="definition">evalEnv</span></a></span>
+  Section 3: Testing
+  Section 4: Environment lemmas (<span class="inlinecode"><a class="idref" href="plir_env_lecture.html#evalE_ext"><span class="id" title="lemma">evalE_ext</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_env_lecture.html#lookup_shadow_env"><span class="id" title="lemma">lookup_shadow_env</span></a></span>,
+             <span class="inlinecode"><a class="idref" href="plir_env_lecture.html#lookup_swap_env"><span class="id" title="lemma">lookup_swap_env</span></a></span>)
+  Section 5: The key lemma
+             <span class="inlinecode"><a class="idref" href="plir_env_lecture.html#evalE"><span class="id" title="definition">evalE</span></a></span> <span class="inlinecode">(<a class="idref" href="plir_rocq_ae_shared.html#extend"><span class="id" title="definition">extend</span></a></span> <span class="inlinecode"><span class="id" title="var">i</span></span> <span class="inlinecode"><span class="id" title="var">n</span></span> <span class="inlinecode"><span class="id" title="var">env</span>)</span> <span class="inlinecode"><span class="id" title="var">e</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><a class="idref" href="plir_env_lecture.html#evalE"><span class="id" title="definition">evalE</span></a></span> <span class="inlinecode"><span class="id" title="var">env</span></span> <span class="inlinecode">(<span class="id" title="tactic">subst</span></span> <span class="inlinecode"><span class="id" title="var">i</span></span> <span class="inlinecode">(<a class="idref" href="plir_rsemon_lecture.html#Num"><span class="id" title="constructor">Num</span></a></span> <span class="inlinecode"><span class="id" title="var">n</span>)</span> <span class="inlinecode"><span class="id" title="var">e</span>)</span>
+  Section 6: Agreement (<span class="inlinecode"><a class="idref" href="plir_env_lecture.html#evalE_evalF"><span class="id" title="lemma">evalE_evalF</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_env_lecture.html#evalE_agrees_eval"><span class="id" title="lemma">evalE_agrees_eval</span></a></span>)
+  Section 7: Properties of <span class="inlinecode"><a class="idref" href="plir_env_lecture.html#evalE"><span class="id" title="definition">evalE</span></a></span>
+  Section 8: Concrete syntax (<i>inherited</i>) - the <span class="inlinecode">&lt;{</span> <span class="inlinecode">...</span> <span class="inlinecode">}&gt;</span> parser from
+    the IDs chapter is re-exported through the shared library, so the
+    same programs drive the environment interpreter with no new notation
+
+<div class="paragraph"> </div>
+
+LAYER 3: Exercises (plir_env_exercises.v)
+  22 exercises + 2 challenges + 2 concrete-syntax exercises, including a
+  <i>prelude</i> interpreter and an error-reporting interpreter <span class="inlinecode"><a class="idref" href="plir_func_exercises.html#evalErr"><span class="id" title="definition">evalErr</span></a></span> (with
+  <span class="inlinecode"><span class="id" title="var">Either</span></span>-style results).
+ 
+<div class="paragraph"> </div>
+
+<a id="lab173"></a><h1 class="section">KEY CONCEPTS TESTED BY EXERCISES</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+Exercises 1-5   (warm-up):    running <span class="inlinecode"><a class="idref" href="plir_env_lecture.html#evalE"><span class="id" title="definition">evalE</span></a></span>; reflexivity.
+Exercises 6-9   (equations):  evalE on Num/Id/Bind; <span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#lookup_extend_eq"><span class="id" title="lemma">lookup_extend_eq</span></a></span>.
+Exercises 10-12 (env lemmas): extensionality, shadowing, swapping.
+Exercises 13-16 (agreement):  the two interpreters coincide; progress
+                              transfers to <span class="inlinecode"><a class="idref" href="plir_env_lecture.html#evalE"><span class="id" title="definition">evalE</span></a></span>.
+Exercises 17-19 (prelude):    an initial environment of globals.
+Exercises 20-22 (evalErr):    an <span class="inlinecode"><span class="id" title="var">Either</span></span>-style error interpreter that
+                              refines <span class="inlinecode"><a class="idref" href="plir_env_lecture.html#evalE"><span class="id" title="definition">evalE</span></a></span>.
+Challenges:                   error reporting; equivalence transfer.
+ 
+<div class="paragraph"> </div>
+
+<a id="lab174"></a><h1 class="section">TRANSITION TO NEXT SECTION</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+With identifiers, substitution, and environments in hand, the course
+next adds <i>functions</i> (first-class <span class="inlinecode"><span class="id" title="var">lambda</span></span>/application), where the
+environment grows into a closure discipline and scoping (static vs
+dynamic) becomes a central concern.  The <span class="inlinecode"><a class="idref" href="plir_env_lecture.html#evalE"><span class="id" title="definition">evalE</span></a></span>/environment
+machinery built here is exactly the foundation those chapters extend.
+ 
+</div>
+<div class="code">
+</div>
+</div><!-- #main -->
+<div id="sitefooter">
+A machine-checked development of programming languages in the Rocq&nbsp;prover
+(EECS&nbsp;662, University of Kansas). Generated from the Rocq sources with coqdoc.
+</div>
+</div><!-- #page -->
+</body>
+</html>

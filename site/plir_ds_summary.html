@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="preconnect" href="https://rsms.me/"/>
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css"/>
+<link href="coqdoc.css" rel="stylesheet" type="text/css"/>
+<title>Programming Languages in Rocq</title>
+</head>
+<body>
+<div id="page">
+<div id="topnav"><div class="navwrap">
+<a class="brand" href="index.html">Programming Languages in Rocq</a>
+<a href="index.html">Home</a>
+<a href="toc.html">Contents</a>
+</div></div>
+<div id="main">
+<h1 class="libtitle">plir_ds_summary</h1>
+
+<div class="code">
+</div>
+
+<div class="doc">
+PLIH in Rocq: DS (TADS) Module
+Typed Algebraic Data Structures - Summary and Organization
+
+<div class="paragraph"> </div>
+
+Documentation only - no Rocq code, so this file compiles trivially.
+
+<div class="paragraph"> </div>
+
+FILES (in DS/):
+<ol>
+<li>plir_rocq_ds_shared.v      -- shared infra (re-exports plir_rocq_trec_shared)</li>
+<li>plir_ds_lecture.v          -- lecture: TADS language, type checker, evaluator, examples, mono proof, concrete syntax</li>
+<li>plir_ds_exercises.v        -- student problem set (Admitted stubs, 36 exercises)</li>
+<li>plir_ds_summary.v          -- this file</li>
+</ol>
+ 
+<div class="paragraph"> </div>
+
+<a id="lab308"></a><h1 class="section">QUICK START</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+FOR STUDENTS:
+<ol>
+<li>Read plir_ds_lecture.v.</li>
+<li>Work plir_ds_exercises.v (<span class="inlinecode"><span class="id" title="var">Admitted</span></span> -&gt; <span class="inlinecode"><span class="id" title="keyword">Qed</span></span>).</li>
+</ol>
+ 
+<div class="paragraph"> </div>
+
+<a id="lab309"></a><h1 class="section">SUGGESTED LECTURE SCHEDULE (75-MINUTE TUE/THU)</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+Four meetings (two weeks of Tue/Thu).
+
+<div class="paragraph"> </div>
+
+Week 1, Tue: Sections 1-3 (extending the type language, the term
+  language, the type checker).  Assign exercise Parts 1 and 3.
+Week 1, Thu: Sections 4-7 (the evaluator, then unit, products and sums
+  in action).  Assign Parts 2, 4 and 5.
+Week 2, Tue: Sections 8-10 (lists as sums of products, polymorphic
+  lists, recursive list operations).  Assign Parts 6-7.
+Week 2, Thu: Sections 11-12 (fuel monotonicity with the larger value
+  type, concrete syntax).  Workshop on Part 8 (inductions).
+ 
+<div class="paragraph"> </div>
+
+<a id="lab310"></a><h1 class="section">THE BIG IDEAS</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+<i>Algebraic types</i> are the foundational vocabulary of typed functional
+programming.  Products capture "A <i>and</i> B"; sums capture "A <i>or</i> B".
+Lists are the canonical recursive algebraic type.
+
+<div class="paragraph"> </div>
+
+The central result of this chapter is that lists <i>are</i> sums of products,
+not just conceptually but in the evaluator itself.  A list of type
+<span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#TList"><span class="id" title="constructor">TList</span></a></span> <span class="inlinecode"><span class="id" title="var">A</span></span> satisfies the equation:
+
+<div class="paragraph"> </div>
+
+    List A = Unit + (A x List A)
+
+<div class="paragraph"> </div>
+
+This is made concrete at the value level: <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#Nil"><span class="id" title="constructor">Nil</span></a></span> <span class="inlinecode"><span class="id" title="var">T</span></span> evaluates to
+<span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#InLV"><span class="id" title="constructor">InLV</span></a></span> <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#UnitV"><span class="id" title="constructor">UnitV</span></a></span> and <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#Cons"><span class="id" title="constructor">Cons</span></a></span> <span class="inlinecode"><span class="id" title="var">h</span></span> <span class="inlinecode"><span class="id" title="var">t</span></span> evaluates to <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#InRV"><span class="id" title="constructor">InRV</span></a></span> <span class="inlinecode">(<a class="idref" href="plir_ds_lecture.html#PairV"><span class="id" title="constructor">PairV</span></a></span> <span class="inlinecode"><span class="id" title="var">h</span></span> <span class="inlinecode"><span class="id" title="var">t</span>)</span>.  There are
+no separate <span class="inlinecode"><span class="id" title="var">NilV</span></span> or <span class="inlinecode"><span class="id" title="var">ConsV</span></span> constructors; the representation reuses the
+sum and product value constructors directly.
+
+<div class="paragraph"> </div>
+
+TADS adds unit, products, sums, and lists to TRec's typed-recursion language:
+<ul class="doclist">
+<li> <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#TUnit"><span class="id" title="constructor">TUnit</span></a></span>:    introduced by <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#Unit"><span class="id" title="constructor">Unit</span></a></span>, value <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#UnitV"><span class="id" title="constructor">UnitV</span></a></span>;
+
+</li>
+<li> <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#TProd"><span class="id" title="constructor">TProd</span></a></span> <span class="inlinecode"><span class="id" title="var">A</span></span> <span class="inlinecode"><span class="id" title="var">B</span></span>: introduced by <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#Pair"><span class="id" title="constructor">Pair</span></a></span> <span class="inlinecode"><span class="id" title="var">e1</span></span> <span class="inlinecode"><span class="id" title="var">e2</span></span>, eliminated by <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#Fst"><span class="id" title="constructor">Fst</span></a></span> and <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#Snd"><span class="id" title="constructor">Snd</span></a></span>;
+
+</li>
+<li> <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#TSum"><span class="id" title="constructor">TSum</span></a></span> <span class="inlinecode"><span class="id" title="var">A</span></span> <span class="inlinecode"><span class="id" title="var">B</span></span>:  introduced by <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#InL"><span class="id" title="constructor">InL</span></a></span> <span class="inlinecode"><span class="id" title="var">T</span></span> <span class="inlinecode"><span class="id" title="var">e</span></span> or <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#InR"><span class="id" title="constructor">InR</span></a></span> <span class="inlinecode"><span class="id" title="var">T</span></span> <span class="inlinecode"><span class="id" title="var">e</span></span>, eliminated by <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#SCase"><span class="id" title="constructor">SCase</span></a></span>;
+
+</li>
+<li> <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#TList"><span class="id" title="constructor">TList</span></a></span> <span class="inlinecode"><span class="id" title="var">A</span></span>:   introduced by <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#Nil"><span class="id" title="constructor">Nil</span></a></span> <span class="inlinecode"><span class="id" title="var">T</span></span> or <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#Cons"><span class="id" title="constructor">Cons</span></a></span> <span class="inlinecode"><span class="id" title="var">e1</span></span> <span class="inlinecode"><span class="id" title="var">e2</span></span>, eliminated by
+                 <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#Car"><span class="id" title="constructor">Car</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#Cdr"><span class="id" title="constructor">Cdr</span></a></span>, and <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#IsNil"><span class="id" title="constructor">IsNil</span></a></span>; internally represented as
+                 sums of products.
+
+</li>
+</ul>
+
+<div class="paragraph"> </div>
+
+All four interact cleanly with <span class="inlinecode"><span class="id" title="keyword">Fix</span></span>: recursive list operations (<span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#sumList"><span class="id" title="definition">sumList</span></a></span>,
+<span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#lengthList"><span class="id" title="definition">lengthList</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_ds_exercises.html#doubleList"><span class="id" title="definition">doubleList</span></a></span>) are just <span class="inlinecode"><span class="id" title="keyword">Fix</span></span> applied to a generator lambda,
+exactly as factorial was in TRec.
+ 
+<div class="paragraph"> </div>
+
+<a id="lab311"></a><h1 class="section">WHAT CARRIES OVER, WHAT IS NEW</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+CARRIES OVER FROM TRec:
+<ul class="doclist">
+<li> <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#TNum"><span class="id" title="constructor">TNum</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#TBool"><span class="id" title="constructor">TBool</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#TArr"><span class="id" title="constructor">TArr</span></a></span> and all their term forms;
+
+</li>
+<li> <span class="inlinecode"><span class="id" title="keyword">Fix</span></span> and the <span class="inlinecode"><span class="id" title="tactic">subst</span></span> unfolding mechanism;
+
+</li>
+<li> <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#typeof"><span class="id" title="definition">typeof</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#typecheck"><span class="id" title="definition">typecheck</span></a></span> structure and <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#tnumBinop"><span class="id" title="definition">tnumBinop</span></a></span>;
+
+</li>
+<li> <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#NumV"><span class="id" title="constructor">NumV</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#BoolV"><span class="id" title="constructor">BoolV</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#ClosureV"><span class="id" title="constructor">ClosureV</span></a></span> value constructors;
+
+</li>
+<li> <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span> with fuel, <span class="inlinecode"><a class="idref" href="plir_state_lecture.html#evalM_mono"><span class="id" title="lemma">evalM_mono</span></a></span> proof pattern;
+
+</li>
+<li> Concrete syntax style (<span class="inlinecode">&lt;[</span> <span class="inlinecode">...</span> <span class="inlinecode">]&gt;</span> for types, <span class="inlinecode">&lt;{</span> <span class="inlinecode">...</span> <span class="inlinecode">}&gt;</span> for terms).
+
+</li>
+</ul>
+
+<div class="paragraph"> </div>
+
+NEW HERE:
+<ul class="doclist">
+<li> Four new type formers: <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#TUnit"><span class="id" title="constructor">TUnit</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#TProd"><span class="id" title="constructor">TProd</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#TSum"><span class="id" title="constructor">TSum</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#TList"><span class="id" title="constructor">TList</span></a></span>;
+
+</li>
+<li> Extended <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#Ty_eqb"><span class="id" title="definition">Ty_eqb</span></a></span> with cases for the new formers;
+
+</li>
+<li> Ten new term constructors: <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#Unit"><span class="id" title="constructor">Unit</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#Pair"><span class="id" title="constructor">Pair</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#Fst"><span class="id" title="constructor">Fst</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#Snd"><span class="id" title="constructor">Snd</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#InL"><span class="id" title="constructor">InL</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#InR"><span class="id" title="constructor">InR</span></a></span>,
+    <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#SCase"><span class="id" title="constructor">SCase</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#Nil"><span class="id" title="constructor">Nil</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#Cons"><span class="id" title="constructor">Cons</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#Car"><span class="id" title="constructor">Car</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#Cdr"><span class="id" title="constructor">Cdr</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#IsNil"><span class="id" title="constructor">IsNil</span></a></span>;
+
+</li>
+<li> Extended <span class="inlinecode"><span class="id" title="tactic">subst</span></span> with cases for the new constructors (<span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#SCase"><span class="id" title="constructor">SCase</span></a></span> binds
+    two names; <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#Unit"><span class="id" title="constructor">Unit</span></a></span> and <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#Nil"><span class="id" title="constructor">Nil</span></a></span> are atomic);
+
+</li>
+<li> New typing rules in <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#typeof"><span class="id" title="definition">typeof</span></a></span> for all new constructors;
+
+</li>
+<li> Four new <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#TVal"><span class="id" title="inductive">TVal</span></a></span> constructors: <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#UnitV"><span class="id" title="constructor">UnitV</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#PairV"><span class="id" title="constructor">PairV</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#InLV"><span class="id" title="constructor">InLV</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#InRV"><span class="id" title="constructor">InRV</span></a></span>
+    (<span class="inlinecode"><span class="id" title="var">NilV</span></span> and <span class="inlinecode"><span class="id" title="var">ConsV</span></span> are absent; lists reuse sum/product values);
+
+</li>
+<li> Extended <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span>: <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#Nil"><span class="id" title="constructor">Nil</span></a></span> yields <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#InLV"><span class="id" title="constructor">InLV</span></a></span> <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#UnitV"><span class="id" title="constructor">UnitV</span></a></span>; <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#Cons"><span class="id" title="constructor">Cons</span></a></span> yields
+    <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#InRV"><span class="id" title="constructor">InRV</span></a></span> <span class="inlinecode">(<a class="idref" href="plir_ds_lecture.html#PairV"><span class="id" title="constructor">PairV</span></a></span> <span class="inlinecode"><span class="id" title="var">h</span></span> <span class="inlinecode"><span class="id" title="var">t</span>)</span>; <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#Car"><span class="id" title="constructor">Car</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#Cdr"><span class="id" title="constructor">Cdr</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#IsNil"><span class="id" title="constructor">IsNil</span></a></span> pattern-match on <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#InRV"><span class="id" title="constructor">InRV</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#InLV"><span class="id" title="constructor">InLV</span></a></span>;
+
+</li>
+<li> <span class="inlinecode"><a class="idref" href="plir_state_lecture.html#evalM_mono"><span class="id" title="lemma">evalM_mono</span></a></span> re-proved with the seven-constructor <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#TVal"><span class="id" title="inductive">TVal</span></a></span> destruct
+    pattern; <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#Car"><span class="id" title="constructor">Car</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#Cdr"><span class="id" title="constructor">Cdr</span></a></span> use a two-step nested destruct;
+
+</li>
+<li> New concrete syntax notations in <span class="inlinecode"><span class="id" title="var">tads_scope</span></span>: <span class="inlinecode"><span class="id" title="inductive">unit</span></span> and <span class="inlinecode">()</span> in
+    the term/type grammars; <span class="inlinecode">×</span>, <span class="inlinecode">+</span>, <span class="inlinecode"><span class="id" title="library">List</span></span> <span class="inlinecode"><span class="id" title="var">T</span></span> in the type grammar;
+    <span class="inlinecode"><span class="id" title="var">fst</span></span>, <span class="inlinecode"><span class="id" title="var">snd</span></span>, <span class="inlinecode"><span class="id" title="constructor">inl</span></span>/<span class="inlinecode"><span class="id" title="constructor">inr</span></span>, <span class="inlinecode"><span class="id" title="tactic">case</span></span> <span class="inlinecode">...</span> <span class="inlinecode"><span class="id" title="keyword">of</span></span>, <span class="inlinecode"><span class="id" title="constructor">nil</span></span>, <span class="inlinecode"><span class="id" title="var">car</span></span>, <span class="inlinecode"><span class="id" title="var">cdr</span></span>,
+    <span class="inlinecode"><span class="id" title="var">isnil</span></span> in the term grammar.
+
+</li>
+</ul>
+ 
+<div class="paragraph"> </div>
+
+<a id="lab312"></a><h1 class="section">KEY DEFINITIONS AND RESULTS</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+  Types:
+    <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#Ty"><span class="id" title="inductive">Ty</span></a></span>       -- <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#TNum"><span class="id" title="constructor">TNum</span></a></span> <span class="inlinecode">|</span> <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#TBool"><span class="id" title="constructor">TBool</span></a></span> <span class="inlinecode">|</span> <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#TArr"><span class="id" title="constructor">TArr</span></a></span> <span class="inlinecode">|</span> <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#TUnit"><span class="id" title="constructor">TUnit</span></a></span> <span class="inlinecode">|</span> <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#TProd"><span class="id" title="constructor">TProd</span></a></span> <span class="inlinecode">|</span> <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#TSum"><span class="id" title="constructor">TSum</span></a></span> <span class="inlinecode">|</span> <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#TList"><span class="id" title="constructor">TList</span></a></span>
+    <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#Ty_eqb"><span class="id" title="definition">Ty_eqb</span></a></span>   -- Boolean equality on <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#Ty"><span class="id" title="inductive">Ty</span></a></span>
+    <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#Ty_eqb_refl"><span class="id" title="lemma">Ty_eqb_refl</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#Ty_eqb_eq"><span class="id" title="lemma">Ty_eqb_eq</span></a></span>, <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#Ty_eqb_true_iff"><span class="id" title="lemma">Ty_eqb_true_iff</span></a></span>  -- correctness lemmas
+
+<div class="paragraph"> </div>
+
+  Terms:
+    <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#TADS"><span class="id" title="inductive">TADS</span></a></span>     -- full term language (TRec + unit + products + sums + lists)
+    <span class="inlinecode"><span class="id" title="tactic">subst</span></span>    -- capture-naive substitution over <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#TADS"><span class="id" title="inductive">TADS</span></a></span>
+
+<div class="paragraph"> </div>
+
+  Type checker:
+    <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#Ctx"><span class="id" title="definition">Ctx</span></a></span>      -- <span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#Env"><span class="id" title="definition">Env</span></a></span> <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#Ty"><span class="id" title="inductive">Ty</span></a></span>
+    <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#typeof"><span class="id" title="definition">typeof</span></a></span>   -- <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#Ctx"><span class="id" title="definition">Ctx</span></a></span> <span class="inlinecode">→</span> <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#TADS"><span class="id" title="inductive">TADS</span></a></span> <span class="inlinecode">→</span> <span class="inlinecode"><span class="id" title="inductive">option</span></span> <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#Ty"><span class="id" title="inductive">Ty</span></a></span>
+    <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#typecheck"><span class="id" title="definition">typecheck</span></a></span> -- <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#TADS"><span class="id" title="inductive">TADS</span></a></span> <span class="inlinecode">→</span> <span class="inlinecode"><span class="id" title="inductive">option</span></span> <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#Ty"><span class="id" title="inductive">Ty</span></a></span> (closed terms)
+
+<div class="paragraph"> </div>
+
+  Values:
+    <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#TVal"><span class="id" title="inductive">TVal</span></a></span>     -- <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#NumV"><span class="id" title="constructor">NumV</span></a></span> <span class="inlinecode">|</span> <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#BoolV"><span class="id" title="constructor">BoolV</span></a></span> <span class="inlinecode">|</span> <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#ClosureV"><span class="id" title="constructor">ClosureV</span></a></span> <span class="inlinecode">|</span> <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#UnitV"><span class="id" title="constructor">UnitV</span></a></span> <span class="inlinecode">|</span> <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#PairV"><span class="id" title="constructor">PairV</span></a></span> <span class="inlinecode">|</span> <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#InLV"><span class="id" title="constructor">InLV</span></a></span> <span class="inlinecode">|</span> <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#InRV"><span class="id" title="constructor">InRV</span></a></span>
+    <span class="inlinecode"><a class="idref" href="plir_rsemon_lecture.html#evalM"><span class="id" title="definition">evalM</span></a></span>    -- <span class="inlinecode"><span class="id" title="inductive">nat</span></span> <span class="inlinecode">→</span> <span class="inlinecode"><a class="idref" href="plir_rocq_ae_shared.html#Env"><span class="id" title="definition">Env</span></a></span> <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#TVal"><span class="id" title="inductive">TVal</span></a></span> <span class="inlinecode">→</span> <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#TADS"><span class="id" title="inductive">TADS</span></a></span> <span class="inlinecode">→</span> <span class="inlinecode"><span class="id" title="inductive">option</span></span> <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#TVal"><span class="id" title="inductive">TVal</span></a></span>
+    <span class="inlinecode"><span class="id" title="tactic">eval</span></span>     -- <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#TADS"><span class="id" title="inductive">TADS</span></a></span> <span class="inlinecode">→</span> <span class="inlinecode"><span class="id" title="inductive">option</span></span> <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#TVal"><span class="id" title="inductive">TVal</span></a></span> (1000 fuel, closed)
+    <span class="inlinecode"><a class="idref" href="plir_state_lecture.html#evalM_mono"><span class="id" title="lemma">evalM_mono</span></a></span> -- fuel monotonicity
+
+<div class="paragraph"> </div>
+
+  Examples:
+    <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#swapProg"><span class="id" title="definition">swapProg</span></a></span>        -- pair swap using <span class="inlinecode"><span class="id" title="keyword">Bind</span></span>/<span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#Fst"><span class="id" title="constructor">Fst</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#Snd"><span class="id" title="constructor">Snd</span></a></span>
+    <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#safeDiv"><span class="id" title="definition">safeDiv</span></a></span>         -- safe division returning <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#TSum"><span class="id" title="constructor">TSum</span></a></span> <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#TNum"><span class="id" title="constructor">TNum</span></a></span> <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#TBool"><span class="id" title="constructor">TBool</span></a></span>
+    <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#safeDivResult"><span class="id" title="definition">safeDivResult</span></a></span>   -- <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#SCase"><span class="id" title="constructor">SCase</span></a></span> eliminating <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#safeDiv"><span class="id" title="definition">safeDiv</span></a></span>'s sum
+    <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#list123"><span class="id" title="definition">list123</span></a></span>         -- the list <span class="inlinecode">1;</span> <span class="inlinecode">2;</span> <span class="inlinecode">3</span>, value <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#InRV"><span class="id" title="constructor">InRV</span></a></span> <span class="inlinecode">(<a class="idref" href="plir_ds_lecture.html#PairV"><span class="id" title="constructor">PairV</span></a></span> <span class="inlinecode">1</span> <span class="inlinecode">(<a class="idref" href="plir_ds_lecture.html#InRV"><span class="id" title="constructor">InRV</span></a></span> <span class="inlinecode">...))</span>
+    <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#boolList"><span class="id" title="definition">boolList</span></a></span>        -- a list of Booleans
+    <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#sumList"><span class="id" title="definition">sumList</span></a></span>         -- <span class="inlinecode"><span class="id" title="keyword">Fix</span></span> of <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#sumListGen"><span class="id" title="definition">sumListGen</span></a></span>: sum a list of numbers
+    <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#lengthList"><span class="id" title="definition">lengthList</span></a></span>      -- <span class="inlinecode"><span class="id" title="keyword">Fix</span></span> of <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#lengthGen"><span class="id" title="definition">lengthGen</span></a></span>: count list elements
+    <span class="inlinecode"><a class="idref" href="plir_rmon_lecture.html#factGen"><span class="id" title="definition">factGen</span></a></span>/<span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#fact"><span class="id" title="definition">fact</span></a></span>  -- factorial from TRec, unchanged
+
+<div class="paragraph"> </div>
+
+  Key list-as-sum-of-product examples:
+    <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#nil_is_inl"><span class="id" title="definition">nil_is_inl</span></a></span>      -- <span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode">(<a class="idref" href="plir_ds_lecture.html#Nil"><span class="id" title="constructor">Nil</span></a></span> <span class="inlinecode"><a class="idref" href="plir_emon_lecture.html#TNum"><span class="id" title="constructor">TNum</span></a>)</span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="constructor">Some</span></span> <span class="inlinecode">(<a class="idref" href="plir_ds_lecture.html#InLV"><span class="id" title="constructor">InLV</span></a></span> <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#UnitV"><span class="id" title="constructor">UnitV</span></a>)</span>
+    <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#cons_is_inr_pair"><span class="id" title="definition">cons_is_inr_pair</span></a></span> -- <span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode">(<a class="idref" href="plir_ds_lecture.html#Cons"><span class="id" title="constructor">Cons</span></a></span> <span class="inlinecode">1</span> <span class="inlinecode">(<a class="idref" href="plir_ds_lecture.html#Nil"><span class="id" title="constructor">Nil</span></a></span> <span class="inlinecode"><span class="id" title="var">_</span>))</span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="constructor">Some</span></span> <span class="inlinecode">(<a class="idref" href="plir_ds_lecture.html#InRV"><span class="id" title="constructor">InRV</span></a></span> <span class="inlinecode">(<a class="idref" href="plir_ds_lecture.html#PairV"><span class="id" title="constructor">PairV</span></a></span> <span class="inlinecode">1</span> <span class="inlinecode">(<a class="idref" href="plir_ds_lecture.html#InLV"><span class="id" title="constructor">InLV</span></a></span> <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#UnitV"><span class="id" title="constructor">UnitV</span></a>)))</span>
+    <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#list_structure"><span class="id" title="definition">list_structure</span></a></span>  -- the full <span class="inlinecode">1;2;3</span> tree
+    <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#scase_on_list"><span class="id" title="definition">scase_on_list</span></a></span>   -- <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#SCase"><span class="id" title="constructor">SCase</span></a></span> directly on a list value
+ 
+<div class="paragraph"> </div>
+
+<a id="lab313"></a><h1 class="section">WHERE THIS GOES NEXT</h1>
+
+<div class="paragraph"> </div>
+
+
+<div class="paragraph"> </div>
+
+TADS provides the typed vocabulary to discuss <i>structured</i> values.  The
+natural sequel is to connect this chapter to the broader PL theory:
+
+<div class="paragraph"> </div>
+
+<ul class="doclist">
+<li> <i>Type safety</i>: well-typed TADS programs never get stuck.  Products
+    and sums preserve the progress and preservation properties because
+    each typing rule exactly anticipates the evaluator's behavior.  The
+    list case is especially clean: since list values are already sum/product
+    values, the canonical-forms lemma for lists follows from the canonical-
+    forms lemmas for sums and products.
+
+<div class="paragraph"> </div>
+
+
+</li>
+<li> <i>Normalization</i>: inherited from TRec's non-result -- <span class="inlinecode"><span class="id" title="keyword">Fix</span></span> can still
+    diverge, so TADS is Turing-complete.
+
+<div class="paragraph"> </div>
+
+
+</li>
+<li> <i>Recursive types</i>: adding a <span class="inlinecode"><span class="id" title="var">TRec</span></span> <span class="inlinecode"><span class="id" title="var">A</span></span> type former (a "mu type") would
+    let TADS express the list equation <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#TList"><span class="id" title="constructor">TList</span></a></span> <span class="inlinecode"><span class="id" title="var">A</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#TSum"><span class="id" title="constructor">TSum</span></a></span> <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#TUnit"><span class="id" title="constructor">TUnit</span></a></span> <span class="inlinecode">(<a class="idref" href="plir_ds_lecture.html#TProd"><span class="id" title="constructor">TProd</span></a></span> <span class="inlinecode"><span class="id" title="var">A</span></span> <span class="inlinecode">(<a class="idref" href="plir_ds_lecture.html#TList"><span class="id" title="constructor">TList</span></a></span> <span class="inlinecode"><span class="id" title="var">A</span>))</span>
+    internally, making <span class="inlinecode"><a class="idref" href="plir_ds_lecture.html#TList"><span class="id" title="constructor">TList</span></a></span> a derived form rather than a built-in.
+    That is the next natural extension.
+
+<div class="paragraph"> </div>
+
+
+</li>
+<li> <i>Monadic interpreters</i>: the monad arc (RMon, EMon, State, SMon, RSMon,
+    RSEMon) applies equally well to TADS -- the algebraic types add no new
+    monad structure.
+
+</li>
+</ul>
+ 
+</div>
+<div class="code">
+</div>
+</div><!-- #main -->
+<div id="sitefooter">
+A machine-checked development of programming languages in the Rocq&nbsp;prover
+(EECS&nbsp;662, University of Kansas). Generated from the Rocq sources with coqdoc.
+</div>
+</div><!-- #page -->
+</body>
+</html>

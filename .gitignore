@@ -1,0 +1,12 @@
+*.vo
+*.vok
+*.vos
+*.glob
+.*.aux
+*.cache
+.lia.cache
+.*.d
+.coqdeps.d
+Makefile.coq
+Makefile.coq.conf
+runs/
